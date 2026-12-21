@@ -1411,20 +1411,48 @@ function fillSaved(){
 }
 /* The deck gallery: each saved deck as a tile with its commander's art (or its first card's), its size and kind.
    Picking one loads it (and checks it); the last tile starts a new list. Art comes from Scryfall, a few at a time. */
-const artCache = new Map();  // card name -> art url
+const artCache = new Map();  // a card and the printing asked for -> the art that loaded
 // The card whose art each saved deck shows (deck name -> card name); by default its commander, or its first card
 const thumbs = (() => { try { return JSON.parse(store.get("kt-dig-thumbs", "{}")) || {}; } catch { return {}; } })();
 const saveThumbs = () => store.set("kt-dig-thumbs", JSON.stringify(thumbs));
-// (a card's art, in the printing the decklist names if it gives one)
-const artUrl = (name, print) => `${SCRY}/cards/named?exact=${encodeURIComponent(name.split(" // ")[0])}${print?.set ? `&set=${encodeURIComponent(print.set)}` : ""}&format=image&version=art_crop`;
+/* A card's art, in the printing the decklist names: by set and collector number ("(CMM) 703", the exact printing,
+   a borderless or showcase one included) when that number is this card (a number that turns out to be another card
+   is ignored, as when the deck is looked up), else by name in the set, else Scryfall's usual printing. Each is tried
+   in turn when the one before has no picture. */
+const numArt = new Map();  // "set|number|name" -> that printing's art (or "" when the number isn't this card)
+async function printArt(name, print){
+  if (!print?.set || !print.num) return "";
+  const k = `${print.set}|${String(print.num).toLowerCase()}|${norm(name)}`;
+  if (!numArt.has(k)) {
+    const c = await scry(`/cards/${encodeURIComponent(print.set)}/${encodeURIComponent(String(print.num).toLowerCase())}`), front = n => norm(String(n).split(" // ")[0]);
+    numArt.set(k, c && (front(c.name) === front(name) || norm(c.name) === norm(name)) ? c.image_uris?.art_crop || c.card_faces?.[0]?.image_uris?.art_crop || "" : "");
+  }
+  return numArt.get(k);
+}
+const artUrls = (name, print) => {
+  const named = `${SCRY}/cards/named?exact=${encodeURIComponent(name.split(" // ")[0])}&format=image&version=art_crop`;
+  return [print?.set ? `${named}&set=${encodeURIComponent(print.set)}` : "", named].filter(Boolean);
+};
+// (an <img>, or a tile's background picture, from the first of those that loads)
+async function showArt(target, name, print){
+  const urls = [await printArt(name, print), ...artUrls(name, print)].filter(Boolean);
+  const next = i => {
+    const url = urls[i]; if (!url) return;
+    if (target.tagName === "IMG") { target.onerror = i + 1 < urls.length ? () => next(i + 1) : null; target.src = url; return; }
+    if (i + 1 >= urls.length) { artCache.set(target.dataset.art, url); target.style.backgroundImage = `url("${url}")`; return; }  // (the last: no other to try)
+    const probe = new Image(); probe.onload = () => { artCache.set(target.dataset.art, url); target.style.backgroundImage = `url("${url}")`; }; probe.onerror = () => next(i + 1); probe.src = url;
+  };
+  next(0);
+}
 function pickArt(deckName){
   const d = parseDeck(decks[deckName] || ""), names = [...new Set([...d.cmdrs, ...d.main.map(x => x.name), ...d.side.map(x => x.name)])];
   const grid = el("div", { className:"artgrid" }), filter = el("input", { type:"search", placeholder:"Find a card", ariaLabel:"Find a card", style:"width:100%;margin-bottom:10px" });
   const draw_ = () => {
     const q = norm(filter.value);
     grid.replaceChildren(...names.filter(n => !q || norm(n).includes(q)).map(n => {
+      const img = el("img", { alt:"", loading:"lazy" }); showArt(img, n, d.prints?.[n]);
       const b = el("button", { type:"button", className:"artpick" + ((thumbs[deckName] || deckSummary(decks[deckName]).lead) === n ? " on" : ""), title:`Use ${n}'s art` },
-        el("img", { src:artUrl(n, d.prints?.[n]), alt:"", loading:"lazy" }), el("span", { textContent:n }));
+        img, el("span", { textContent:n }));
       b.onclick = () => { thumbs[deckName] = n; saveThumbs(); closeModal(); drawGallery(); toast(`${deckName} shows ${n}'s art.`); };
       return b;
     }));
@@ -1445,9 +1473,9 @@ function drawGallery(){
   Object.keys(decks).sort().forEach((n, i) => {
     const sm = deckSummary(decks[n]), art = el("span", { className:"art" }), lead = thumbs[n] || sm.lead;
     if (lead) {
-      const url = artUrl(lead, parseDeck(decks[n]).prints?.[lead]);
-      if (artCache.get(lead) === url) art.style.backgroundImage = `url("${url}")`;
-      else setTimeout(() => { artCache.set(lead, url); art.style.backgroundImage = `url("${url}")`; }, 400 * i);
+      const print = parseDeck(decks[n]).prints?.[lead]; art.dataset.art = `${lead}|${print?.set || ""}|${print?.num || ""}`;
+      if (artCache.has(art.dataset.art)) art.style.backgroundImage = `url("${artCache.get(art.dataset.art)}")`;
+      else setTimeout(() => showArt(art, lead, print), 400 * i);
     }
     const b = el("button", { type:"button", className:"dtile" + ($("#deckName").value === n && $("#deckIn").value === decks[n] ? " on" : ""), title:`Play ${n}` }, art,
       el("span", { className:"txt" }, el("b", { textContent:n }), el("small", { textContent:sm.cmdr ? `Commander: ${sm.cmdrs.join(" and ")}` : "60-card or other" }), el("small", { textContent:`${sm.n} cards` })));
