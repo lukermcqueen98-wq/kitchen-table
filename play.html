@@ -205,6 +205,9 @@ body:not(.targeting) :is(input:not([type=checkbox]):not([type=radio]):not([type=
   font:800 10px/16px var(--sans);color:#241602;background:#ffcf5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='#241602' stroke-width='2.6'/%3E%3Cpath d='M15 15l6 6' stroke='#241602' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 5px 50%/12px 12px no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 @keyframes searchPulse{50%{filter:drop-shadow(0 0 10px rgba(255,207,90,.8))}}
 body.nomotion :is(.pile,.opile).searching{animation:none}
+/* Picking several of your cards at once: they glow blue; the box you drag to pick them */
+#bf .card.picked{outline:3px solid #7fd4ff;outline-offset:2px;box-shadow:0 0 16px 2px rgba(127,212,255,.55)}
+.selbox{position:fixed;z-index:60;pointer-events:none;border:2px dashed #7fd4ff;background:rgba(127,212,255,.12);border-radius:4px}
 /* Everyone else's pointer, live: an arrow in their seat's color with their name; with the card they're dragging */
 .peerptr{position:fixed;left:0;top:0;z-index:85;pointer-events:none;transition:translate .08s linear,opacity .25s;opacity:1}
 .peerptr.gone{opacity:0}
@@ -3073,7 +3076,7 @@ function render(){
   if (!me) return;
   const before = motionOK() ? snapCards() : null, lifeWas = lifeNow(), numsWas = before && snapNums();
   if (!me.watch) players[mySeat] = { ...pub(), seat:mySeat };
-  renderOpps(); if (!me.watch) { renderMine(); riffle(mySeat, me.shuffles || 0, $("#libPile")); }
+  renderOpps(); if (!me.watch) { renderMine(); showPicked(); riffle(mySeat, me.shuffles || 0, $("#libPile")); }
   for (const o of document.querySelectorAll(".opp")) riffle(+o.dataset.seat, players[+o.dataset.seat]?.shuffles || 0, o.querySelector(".p-lib"));
   otherDraws();
   // (a library being searched carries a magnifying glass, on every screen, until its player shuffles)
@@ -3616,6 +3619,11 @@ document.addEventListener("pointerup", e => {
   d.ghost?.remove(); d.el.classList.remove("dragging");
   const tag = !d.moved && d.zone === "bf" && e.target.closest?.(".mtag");
   if (tag) { const f = findCard(d.iid); if (f) manaFromTag(f.c, tag.dataset.mana); return; }
+  if (!d.moved && d.el.dataset.stack && d.zone === "bf" && (e.shiftKey || e.ctrlKey || e.metaKey)) {
+    const pile = stackOf(d.el.dataset.stack).filter(x => String(x.tapped) === String(d.el.dataset.pile === "tapped")), on = pile.every(x => picked.has(x.iid));
+    for (const x of pile) on ? picked.delete(x.iid) : picked.add(x.iid); showPicked(); pickHint(); return;
+  }
+  if (!d.moved && d.el.dataset.stack && d.zone === "bf" && picked.size > 1 && stackOf(d.el.dataset.stack).some(x => picked.has(x.iid))) { tapPicked(); return; }
   if (!d.moved) { if (d.el.dataset.stack && d.zone === "bf") { if (d.el.dataset.pile === "tapped") untapFromStack(d.el.dataset.stack, 1); else tapFromStack(d.el.dataset.stack, 1); } else clickCard(d.iid, d.zone, e); return; }
   // (your card dropped on another player's mat: they take control of it, where you dropped it, once you say so)
   const onOpp = !atkPlan && (d.zone === "bf" || d.zone === "hand") && document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest?.(".opp[data-seat]")).find(Boolean);
@@ -3625,6 +3633,12 @@ document.addEventListener("pointerup", e => {
     const m = new DOMMatrix(getComputedStyle(onOpp.querySelector(".oframe")).transform), a = Math.atan2(m.b, m.a), r = obf.getBoundingClientRect(), w = obf.offsetWidth, h = obf.offsetHeight;
     const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), lx = dx * Math.cos(-a) - dy * Math.sin(-a), ly = dx * Math.sin(-a) + dy * Math.cos(-a), cw = cardW(obf);
     const at = [+((lx + w / 2 - cw / 2) / w).toFixed(3), +((ly + h / 2 - cw * 0.7) / h).toFixed(3)];
+    if (d.zone === "bf" && picked.has(d.iid) && picked.size > 1) {
+      const n = picked.size;
+      openModal(`Give ${n} cards to ${nm(seat)}?`, el("p", { textContent:`${nm(seat)} takes control of all ${n} picked cards (${listNames(pickedCards())}), where you dropped them. You can't undo this; they can give them back.` }),
+        [{ label:"Cancel" }, { label:`Give them to ${nm(seat)}`, primary:true, fn:() => givePicked(seat, at) }]);
+      return;
+    }
     const name = f.c.fd ? "this face-down card" : nameOf(f.c);
     openModal(`Give ${name} to ${nm(seat)}?`, el("p", { textContent:`${nm(seat)} takes control of it, where you dropped it. You can't undo this; they can give it back.` }),
       [{ label:"Cancel" }, { label:`Give it to ${nm(seat)}`, primary:true, fn:() => {
@@ -3645,12 +3659,91 @@ document.addEventListener("pointerup", e => {
   if (to === "bf") {
     const r = t.getBoundingClientRect(), cw = cardW(t);
     const x = (e.clientX - d.dx + (d.zone === "bf" ? 0 : 0) - r.left) / r.width, y = (e.clientY - d.dy - r.top) / r.height;
-    if (d.zone === "bf") { const f = findCard(d.iid); Object.assign(f.c, clearOfPiles(clamp(x, 0, 1 - cw / r.width), clamp(y, 0, Math.max(0, 1 - cw * 1.397 / r.height)))); if (f.c.att) { say(`unattached ${nameOf(f.c)}.`); f.c.att = null; } changed(); }
+    if (d.zone === "bf") { const f = findCard(d.iid), x0 = f.c.x, y0 = f.c.y; Object.assign(f.c, clearOfPiles(clamp(x, 0, 1 - cw / r.width), clamp(y, 0, Math.max(0, 1 - cw * 1.397 / r.height)))); if (f.c.att) { say(`unattached ${nameOf(f.c)}.`); f.c.att = null; }
+      // (the other picked cards come along, keeping their places around it)
+      if (picked.has(d.iid) && picked.size > 1) { const mx = f.c.x - x0, my = f.c.y - y0; for (const c of pickedCards()) if (c !== f.c) { c.x = clamp(c.x + mx, 0, 0.94); c.y = clamp(c.y + my, 0, 0.86); } }
+      changed(); }
     else move(d.iid, "bf", { x, y });
-  } else if (to !== d.zone || to === "lib") move(d.iid, to, { bottom:e.shiftKey });
+  } else if (d.zone === "bf" && picked.has(d.iid) && picked.size > 1 && ["gy", "ex", "hand", "lib"].includes(to)) movePicked(to, { bottom:e.shiftKey });
+  else if (to !== d.zone || to === "lib") move(d.iid, to, { bottom:e.shiftKey });
 });
+/* Several of your cards at once: drag a box on your battlefield (from an empty spot) or Ctrl- or Shift-click cards
+   to pick them. Then a click on one taps them all (or untaps them all, if they're all tapped), right-click has
+   moves, counters and control for all of them, and dragging one brings the rest along. Esc, or a click on an empty
+   spot, lets them go. */
+const picked = new Set();
+const pickedCards = () => me.zones.bf.filter(c => picked.has(c.iid));
+function showPicked(){
+  for (const id of [...picked]) if (!me.zones.bf.some(c => c.iid === id)) picked.delete(id);
+  for (const e of document.querySelectorAll("#bf .card[data-iid]")) {
+    const stack = e.dataset.stack ? stackOf(e.dataset.stack).filter(c => String(c.tapped) === String(e.dataset.pile === "tapped")) : null;
+    e.classList.toggle("picked", stack ? stack.some(c => picked.has(c.iid)) : picked.has(e.dataset.iid));
+  }
+}
+function pickHint(){ if (picked.size > 1) toast(`${picked.size} cards picked: click one to tap them all, right-click for more, Esc to let go.`); }
+const listNames = cs => { const n = cs.map(nameOf); return n.length > 4 ? `${n.slice(0, 4).join(", ")} and ${n.length - 4} more` : n.join(", "); };
+function tapPicked(){
+  const cs = pickedCards(), want = cs.some(c => !c.tapped);
+  for (const c of cs) c.tapped = want;
+  say(`${want ? "tapped" : "untapped"} ${cs.length} cards: ${listNames(cs)}.`); changed();
+}
+function movePicked(to, opt = {}){
+  const cs = pickedCards(); if (!cs.length) return;
+  for (const c of cs) move(c.iid, to, { quiet:true, ...opt });
+  say(`put ${cs.length} cards (${listNames(cs)}) ${to === "lib" ? (opt.bottom ? "on the bottom of their library" : "on top of their library") : to === "hand" ? "into their hand" : `into their ${ZONE_NAME[to]}`}.`);
+  picked.clear(); changed();
+}
+function givePicked(seat, at){
+  const cs = pickedCards(); let n = 0;
+  cs.forEach((c, i) => { if (giveCard(c.iid, seat, at ? [clamp(at[0] + (i % 5) * 0.06, 0, 0.9), clamp(at[1] + Math.floor(i / 5) * 0.12, 0, 0.85)] : null)) n++; });
+  if (n) say(`gave control of ${n} cards (${listNames(cs)}) to ${nm(seat)}.`);
+  picked.clear();
+}
+function pickedMenu(x, y){
+  const cs = pickedCards(), up = cs.filter(c => !c.tapped).length, others = presentSeats().filter(s => s !== mySeat && !isOut(s));
+  const each = (t, d) => () => { for (const c of cs) { c.ctr = { ...c.ctr }; c.ctr[t] = Math.max(0, (c.ctr[t] || 0) + d); if (!c.ctr[t]) delete c.ctr[t]; } say(`${d > 0 ? "put" : "took"} a ${t} counter ${d > 0 ? "on" : "off"} each of ${cs.length} cards.`); changed(); };
+  openMenu(x, y, [{ head:`${cs.length} cards picked` },
+    ...(up ? [{ label:`Tap all ${up === cs.length ? cs.length : `${up} untapped`}`, fn:() => { for (const c of cs) c.tapped = true; say(`tapped ${cs.length} cards: ${listNames(cs)}.`); changed(); } }] : []),
+    ...(up < cs.length ? [{ label:"Untap all", fn:() => { for (const c of cs) c.tapped = false; say(`untapped ${cs.length} cards: ${listNames(cs)}.`); changed(); } }] : []), "-",
+    { label:"Put them into your graveyard", fn:() => movePicked("gy") }, { label:"Exile them", fn:() => movePicked("ex") },
+    { label:"Return them to your hand", fn:() => movePicked("hand") }, { label:"Put them on top of your library", fn:() => movePicked("lib") },
+    { label:"Put them on the bottom of your library", fn:() => movePicked("lib", { bottom:true }) }, "-",
+    { label:"A +1/+1 counter on each", fn:each("+1/+1", 1) }, { label:"A -1/-1 counter on each", fn:each("-1/-1", 1) }, { label:"Take a +1/+1 counter off each", fn:each("+1/+1", -1) },
+    ...(others.length ? ["-", ...others.map(s => ({ label:`Give control of them to ${nm(s)}`, fn:() => givePicked(s) }))] : []),
+    "-", { label:"Let go of them (Esc)", fn:() => { picked.clear(); showPicked(); } }]);
+}
+// (the box: from an empty spot on your battlefield)
+let selBox = null;
+document.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || targeting || atkPlan || !me || me.watch || !$("#modal").classList.contains("hidden")) return;
+  if (e.target.closest?.(".card, .pile, button, .mtag") || !e.target.closest?.("#bf")) return;
+  selBox = { x:e.clientX, y:e.clientY, add:e.shiftKey || e.ctrlKey || e.metaKey, el:null };
+});
+document.addEventListener("pointermove", e => {
+  if (!selBox) return;
+  if (!selBox.el && Math.hypot(e.clientX - selBox.x, e.clientY - selBox.y) < 6) return;
+  if (!selBox.el) { selBox.el = el("div", { className:"selbox" }); document.body.append(selBox.el); }
+  const l = Math.min(e.clientX, selBox.x), t = Math.min(e.clientY, selBox.y);
+  Object.assign(selBox.el.style, { left:`${l}px`, top:`${t}px`, width:`${Math.abs(e.clientX - selBox.x)}px`, height:`${Math.abs(e.clientY - selBox.y)}px` });
+});
+document.addEventListener("pointerup", e => {
+  const b = selBox; selBox = null; if (!b) return;
+  if (!b.el) { if (!b.add && picked.size) { picked.clear(); showPicked(); } return; }  // (a click on an empty spot lets them go)
+  const r = b.el.getBoundingClientRect(); b.el.remove();
+  if (!b.add) picked.clear();
+  for (const ce of document.querySelectorAll("#bf .card[data-iid]")) {
+    const c = ce.getBoundingClientRect(); if (c.right < r.left || c.left > r.right || c.bottom < r.top || c.top > r.bottom) continue;
+    if (ce.dataset.stack) { for (const x of stackOf(ce.dataset.stack).filter(x => String(x.tapped) === String(ce.dataset.pile === "tapped"))) picked.add(x.iid); }
+    else picked.add(ce.dataset.iid);
+  }
+  showPicked(); pickHint();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && picked.size) { picked.clear(); showPicked(); } });
 function clickCard(iid, zone, e){
   const f = findCard(iid); if (!f) return;
+  if (zone === "bf" && (e?.shiftKey || e?.ctrlKey || e?.metaKey)) { if (picked.has(iid)) picked.delete(iid); else picked.add(iid); showPicked(); pickHint(); return; }
+  if (zone === "bf" && picked.has(iid) && picked.size > 1) { tapPicked(); return; }
+  if (zone === "bf" && picked.size) { picked.clear(); showPicked(); }
   if (zone === "bf") toggleTap(f.c);
   else if (zone === "lib") libHint();
   else if (zone === "gy" || zone === "ex") viewZone(`Your ${ZONE_NAME[zone]}`, me.zones[zone], zone);
@@ -3661,6 +3754,7 @@ document.addEventListener("dblclick", e => {
 });
 document.addEventListener("contextmenu", e => {
   const ce = e.target.closest?.(".card.mine");
+  if (ce && ce.dataset.zone === "bf" && picked.size > 1 && (picked.has(ce.dataset.iid) || (ce.dataset.stack && stackOf(ce.dataset.stack).some(x => picked.has(x.iid))))) { e.preventDefault(); pickedMenu(e.clientX, e.clientY); return; }
   if (ce?.dataset.stack && ce.dataset.zone === "bf") { e.preventDefault(); stackMenu(ce.dataset.stack, e.clientX, e.clientY); return; }
   if (ce) { e.preventDefault(); const zn = ce.dataset.zone, inPile = ce.closest(".pile");
     if (zn === "lib") libMenu(e.clientX, e.clientY); else if (inPile && zn === "gy") gyMenu(e.clientX, e.clientY); else if (inPile && zn === "ex") exMenu(e.clientX, e.clientY); else cardMenu(ce.dataset.iid, e.clientX, e.clientY); return; }
