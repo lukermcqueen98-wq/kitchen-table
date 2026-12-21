@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { launchBrowser, newPlayer, settle } from "../support/players.mjs";
 import { BASE } from "../support/global-setup.mjs";
+const ktp = (page, fn, arg) => page.evaluate(fn, arg);
 
 test("digital table: shuffling riffles the library with a sound, on your screen and on everyone else's, and a search always shuffles", async () => {
   test.setTimeout(120000);
@@ -27,17 +28,32 @@ test("digital table: shuffling riffles the library with a sound, on your screen 
   expect(await a.evaluate(() => ktPlay.cues.filter(c => c === "shuffle").length)).toBeGreaterThan(0);
   await expect.poll(() => b.evaluate(() => ktPlay.cues.filter(c => c === "shuffle").length)).toBeGreaterThan(0);
   await expect(b.locator("#log")).toContainText("Luke shuffled their library.");
+  await expect(a.locator("#log")).toContainText("You shuffled your library.");
   // Searching the library always ends in a shuffle: Escape and clicking outside don't close the search
   await a.locator("#libPile").click({ button:"right" });
   await a.getByRole("menuitem", { name:/^Search/ }).first().click();
   await expect(a.locator(".modal-card h2")).toHaveText("Search your library");
+  // (while Luke searches, his library carries a Searching badge on Rick's screen too)
+  await expect(b.locator(".opp .p-lib.searching")).toHaveCount(1, { timeout:10000 });
+  await expect(b.locator("#log")).toContainText("Luke is searching their library.");
   await a.keyboard.press("Escape"); await a.mouse.click(5, 5);
   await expect(a.locator(".modal-card h2")).toHaveText("Search your library");
   const n = await b.evaluate(() => ktPlay.players[1]?.shuffles || 0);
   await a.locator(".modal").getByRole("button", { name:"Stop searching (shuffle)" }).click();
   await expect(b.locator("#log")).toContainText("Luke searched their library and shuffled.");
+  await expect(b.locator(".opp .p-lib.searching")).toHaveCount(0, { timeout:10000 });
   await expect.poll(() => b.evaluate(() => ktPlay.players[1]?.shuffles || 0)).toBe(n + 1);
   await expect(b.locator(".opp .p-lib")).toHaveClass(/\briffling\b/);
+  // A basic land search: one choice per kind of basic land in the library, with how many; onto the battlefield tapped, then a shuffle
+  const n2 = await b.evaluate(() => ktPlay.players[1]?.shuffles || 0), forests = await ktp(a, () => ktPlay.me.zones.lib.filter(c => ktPlay.cards.get(c.id)?.name === "Forest").length);
+  await a.locator("#libPile").click({ button:"right" });
+  await a.getByRole("menuitem", { name:"Search for a basic land (then shuffle)...", exact:true }).click();
+  await expect(a.locator(".modal-card h2")).toHaveText("Search for a basic land");
+  await expect(a.locator(".modal b")).toHaveText([`Forest (${forests})`]);  // (Forest is the only basic in this deck)
+  await a.locator(".modal").getByRole("button", { name:"Onto the battlefield tapped", exact:true }).click();
+  await expect(b.locator("#log")).toContainText("Luke searched their library for a basic land, put Forest onto the battlefield tapped, and shuffled.");
+  await expect.poll(() => b.evaluate(() => ktPlay.players[1]?.shuffles || 0)).toBe(n2 + 1);
+  expect(await ktp(a, () => ktPlay.me.zones.bf.filter(c => ktPlay.cards.get(c.id)?.name === "Forest" && c.tapped).length)).toBe(1);
   expect([...a.errors, ...b.errors]).toEqual([]);
   await browser.close();
 });
