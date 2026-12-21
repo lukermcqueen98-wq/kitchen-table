@@ -483,6 +483,25 @@ table.stats td.n{text-align:right;font-variant-numeric:tabular-nums}
 /* Cards */
 .card{position:absolute;width:var(--w);aspect-ratio:63/88;border-radius:4.75%/3.5%;background:#111 center/cover no-repeat;box-shadow:0 1px 3px rgba(0,0,0,.6);user-select:none;touch-action:none;transition:transform .28s cubic-bezier(.25,.8,.3,1),box-shadow .2s}
 .card img{width:100%;height:100%;border-radius:inherit;display:block;pointer-events:none}
+/* Foil: a rainbow band and a glare over the art that slide with the light. Pointing at the card tilts it to the
+   light (the band and glare follow the pointer); otherwise the light drifts slowly over it. Etched foil is a
+   brushed-metal sheen, paler and finely lined. */
+.sheen{display:none}
+:is(.card,#popFace).foil .sheen{display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 6%,rgba(255,70,150,.6) 16%,rgba(255,205,70,.55) 25%,rgba(90,255,170,.55) 34%,rgba(70,175,255,.6) 43%,rgba(175,95,255,.55) 52%,rgba(255,70,150,.55) 61%,rgba(255,205,70,.5) 70%,rgba(90,255,170,.5) 79%,rgba(255,255,255,0) 92%);
+  background-size:260% 260%;background-position:var(--mx,30%) var(--my,30%);mix-blend-mode:overlay;opacity:.55;transition:opacity .3s;animation:foilDrift 7s ease-in-out infinite alternate}
+:is(.card,#popFace).foil .sheen::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,25%) var(--gy,15%),rgba(255,255,255,.75),rgba(255,255,255,.15) 22%,rgba(255,255,255,0) 48%);mix-blend-mode:soft-light}
+:is(.card,#popFace).foil.lit .sheen{animation:none;opacity:.8}
+:is(.card,#popFace).etched .sheen{mix-blend-mode:overlay;opacity:.8;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 2px,rgba(255,255,255,.16) 2px 3px),
+    linear-gradient(115deg,rgba(255,255,255,.1) 0%,rgba(255,232,180,.85) 26%,rgba(255,255,255,.95) 40%,rgba(190,212,255,.85) 54%,rgba(255,232,180,.75) 68%,rgba(255,255,255,.1) 88%);
+  background-size:auto,220% 220%;background-position:0 0,var(--mx,30%) var(--my,30%)}
+:is(.card,#popFace).etched.lit .sheen{opacity:.95}
+@keyframes foilDrift{0%{background-position:12% 12%}100%{background-position:88% 88%}}
+:is(.card,#popFace).etched .sheen{animation-name:etchDrift}
+@keyframes etchDrift{0%{background-position:0 0,12% 12%}100%{background-position:0 0,88% 88%}}
+body.nomotion .sheen{animation:none !important}
+#popFace{position:relative;display:block;flex:none;border-radius:4.75%/3.5%}
 .card.tapped{transform:rotate(90deg)}
 /* The back of a card: library piles and face-down cards */
 .card.back,.card.fd{background:#1a1208 url(card-back.jpg) center/100% 100% no-repeat}
@@ -1113,7 +1132,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
 <button type="button" class="sidetab" id="logTab" aria-controls="panel" aria-expanded="false">Log &amp; chat</button>
 <ul id="feed" aria-hidden="true"></ul>
 <div id="menu" class="hidden" role="menu"></div>
-<div id="pop" class="hidden" aria-hidden="true"><img id="popImg" alt=""><img id="popImg2" alt="" class="hidden"><div id="popTerms" class="hidden"></div></div>
+<div id="pop" class="hidden" aria-hidden="true"><span id="popFace"><img id="popImg" alt=""><i class="sheen"></i></span><img id="popImg2" alt="" class="hidden"><div id="popTerms" class="hidden"></div></div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
 <div id="toast" class="hidden" role="status"></div>
 <div id="audios" class="hidden"></div>
@@ -1208,7 +1227,7 @@ function textOf(c, face = 0){
    "[Sideboard]" and "[Maybeboard]" categories, or "*CMDR*" marks. The sideboard (and a companion,
    or "SB:" lines) is kept apart for sideboarding between games; maybeboard and token sections are left out. */
 function parseDeck(text){
-  const out = { main:[], cmdrs:[], side:[], prints:{} }; let section = "main";
+  const out = { main:[], cmdrs:[], side:[], prints:{}, cmdrFin:{} }; let section = "main";
   for (let line of String(text).split(/\r?\n/)) {
     line = line.trim(); if (!line || line.startsWith("#")) continue;
     const head = /^(?:\/\/\s*)?([a-z ]+?)\s*:?\s*(?:\(\d+\))?$/i.exec(line);
@@ -1222,6 +1241,8 @@ function parseDeck(text){
     let sb = false;
     if (/^sb:\s*/i.test(line)) { sb = true; line = line.replace(/^sb:\s*/i, ""); }
     const cmdrMark = /\*cmdr\*|\[commander/i.test(line);
+    // (a foil copy: Moxfield and Archidekt mark it *F*, and an etched foil *E*)
+    const fin = /(^|\s)\*E\*(\s|$)/i.test(line) ? "e" : /(^|\s)\*F\*(\s|$)/i.test(line) ? "f" : "";
     // (Archidekt's categories, like "[Ramp,Artifact]": a Sideboard one is the sideboard; Maybeboard, and any category
     // marked {noDeck}, isn't in the deck)
     const cat = /\[([^\]]*)\]/.exec(line)?.[1] || "", catSide = /^sideboard\b/i.test(cat);
@@ -1236,9 +1257,10 @@ function parseDeck(text){
     if (!name || section === "skip") continue;
     n = clamp(n, 1, 250);
     const print = set ? { set, num } : null;
+    if (fin && (section === "cmdr" || cmdrMark)) out.cmdrFin[name] = fin;
     if (set) out.prints[name] = { set, num };
-    if (section === "side" || sb || catSide) out.side.push({ n, name, print });
-    else if (section === "cmdr" || cmdrMark) out.cmdrs.push(name); else out.main.push({ n, name, print });
+    if (section === "side" || sb || catSide) out.side.push({ n, name, print, fin });
+    else if (section === "cmdr" || cmdrMark) out.cmdrs.push(name); else out.main.push({ n, name, print, fin });
   }
   return out;
 }
@@ -1304,13 +1326,15 @@ async function resolveDeck(parsed){
   }
   missing.push(...names.filter(n => !have(n)));
   const get = n => found.get(norm(n)) || [...found.values()].find(c => norm(c.name.split(" // ")[0]) === norm(n.split(" // ")[0]));
-  const main = [], cmdrs = [], side = [];
-  for (const x of parsed.main) { const c = printOf(x) || get(x.name); if (c) for (let k = 0; k < x.n; k++) main.push(c.id); }
-  for (const x of parsed.side) { const c = printOf(x) || get(x.name); if (c) for (let k = 0; k < x.n; k++) side.push(c.id); }
-  for (const name of parsed.cmdrs) { const c = printOf({ name, print:parsed.prints?.[name] || null }) || get(name); if (c) cmdrs.push(c.id); }
+  const main = [], cmdrs = [], side = [], foils = {};
+  // (foils: how many copies of each card are foil, f, or etched, e)
+  const foil = (id, fin, n) => { if (fin) { const f = foils[id] ||= { f:0, e:0 }; f[fin] += n; } };
+  for (const x of parsed.main) { const c = printOf(x) || get(x.name); if (c) { for (let k = 0; k < x.n; k++) main.push(c.id); foil(c.id, x.fin, x.n); } }
+  for (const x of parsed.side) { const c = printOf(x) || get(x.name); if (c) { for (let k = 0; k < x.n; k++) side.push(c.id); foil(c.id, x.fin, x.n); } }
+  for (const name of parsed.cmdrs) { const c = printOf({ name, print:parsed.prints?.[name] || null }) || get(name); if (c) { cmdrs.push(c.id); foil(c.id, parsed.cmdrFin?.[name], 1); } }
   // (printings the list asked for that Scryfall doesn't have: those cards came by name instead)
   const otherPrint = [...new Set(wants.filter(x => !printOf(x) && have(x.name)).map(x => `${x.name} (${x.print.set.toUpperCase()}${x.print.num ? " " + x.print.num : ""})`))];
-  return { main, cmdrs, side, missing:[...new Set(missing)], unreachable, otherPrint, printed:wants.filter(x => printOf(x)).length };
+  return { main, cmdrs, side, foils, missing:[...new Set(missing)], unreachable, otherPrint, printed:wants.filter(x => printOf(x)).length };
 }
 
 /* Deck check: warnings (never a block) from Scryfall's card data. Commander: exactly 100 cards with the commander,
@@ -1737,7 +1761,13 @@ let table = { tv:0, fmt:"cmdr", started:false, gameId:"", turnSeat:0, turnNum:0,
 const settings = { autoUntap:store.get("kt-dig-untap", "1") === "1", autoDraw:store.get("kt-dig-draw", "1") === "1", autoMana:store.get("kt-dig-mana", "1") === "1", sounds:store.get("kt-dig-sounds", "1") === "1",
                    turnAlert:store.get("kt-dig-alert", "1") === "1", hoverPop:store.get("kt-dig-pop", "1") === "1", logPop:store.get("kt-dig-logpop", "1") === "1",
                    stackLands:store.get("kt-dig-stack", "1") === "1", motion:store.get("kt-dig-motion", "1") === "1" };
-let deckIds = [], cmdrIds = [], cmdrFromDeck = [], sideIds = [], deckName = "";
+let deckIds = [], cmdrIds = [], cmdrFromDeck = [], sideIds = [], deckName = "", deckFoils = {};
+// (the deck's foil copies: as many of a card's copies as the list marked foil or etched come out that way)
+function dealFoils(list){
+  const used = {};
+  for (const c of list) { const f = deckFoils[c.id]; if (!f) continue; const u = used[c.id] ||= { f:0, e:0 }; if (u.e < f.e) { c.fin = "e"; u.e++; } else if (u.f < f.f) { c.fin = "f"; u.f++; } }
+  return list;
+}
 const watchers = {};  // seat -> name, for people watching (seats 7 to 10)  // (commanders taken out of the decklist go back if you pick another)
 
 function blankMe(name){
@@ -1756,7 +1786,7 @@ function pubCard(c, onBf = false){
   const pt = onBf ? showPt(c) : null, ptInfo = onBf ? { pt:pt?.str || "", ptDir:pt?.dir || 0 } : {};
   if (c.fd) return { ...ptInfo, iid:c.iid, fd:true, x:c.x, y:c.y, tapped:c.tapped, ctr:c.ctr, own:c.owner || 0, att:c.att || "", atk:c.atk || 0, aw:c.atk ? c.aw || "" : "", blk:c.blk || "", at:c.at || 0, };
   const k = cardOf(c);
-  return { ...ptInfo, iid:c.iid, id:c.id, name:nameOf(c), img:imgOf(k, c.face), x:c.x, y:c.y, tapped:c.tapped, ctr:c.ctr, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0,
+  return { ...ptInfo, iid:c.iid, id:c.id, name:nameOf(c), img:imgOf(k, c.face), x:c.x, y:c.y, tapped:c.tapped, ctr:c.ctr, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0, ...(c.fin ? { fin:c.fin } : {}),
            own:c.owner || 0, att:c.att || "", atk:c.atk || 0, aw:c.atk ? c.aw || "" : "", blk:c.blk || "", at:c.at || 0, ...(c.mana?.length ? { mana:c.mana } : {}), ...(c.kw?.length ? { kw:c.kw.map(x => ({ n:x.n, eot:!!x.eot })) } : {}),
            ...(onBf ? { bu:buffList(c) } : {}) };
 }
@@ -1860,7 +1890,7 @@ function pruneSaves(keepRoom){
 let saveWarned = false;
 function save(){
   if (!roomCode || !me || me.watch || recovering) return;
-  const data = JSON.stringify({ at:Date.now(), seat:mySeat, me, deckIds, cmdrIds, cmdrFromDeck, sideIds, deckName, table,
+  const data = JSON.stringify({ at:Date.now(), seat:mySeat, me, deckIds, cmdrIds, cmdrFromDeck, sideIds, deckName, deckFoils, table,
     cardData:[...new Set([...Object.values(me.zones).flat().map(c => c.id), ...sideIds, ...deckIds, ...cmdrIds])].map(id => cards.get(id)).filter(Boolean).map(slimCard) });
   if (store.set(saveKey(roomCode), data)) return;
   // (full: clear every other save and try again)
@@ -1898,10 +1928,10 @@ async function sitDown(resume){
     const d = await checkDeck();
     if (d?.unreachable) { err.textContent = "Scryfall (the card database) didn't answer, so your cards couldn't be looked up. Wait a few seconds and click Sit down again."; btn.disabled = false; btn.textContent = "Sit down"; return; }
     if (!d || !d.main.length) { err.textContent = "Load a decklist with at least one card Scryfall knows."; btn.disabled = false; btn.textContent = "Sit down"; return; }
-    deckIds = d.main.slice(); cmdrIds = d.cmdrs.slice(); cmdrFromDeck = d.cmdrs.slice(); sideIds = d.side.slice();
+    deckIds = d.main.slice(); cmdrIds = d.cmdrs.slice(); cmdrFromDeck = d.cmdrs.slice(); sideIds = d.side.slice(); deckFoils = d.foils || {};
     deckName = ($("#deckName").value.trim() || $("#savedSel").value || "").slice(0, 40);
   } else {
-    deckIds = resume.deckIds; cmdrIds = resume.cmdrIds; cmdrFromDeck = resume.cmdrFromDeck || []; sideIds = resume.sideIds || []; deckName = resume.deckName || "";
+    deckIds = resume.deckIds; cmdrIds = resume.cmdrIds; cmdrFromDeck = resume.cmdrFromDeck || []; sideIds = resume.sideIds || []; deckName = resume.deckName || ""; deckFoils = resume.deckFoils || {};
     for (const c of resume.cardData || []) keep(c);
   }
   roomCode = (resume ? params.get("room") : $("#roomIn").value.trim().toLowerCase().replace(/[^a-z0-9]/g, "")) || randomCode();
@@ -1930,7 +1960,7 @@ async function sitDown(resume){
   // Your mic starts muted at the table; the Mic button turns it on (kt-media-on: the tests start with it on)
   if (localStream && store.get("kt-media-on", "") !== "1") { localStream.getAudioTracks().forEach(t => { t.enabled = false; }); $("#micBtn").textContent = "Mic muted"; $("#micBtn").classList.add("off"); }
   if (resume) { table = { ...resume.table, tv:0 }; me = resume.me; me.arrows ||= []; me.zones.st ||= []; me.zones.hand.push(...me.zones.st.splice(0)); }
-  else { table.fmt = $("#fmtSel").value; me = blankMe(name); if (FORMATS[table.fmt].cmdr) me.zones.cz = cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 })); }
+  else { table.fmt = $("#fmtSel").value; me = blankMe(name); if (FORMATS[table.fmt].cmdr) me.zones.cz = dealFoils(cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 }))); }
   if (watch) { me.watch = true; document.body.classList.add("watching"); }
   else players[mySeat] = { ...pub(), seat:mySeat };
   $("#lobby").classList.add("hidden"); $("#table").classList.remove("hidden");
@@ -2044,13 +2074,13 @@ function recoverSeat(old, p){
   const conv = c => {
     if (!c.id) return null;
     if (!c.tok && !c.cmdr) { const i = lib.indexOf(c.id); if (i >= 0) lib.splice(i, 1); }
-    return newCard(c.id, { x:c.x, y:c.y, tapped:!!c.tapped, ctr:{ ...(c.ctr || {}) }, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0, ...(c.kw?.length ? { kw:c.kw } : {}) });
+    return newCard(c.id, { x:c.x, y:c.y, tapped:!!c.tapped, ctr:{ ...(c.ctr || {}) }, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0, ...(c.kw?.length ? { kw:c.kw } : {}), ...(c.fin ? { fin:c.fin } : {}) });
   };
   const zones = { bf:p.bf.map(conv).filter(Boolean), gy:p.gy.map(conv).filter(Boolean), ex:p.ex.map(conv).filter(Boolean), cz:p.cz.map(conv).filter(Boolean), st:[], hand:[], lib:[] };
-  const deck = shuffle(lib.map(id => newCard(id))); zones.hand = deck.splice(0, p.hand); zones.lib = deck;
+  const deck = shuffle(dealFoils(lib.map(id => newCard(id)))); zones.hand = deck.splice(0, p.hand); zones.lib = deck;
   const m = { ...blankMe(me.name), life:p.life, poison:p.poison, energy:p.energy, exp:p.exp, cmd:{ ...p.cmd }, mana:{ ...me.mana, ...p.mana }, lands:p.lands, turns:p.turns,
     gameId:table.gameId, out:!!p.out, dungeon:p.dungeon, zones };
-  store.set(saveKey(roomCode), JSON.stringify({ at:Date.now(), seat:old, me:m, deckIds, cmdrIds, cmdrFromDeck, sideIds, deckName, table,
+  store.set(saveKey(roomCode), JSON.stringify({ at:Date.now(), seat:old, me:m, deckIds, cmdrIds, cmdrFromDeck, sideIds, deckName, deckFoils, table,
     cardData:[...new Set([...deckIds, ...cmdrIds, ...sideIds, ...Object.values(zones).flat().map(c => c.id)])].map(id => cards.get(id)).filter(Boolean).map(slimCard) }));
   if (old !== mySeat) broadcast({ type:"bye" });
   say("took their old seat back.");
@@ -2076,7 +2106,7 @@ function cleanPub(st){
   const cl = list => (Array.isArray(list) ? list : []).slice(0, 400).map(c => c && typeof c === "object" ? {
     iid:String(c.iid || "").slice(0, 20), id:typeof c.id === "string" ? c.id.slice(0, 40) : "", name:String(c.name || "").slice(0, 150),
     img:typeof c.img === "string" && /^https:\/\/cards\.scryfall\.io\//.test(c.img) ? c.img : "", x:+c.x || 0, y:+c.y || 0, tapped:!!c.tapped,
-    fd:!!c.fd, tok:!!c.tok, cmdr:!!c.cmdr, tax:clamp(+c.tax || 0, 0, 99), own:clamp(+c.own || 0, 0, MAX), att:String(c.att || "").slice(0, 20),
+    fd:!!c.fd, tok:!!c.tok, cmdr:!!c.cmdr, tax:clamp(+c.tax || 0, 0, 99), fin:c.fin === "f" || c.fin === "e" ? c.fin : "", own:clamp(+c.own || 0, 0, MAX), att:String(c.att || "").slice(0, 20),
     atk:clamp(+c.atk || 0, 0, MAX), aw:String(c.aw || "").slice(0, 20), blk:String(c.blk || "").slice(0, 20), at:+c.at || 0, mana:Array.isArray(c.mana) ? COLORS.filter(k => c.mana.includes(k)) : [], kw:cleanKw(c.kw),
     bu:Array.isArray(c.bu) ? c.bu.slice(0, 6).map(x => String(x).slice(0, 60)) : [], col:String(c.col || "").replace(/[^WUBRG]/g, "").slice(0, 5),
     ...(typeof c.pt === "string" ? { pt:c.pt.slice(0, 16), ptDir:clamp(Math.sign(+c.ptDir || 0), -1, 1) } : {}), ctr:c.ctr && typeof c.ctr === "object" ? Object.fromEntries(Object.entries(c.ctr).slice(0, 8).map(([k, v]) => [String(k).slice(0, 20), clamp(+v || 0, -999, 999)])) : {}
@@ -2189,7 +2219,7 @@ function afterTable(before){
   }
   if (!table.started && before.fmt !== table.fmt && me && FORMATS[table.fmt].cmdr && !FORMATS[before.fmt].cmdr && $("#modal").classList.contains("hidden")) setTimeout(askCommander, 300);
   if (!table.started && before.fmt !== table.fmt && me) {
-    me.life = FORMATS[table.fmt].life; if (!FORMATS[table.fmt].cmdr) { me.zones.cz = []; } else if (!me.zones.cz.length) me.zones.cz = cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 }));
+    me.life = FORMATS[table.fmt].life; if (!FORMATS[table.fmt].cmdr) { me.zones.cz = []; } else if (!me.zones.cz.length) me.zones.cz = dealFoils(cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 })));
     changed(); if (!FORMATS[table.fmt].cmdr || FORMATS[before.fmt].cmdr) setTimeout(checkMyDeck, 400);  // (a switch to Commander asks for the commander first)
   }
   if (before.day !== table.day && table.gameId === before.gameId) matchDayNight();
@@ -2559,7 +2589,7 @@ function newDeckDialog(done){
     const d = await resolveDeck(parsed);
     if (!d.main.length) { info.textContent = "None of those cards were found. Check the list."; return; }
     if (isC && !d.cmdrs.length) { info.textContent = "This is a Commander table: put your commander under a \"Commander\" heading."; return; }
-    deckIds = d.main.slice(); cmdrIds = d.cmdrs.slice(); cmdrFromDeck = d.cmdrs.slice(); sideIds = d.side.slice();
+    deckIds = d.main.slice(); cmdrIds = d.cmdrs.slice(); cmdrFromDeck = d.cmdrs.slice(); sideIds = d.side.slice(); deckFoils = d.foils || {};
     deckName = (name.value.trim() || "New deck").slice(0, 40);
     closeModal();
     say(`switched decks: ${deckName}${d.missing.length ? ` (${d.missing.length} card${d.missing.length === 1 ? "" : "s"} not found, left out)` : ""}.`);
@@ -2571,7 +2601,7 @@ function dealNewGame_(){
   for (const k of COLORS) me.mana[k] = 0;
   // (in a 60-card game, cards picked as commanders are just part of the deck)
   const isC = FORMATS[table.fmt].cmdr;
-  me.zones = { lib:shuffle([...deckIds, ...(isC ? [] : cmdrFromDeck)].map(id => newCard(id))), hand:[], bf:[], gy:[], ex:[], cz:isC ? cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 })) : [], st:[] };
+  me.zones = { lib:shuffle(dealFoils([...deckIds, ...(isC ? [] : cmdrFromDeck)].map(id => newCard(id)))), hand:[], bf:[], gy:[], ex:[], cz:isC ? dealFoils(cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 }))) : [], st:[] };
   if (table.turnSeat === mySeat) me.turns = 1;  // (the first turn starts with the deal)
   draw(7, true);
   withoutUndo(changed); undoStack = [];
@@ -2720,10 +2750,10 @@ function detachFrom(host){
   for (const a of me.zones.bf.filter(x => x.att === host.iid)) { a.att = null; a.x = clamp(host.x + 0.02, 0, 0.94); a.y = clamp(host.y - 0.04, 0, 0.86); }
   me.arrows = (me.arrows || []).filter(a => a.from !== host.iid && a.card !== host.iid);
 }
-const wireCard = c => ({ iid:c.iid, id:c.id, face:c.face || 0, tapped:!!c.tapped, fd:!!c.fd, ctr:c.ctr || {}, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0, owner:c.owner || mySeat, mana:c.mana || [], kw:c.kw || [] });
+const wireCard = c => ({ iid:c.iid, id:c.id, face:c.face || 0, tapped:!!c.tapped, fd:!!c.fd, ctr:c.ctr || {}, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0, owner:c.owner || mySeat, mana:c.mana || [], kw:c.kw || [], fin:c.fin || "" });
 function cleanWire(c){
   if (!c || typeof c !== "object" || typeof c.id !== "string" || !/^[0-9a-f-]{36}$/.test(c.id)) return null;
-  return { iid:String(c.iid || uid()).slice(0, 20), id:c.id, face:c.face ? 1 : 0, tapped:!!c.tapped, fd:!!c.fd, tok:!!c.tok, cmdr:!!c.cmdr, tax:clamp(+c.tax || 0, 0, 99),
+  return { iid:String(c.iid || uid()).slice(0, 20), id:c.id, face:c.face ? 1 : 0, tapped:!!c.tapped, fd:!!c.fd, tok:!!c.tok, cmdr:!!c.cmdr, tax:clamp(+c.tax || 0, 0, 99), ...(c.fin === "f" || c.fin === "e" ? { fin:c.fin } : {}),
            owner:clamp(+c.owner || 0, 0, MAX), x:0, y:0, ...(Number.isFinite(+c.at?.[0]) && Number.isFinite(+c.at?.[1]) ? { spot:[clamp(+c.at[0], 0, 0.95), clamp(+c.at[1], 0, 0.9)] } : {}), mana:Array.isArray(c.mana) ? COLORS.filter(k => c.mana.includes(k)) : [], kw:cleanKw(c.kw),
            ctr:c.ctr && typeof c.ctr === "object" ? Object.fromEntries(Object.entries(c.ctr).slice(0, 8).map(([k, v]) => [String(k).slice(0, 20), clamp(+v || 0, 0, 999)])) : {} };
 }
@@ -2960,6 +2990,8 @@ function cardEl(c, { mine = false, zone = "", small = false, cz = false } = {}){
   const img = c.fd ? "" : c.img || imgOf(cardOf(c), c.face, small ? "small" : "normal");
   if (img) e.append(el("img", { src:img, alt:c.name || nameOf(c), loading:"lazy", draggable:false }));
   else if (!c.fd) e.append(el("span", { className:"lbl", textContent:c.name || nameOf(c) }));
+  // (a foil catches the light: a rainbow sheen and a glare that follow the pointer; etched foil is a metal sheen)
+  if (!c.fd && (c.fin === "f" || c.fin === "e")) { e.classList.add("foil"); if (c.fin === "e") e.classList.add("etched"); e.append(el("i", { className:"sheen", ariaHidden:"true" })); }
   const cs = Object.entries(c.ctr || {}).filter(([, v]) => v);
   // (a power/toughness counter shows as what it adds up to: three +1/+0 counters read "+3/+0")
   if (cs.length) e.append(el("div", { className:"ctrs" }, ...cs.map(([k, v]) => el("span", { textContent:PT_CTRS[k] && v > 0 ? k.replace(/1/g, v) : `${v} ${k}` }))));
@@ -3812,6 +3844,19 @@ $("#libPile").onclick = e => { if (!e.target.closest(".card")) libHint(); };
 $("#libPile").ondblclick = () => { if (me.zones.lib.length) draw(1); };
 $("#gyPile").onclick = e => { if (!e.target.closest(".card")) viewZone("Your graveyard", me.zones.gy, "gy"); };
 $("#exPile").onclick = e => { if (!e.target.closest(".card")) viewZone("Your exile", me.zones.ex, "ex"); };
+// A foil card you point at tilts to the light: its band and glare follow the pointer (and the large copy beside it)
+let litFoil = null;
+document.addEventListener("pointermove", e => {
+  const f = e.target.closest?.(".card.foil"), face = $("#popFace");
+  if (litFoil && litFoil !== f) { litFoil.classList.remove("lit"); face?.classList.remove("lit"); }
+  litFoil = f; if (!f) return;
+  const r = f.getBoundingClientRect(); if (!r.width) return;
+  const px = clamp((e.clientX - r.left) / r.width, 0, 1), py = clamp((e.clientY - r.top) / r.height, 0, 1);
+  for (const t of [f, face?.classList.contains("foil") && $("#pop").dataset.iid === f.dataset.iid ? face : null]) if (t) {
+    t.classList.add("lit"); t.style.setProperty("--mx", `${(1 - px) * 100}%`); t.style.setProperty("--my", `${(1 - py) * 100}%`);
+    t.style.setProperty("--gx", `${px * 100}%`); t.style.setProperty("--gy", `${py * 100}%`);
+  }
+}, { passive:true });
 // Point at any card to see it large, with its rules text
 document.addEventListener("pointerover", e => {
   // (a card named in the log or chat)
@@ -3849,6 +3894,7 @@ function popOut(ce, src, back = "", terms = []){
   const y = clamp(r.top + r.height / 2 - h / 2, 8, Math.max(8, innerHeight - h - 8));
   pop.style.width = w + "px"; pop.style.left = x + "px"; pop.style.top = y + "px";
   pop.dataset.iid = ce.dataset.iid || ""; pop.classList.remove("hidden");
+  const face = $("#popFace"); face.classList.toggle("foil", ce.classList.contains("foil")); face.classList.toggle("etched", ce.classList.contains("etched")); face.classList.remove("lit");
 }
 function hidePop(){ $("#pop").classList.add("hidden"); }
 /* Once the card is looked up: the other face of a double-faced card (transform, modal double-faced) beside the one you
@@ -4249,7 +4295,7 @@ function setCommanders(list){
     if (i >= 0) { cmdrIds.push(deckIds[i]); cmdrFromDeck.push(deckIds[i]); deckIds.splice(i, 1); }
     else cmdrIds.push(c.id);
   }
-  if (!table.started || me.gameId !== table.gameId) me.zones.cz = FORMATS[table.fmt].cmdr ? cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 })) : [];
+  if (!table.started || me.gameId !== table.gameId) me.zones.cz = FORMATS[table.fmt].cmdr ? dealFoils(cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 }))) : [];
   // (one line for the table: the commander, the deck's bracket and its colors)
   if (list.length && FORMATS[table.fmt].cmdr) {
     const ci = new Set(cmdrIds.flatMap(id => cards.get(id)?.color_identity || [])), cols = ["W", "U", "B", "R", "G"].filter(x => ci.has(x)).map(x => MANA_NAME[x]);
@@ -5094,7 +5140,7 @@ function mulligan(n){
   if (friendly) body.append(el("p", { className:"good", textContent:`Friendly mulligan: this hand has ${lands} land${lands === 1 ? "" : "s"}, so a mulligan is free.` }));
   body.append(cardGrid(me.zones.hand, null));
   const sb = !FORMATS[table.fmt].cmdr && sideIds.length && n === 0 ? [{ label:"Sideboard first", fn:() => sideboardDialog(() => {
-    me.zones.lib = shuffle([...deckIds, ...cmdrFromDeck].map(id => newCard(id))); me.zones.hand = []; draw(7, true); say("sideboarded, shuffled their library and drew a new hand."); withoutUndo(changed); mulligan(0);
+    me.zones.lib = shuffle(dealFoils([...deckIds, ...cmdrFromDeck].map(id => newCard(id)))); me.zones.hand = []; draw(7, true); say("sideboarded, shuffled their library and drew a new hand."); withoutUndo(changed); mulligan(0);
   }, () => mulligan(0)) }] : [];
   openModal("Keep this hand?", body, [...sb,
     { label:"Mulligan", fn:() => {
