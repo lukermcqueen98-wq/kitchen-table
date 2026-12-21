@@ -464,7 +464,7 @@ main#play.lt #side #cmdGrid.empty{display:flex;align-items:center;justify-conten
 .sbcols li{margin:3px 0}
 .sbcols li button{width:100%;text-align:left}
 .chip.warn{border-color:var(--danger);color:var(--danger)}
-.ocount.lands{border:1px solid var(--felt-edge);border-radius:8px;padding:0 6px}
+.ocount.lands,.ocount.drawn{border:1px solid var(--felt-edge);border-radius:8px;padding:0 6px}
 .ocount.lands.warn{border-color:var(--danger);color:var(--danger);font-weight:700}
 #handWrap{grid-area:hand;min-width:0;border-top:1px solid var(--felt-edge);padding:6px 10px;display:flex;gap:10px;align-items:center}
 #hand{flex:1;display:flex;min-height:134px;align-items:flex-end;overflow-x:auto;overflow-y:visible;padding-top:10px}
@@ -755,7 +755,7 @@ body.nomotion #peekBtn{animation:none}
     max-width:calc(100% - 12px);overflow:hidden;padding:3px 12px;border:1px solid var(--felt-edge);border-radius:999px;background:rgba(15,9,30,.92);font-size:12px}
   main#play.lt [data-slot="L"] .ohead,main#play.lt [data-slot="R"] .ohead,main#play.lt [data-slot="BR"] .ohead{top:auto;bottom:-28px}
   main#play.lt .ohead .oname{order:1} main#play.lt .ohead .olife{order:2;margin-left:0;font-size:18px} main#play.lt .ohead .ocount,main#play.lt .ohead .badge{order:3}
-  main#play.lt .ohead .ocount ~ .ocount:not(.lands){display:none}  /* (the plate: name, life and hand, like across a real table) */
+  main#play.lt .ohead .ocount ~ .ocount:not(.lands):not(.drawn){display:none}  /* (the plate: name, life and hand, like across a real table) */
   main#play.lt .obody{position:absolute;inset:0;container-type:size}  /* (the plate sits on the wood just outside the mat) */
   /* (each battlefield the same shape, as big as fits its mat, turned to face its owner) */
   /* (each seat: a strip as long as its mat (from its owner's side) and as deep as a board; the board, the same size for
@@ -3517,7 +3517,7 @@ function renderOpps(){
       el("span", { className:"ocount", textContent:`Hand ${p.hand}` }),
       // (lands they've played this turn, by their hand count; red past one)
       table.started ? el("span", { className:"ocount lands" + (p.lands > 1 ? " warn" : ""), title:`Lands ${p.name} has played this turn`, textContent:`Lands ${p.lands || 0}` }) : null,
-      table.started ? el("span", { className:"ocount lands drawn", title:`Cards ${p.name} has drawn this turn`, textContent:`Drawn ${p.drawn || 0}` }) : null,
+      table.started ? el("span", { className:"ocount drawn", title:`Cards ${p.name} has drawn this turn`, textContent:`Drawn ${p.drawn || 0}` }) : null,
       el("span", { className:"ocount", textContent:`Library ${p.lib}` }),
       table.started ? el("span", { className:"ocount", title:"Turns they've taken this game", textContent:`Turns ${p.turns || 0}` }) : null,
       p.poison ? el("span", { className:"ocount", textContent:`Poison ${p.poison}` }) : null,
