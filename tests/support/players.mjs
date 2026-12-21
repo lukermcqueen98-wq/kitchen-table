@@ -40,7 +40,7 @@ export async function newPlayer(browser, { lisp = false, rejectPhrases = false, 
     return lib ? r.fulfill({ path:path.join(MODULES, LIBS[lib]), contentType:"application/javascript" }) : r.fulfill({ status:404, body:"" });
   });
   await ctx.route(/svgs\.scryfall\.io/, r => r.fulfill({ status:200, contentType:"image/svg+xml", body:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#ccc"/></svg>' }));
-  await ctx.route(/cards\.scryfall\.io/, r => r.fulfill({ path:path.join(OUT, `art${/\/(\d)\.png/.exec(r.request().url())[1]}.png`), contentType:"image/png", headers:{ "access-control-allow-origin":"*" } }));
+  await ctx.route(/cards\.scryfall\.io/, r => r.fulfill({ path:path.join(OUT, `art${/\/(\d)\.png/.exec(r.request().url())?.[1] || 0}.png`), contentType:"image/png", headers:{ "access-control-allow-origin":"*" } }));
   await ctx.route(/api\.scryfall\.com/, r => {
     const u = decodeURIComponent(r.request().url()).toLowerCase(), byId = /\/cards\/(0{7}\d)/.exec(u);
     const k = NAMES.findIndex(n => u.includes(n.toLowerCase()));

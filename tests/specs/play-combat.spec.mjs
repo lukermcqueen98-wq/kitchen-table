@@ -28,7 +28,8 @@ test("digital table: undo, casting, and combat by hand (arrows)", async () => {
   // Undo: playing a card and undoing it puts it back in hand, on both screens
   await a.locator("#hand .card").first().dblclick();
   await expect(opp(b, "Luke").locator(".obf .card")).toHaveCount(1);
-  await tool(a, "#undoBtn");
+  await expect(a.locator("#undoBtn")).toHaveCount(0);  // (no Undo button: Ctrl+Z does it)
+  await a.keyboard.press("Control+z");
   await expect(a.locator("#hand .card")).toHaveCount(7);
   await expect(a.locator("#bf .card")).toHaveCount(0);
   await expect(opp(b, "Luke").locator(".obf .card")).toHaveCount(0);

@@ -93,7 +93,8 @@ test("digital table: chat, watching, a dropped connection, and game records", as
 
   // On a phone: nothing scrolls sideways, and the log and chat open from the Log button
   await a.setViewportSize({ width:390, height:844 });
-  expect(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // (once the page has had its resize: the table turns from the long table into the phone layout on that event)
+  await expect.poll(() => a.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(a.locator("#chatIn")).toBeHidden();
   await a.click("#logBtn");
   await expect(a.locator("#chatIn")).toBeVisible();
