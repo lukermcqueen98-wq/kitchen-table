@@ -41,6 +41,10 @@ test("digital table: the next thing to do in the middle, and the tools, log and 
   await expect(other.locator("#attackBtn")).toBeHidden(); await expect(other.locator("#endTurnBtn")).toBeHidden();
   await expect(me.locator("#phaseRow")).toHaveCount(0);  // (no steps of the turn in the middle)
   await expect(other.locator("#turnToken")).toContainText("is up");
+  // (once the wider window has its layout: the tools beside the table, and the mats sized for it a few frames later)
+  await expect(me.locator("#dock #rollBtn")).toBeVisible();
+  const frames = p => p.evaluate(() => new Promise(r => { let n = 4; const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); }));
+  await frames(me);
   const before = await boards(me);
   // Draw a card from the dock
   const hand = await me.locator("#hand .card").count();
