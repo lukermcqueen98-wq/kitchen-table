@@ -727,6 +727,9 @@ body.nomotion #atkBar .atkside{animation:none}
 #defendBox.mid .acts .btn{flex:none;height:34px;padding:0 16px;border-radius:999px;white-space:nowrap}
 #defendBox .acts .intr{margin-left:auto;border-color:var(--danger)}
 #defendBox .acts .intrnote{max-width:170px;font-size:11px;line-height:1.3;color:var(--muted)}
+#defendBox.mid .acts .intrnote{max-width:none;flex:1;min-width:0}
+main#play.lt .ohead .badge.cmd{display:none}  /* (at the long table it's in the middle, once someone has taken some) */
+@media (max-height:800px){ #dock .mitem{min-height:29px;padding:2px 10px} #dock .dhead{margin-top:5px} }
 .opp .obf .card.atkw{outline:3px dashed #ff9d6b;outline-offset:2px}
 body.attacked #myFrame{outline:3px solid var(--danger);outline-offset:-3px;box-shadow:0 0 18px rgba(255,125,156,.55)}
 /* (motion for everything that opens: dialogs pop, menus drop, combat boxes slide in, buttons give when pressed) */
@@ -1092,14 +1095,16 @@ function parseDeck(text){
     const m = /^(\d+)\s*x?\s+(.+)$/i.exec(line);
     let n = m ? +m[1] : 1, name = (m ? m[2] : line)
       .replace(/\s+\*[a-z]+\*/gi, "").replace(/\s+\[[^\]]*\]/g, "").replace(/\s+\^[^^]*\^/g, "").replace(/\s+#\S+/g, "").trim();
-    // (the printing: "(CMR) 472", "(pcy) 77", "(plst) SLD-63"; kept to look the card up by if its name isn't found)
+    // (the printing: "(CMR) 472", "(pcy) 77", "(plst) SLD-63", or just the set, "(CMR)": the card is looked up by it, so
+    // you get the printing you listed; each line keeps its own, so two printings of Forest stay two printings)
     const pr = /\s+\(([A-Za-z0-9]{2,6})\)(?:\s+([A-Za-z0-9★\-]+))?\s*$/.exec(name), set = pr ? pr[1].toLowerCase() : "", num = pr?.[2] || "";
     if (pr) name = name.slice(0, pr.index).trim();
     if (!name || section === "skip") continue;
     n = clamp(n, 1, 250);
+    const print = set ? { set, num } : null;
     if (set) out.prints[name] = { set, num };
-    if (section === "side" || sb || catSide) out.side.push({ n, name });
-    else if (section === "cmdr" || cmdrMark) out.cmdrs.push(name); else out.main.push({ n, name });
+    if (section === "side" || sb || catSide) out.side.push({ n, name, print });
+    else if (section === "cmdr" || cmdrMark) out.cmdrs.push(name); else out.main.push({ n, name, print });
   }
   return out;
 }
@@ -1116,8 +1121,28 @@ async function collection(identifiers){
 async function resolveDeck(parsed){
   const names = [...new Set([...parsed.main.map(x => x.name), ...parsed.side.map(x => x.name), ...parsed.cmdrs])];
   const found = new Map(), missing = []; let unreachable = false;
-  for (let i = 0; i < names.length; i += 75) {
-    const part = names.slice(i, i + 75);
+  /* The printing each line asks for, first: by set and collector number ("(CMR) 472"), or by name within the set
+     when the line gives only the set ("(CMR)"). A number that turns out to be a different card is ignored. Lines
+     with no printing, and printings Scryfall doesn't have, get the card by name (Scryfall's usual printing). */
+  const front = n => norm(String(n).split(" // ")[0]), pkey = p => `${p.set}|${String(p.num || "").toLowerCase()}`;
+  const wants = [...parsed.main, ...parsed.side, ...parsed.cmdrs.map(name => ({ name, print:parsed.prints?.[name] || null }))].filter(x => x.print);
+  const printed = new Map(), uniq = list => [...new Map(list.map(x => [`${pkey(x.print)}|${front(x.name)}`, x])).values()];
+  const numbered = uniq(wants.filter(x => x.print.num)), setOnly = uniq(wants.filter(x => !x.print.num));
+  for (let i = 0; i < numbered.length; i += 75) {
+    const part = numbered.slice(i, i + 75), r = await collection(part.map(x => ({ set:x.print.set, collector_number:x.print.num })));
+    if (!r) { unreachable = true; continue; }
+    for (const c of r.data || []) for (const x of part) if (x.print.set === c.set && String(x.print.num).toLowerCase() === String(c.collector_number).toLowerCase() && (front(c.name) === front(x.name) || norm(c.name) === norm(x.name))) { keep(c); printed.set(`${pkey(x.print)}|${front(x.name)}`, c); }
+  }
+  for (let i = 0; i < setOnly.length; i += 75) {
+    const part = setOnly.slice(i, i + 75), r = await collection(part.map(x => ({ name:x.name.split(" // ")[0], set:x.print.set })));
+    if (!r) { unreachable = true; continue; }
+    for (const c of r.data || []) for (const x of part) if (x.print.set === c.set && front(c.name) === front(x.name)) { keep(c); printed.set(`${pkey(x.print)}|${front(x.name)}`, c); }
+  }
+  const printOf = x => x.print ? printed.get(`${pkey(x.print)}|${front(x.name)}`) : null;
+  for (const x of wants) { const c = printOf(x); if (c && !found.has(norm(x.name))) found.set(norm(x.name), c); }
+  const byName = names.filter(n => !found.has(norm(n)));
+  for (let i = 0; i < byName.length; i += 75) {
+    const part = byName.slice(i, i + 75);
     const r = await collection(part.map(name => ({ name:name.split(" // ")[0] })));
     if (!r) { unreachable = true; continue; }
     for (const c of r.data || []) {
@@ -1146,10 +1171,12 @@ async function resolveDeck(parsed){
   missing.push(...names.filter(n => !have(n)));
   const get = n => found.get(norm(n)) || [...found.values()].find(c => norm(c.name.split(" // ")[0]) === norm(n.split(" // ")[0]));
   const main = [], cmdrs = [], side = [];
-  for (const { n, name } of parsed.main) { const c = get(name); if (c) for (let k = 0; k < n; k++) main.push(c.id); }
-  for (const { n, name } of parsed.side) { const c = get(name); if (c) for (let k = 0; k < n; k++) side.push(c.id); }
-  for (const name of parsed.cmdrs) { const c = get(name); if (c) cmdrs.push(c.id); }
-  return { main, cmdrs, side, missing:[...new Set(missing)], unreachable };
+  for (const x of parsed.main) { const c = printOf(x) || get(x.name); if (c) for (let k = 0; k < x.n; k++) main.push(c.id); }
+  for (const x of parsed.side) { const c = printOf(x) || get(x.name); if (c) for (let k = 0; k < x.n; k++) side.push(c.id); }
+  for (const name of parsed.cmdrs) { const c = printOf({ name, print:parsed.prints?.[name] || null }) || get(name); if (c) cmdrs.push(c.id); }
+  // (printings the list asked for that Scryfall doesn't have: those cards came by name instead)
+  const otherPrint = [...new Set(wants.filter(x => !printOf(x) && have(x.name)).map(x => `${x.name} (${x.print.set.toUpperCase()}${x.print.num ? " " + x.print.num : ""})`))];
+  return { main, cmdrs, side, missing:[...new Set(missing)], unreachable, otherPrint, printed:wants.filter(x => printOf(x)).length };
 }
 
 /* Deck check: warnings (never a block) from Scryfall's card data. Commander: exactly 100 cards with the commander,
@@ -1344,6 +1371,8 @@ function showDeck(){
   if (loaded.side.length) info.append(` Sideboard: ${loaded.side.length}.`);
   if (loaded.unreachable && loaded.missing.length) info.append(" ", el("span", { className:"bad", textContent:`Scryfall (the card database) didn't answer, so ${loaded.missing.length} card${loaded.missing.length === 1 ? "" : "s"} couldn't be looked up. Your list is fine: wait a few seconds and click Check deck.` }));
   else if (loaded.missing.length) info.append(" ", el("span", { className:"bad", textContent:`Not found (left out): ${loaded.missing.slice(0, 8).join(", ")}${loaded.missing.length > 8 ? "..." : ""}` }));
+  if (loaded.printed) info.append(" ", el("span", { className:"good", textContent:`Your printings: ${loaded.printed} line${loaded.printed === 1 ? "" : "s"} matched by set.` }));
+  if (loaded.otherPrint?.length) info.append(" ", el("span", { className:"hint", textContent:`Printing not found, so the usual one is used: ${loaded.otherPrint.slice(0, 6).join(", ")}${loaded.otherPrint.length > 6 ? "..." : ""}` }));
   if (loaded.unreachable) return;  // (no deck check on a list that couldn't be looked up)
   const fmt = $("#fmtSel").value, probs = deckProblems(loaded, fmt, $("#legalSel").value);
   if (probs.length) info.append(el("div", { className:"bad", textContent:"Deck check:" }), problemList(probs));
@@ -4937,7 +4966,7 @@ window.addEventListener("beforeunload", () => { if (!recovering) save(); });
 // For tests: a way to reach the game state
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
-if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, players, conns, draw, move, changed, cards, alerts, cues };
+if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get deckIds(){ return deckIds; }, players, conns, draw, move, changed, cards, alerts, cues };
 })();
 </script>
 </body>
