@@ -40,16 +40,17 @@ test("digital table: deck check, house rules, sideboarding, pop-out cards, power
   await b.fill("#nameIn", "Rick"); await b.selectOption("#fmtSel", "sixty"); await b.fill("#deckIn", "12 Gamma Card\n18 Forest"); await b.click("#joinBtn");
   await expect(opp(a, "Rick")).toBeVisible({ timeout:15000 });
 
-  // House rules come up before the first game: friendly mulligans, no take-backs, 25 life
+  // House rules come up before the first game, only a few: friendly mulligans, no infinite combos, 25 life
   await a.click("#startBtn");
   await expect(a.locator(".modal-card h2")).toHaveText("House rules");
   await a.locator("label.rule", { hasText:"Friendly mulligan" }).locator("input").check();
-  await a.locator("label.rule", { hasText:"No take-backs" }).locator("input").check();
+  await expect(a.locator(".modal label.rule")).toHaveCount(3);
+  await expect(a.locator(".modal input[type=number]")).toHaveCount(2);  // (starting life, and the turn time limit)
   await a.locator("label.rule", { hasText:"No infinite combos" }).locator("input").check();
   await a.fill(".modal input[aria-label='Starting life']", "25");
   await button(a, "Start the game");
-  await expect(b.locator("#log")).toContainText("House rules: friendly mulligan; no take-backs; no infinite combos; starting life: 25.");
-  await expect(b.locator("#rulesBtn")).toHaveText("House rules (4)");
+  await expect(b.locator("#log")).toContainText("House rules: friendly mulligan; no infinite combos; starting life: 25.");
+  await expect(b.locator("#rulesBtn")).toHaveText("House rules (3)");
 
   // Luke's hand has no lands, so a mulligan is free; his hand's cards pop out when he points at them
   await expect(a.locator(".modal-card h2")).toHaveText("Keep this hand?");
@@ -72,7 +73,6 @@ test("digital table: deck check, house rules, sideboarding, pop-out cards, power
   await expect(a.locator("#hand .card")).toHaveCount(7);  // (nothing to put on the bottom)
   await button(b, "Keep");
   await expect(a.locator("#lifeOut")).toHaveText("25");
-  await expect(a.locator("#undoBtn")).toHaveClass(/hidden/);
 
   // Power/toughness: a 3/4 shows 3/4; +2/+2 until end of turn makes it 5/6 (green), on both screens
   const bear = await fetchTo(a, "Gamma Card", "bf");

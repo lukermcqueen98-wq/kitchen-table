@@ -1593,7 +1593,7 @@ function comeBack(){
   if (!me.out) return; me.out = false;
   if (me.outZones) { me.zones = me.outZones; delete me.outZones; } const w = lossReason(); outAsked = /life/.test(w) ? "life" : /poison/.test(w) ? "poison" : w ? "cmdr" : ""; say("is back in the game."); changed(); }
 function undo(){
-  if (rule("noUndo")) { toast("Undo is off at this table (house rule: no take-backs)."); return; }
+
   if (!undoStack.length) { toast("Nothing to undo."); return; }
   Object.assign(me, JSON.parse(undoStack.pop()));
   withoutUndo(changed);
@@ -1973,24 +1973,20 @@ $("#startBtn").onclick = () => {
 /* House rules: picked before the first game (and changed any time from House rules), kept with the table so every
    player plays by the same ones. The first group changes what the table does; the agreements are reminders for
    everyone (the table doesn't enforce them). */
+// A few common house rules, nothing more (the official rules otherwise). Hidden numbers keep their usual values.
 const HOUSE = [
-  { k:"friendlyMull", label:"Friendly mulligan", hint:"A hand with 0, 1, 6 or 7 lands can be sent back for free (it doesn't count as a mulligan)." },
-  { k:"freeFirst", label:"Free first mulligan in every game", hint:"The official rules only give it with 3 or more players." },
-  { k:"noUndo", label:"No take-backs", hint:"Turns off Undo for everyone." },
-  { k:"timeUpPass", label:"When the turn time limit runs out, the turn passes", hint:"Otherwise the clock just turns red and the table is told." }];
+  { k:"friendlyMull", label:"Friendly mulligan", hint:"A hand with 0, 1, 6 or 7 lands can be sent back for free." },
+  { k:"freeFirst", label:"Free first mulligan", hint:"Every game, even with 2 players." }];
 const HOUSE_NUM = [
   { k:"life", label:"Starting life", def:() => FORMATS[table.fmt].life, max:999 },
-  { k:"cmdrDmg", label:"Commander damage that knocks a player out", def:() => 21, max:99, cmdr:true },
-  { k:"poison", label:"Poison counters that knock a player out", def:() => 10, max:99 },
-  { k:"turnLimit", label:"Turn time limit in minutes (0: no limit)", def:() => 0, max:60, zero:true }];
-const AGREE = [
-  { k:"proxies", label:"Proxies are fine" }, { k:"noInfinite", label:"No infinite combos" }, { k:"noExtraTurns", label:"No extra-turn spells" },
-  { k:"noMLD", label:"No mass land destruction" }, { k:"noStax", label:"No heavy stax (cards that lock everyone out of playing)" },
-  { k:"solRingT3", label:"No fast mana before turn 3 (the \"turn-3 Sol Ring\" rule)" }, { k:"noTutors", label:"No tutors (cards that search your library for any card)" }];
+  { k:"turnLimit", label:"Turn time limit in minutes (0: no limit)", def:() => 0, max:60, zero:true },
+  { k:"cmdrDmg", label:"Commander damage that knocks a player out", def:() => 21, max:99, cmdr:true, hide:true },
+  { k:"poison", label:"Poison counters that knock a player out", def:() => 10, max:99, hide:true }];
+const AGREE = [{ k:"noInfinite", label:"No infinite combos" }];
 function cleanRules(r){
   r = r && typeof r === "object" ? r : {}; const out = {};
   for (const { k } of [...HOUSE, ...AGREE]) if (r[k]) out[k] = true;
-  for (const { k, max } of HOUSE_NUM) if (+r[k] > 0) out[k] = clamp(Math.round(+r[k]), 1, max);
+  for (const { k, max, hide } of HOUSE_NUM) if (!hide && +r[k] > 0) out[k] = clamp(Math.round(+r[k]), 1, max);
   return out;
 }
 const rule = k => table.rules?.[k];
@@ -2007,15 +2003,14 @@ function rulesDialog(onStart){
     return el("label", { className:"rule", style:"display:flex;gap:8px;align-items:flex-start;margin:6px 0" }, cb,
       el("span", {}, el("b", { textContent:x.label }), x.hint ? el("span", { className:"hint", textContent:` ${x.hint}` }) : null, extra));
   };
-  body.append(el("p", { className:"hint", textContent:"Agree on these before you play (Rule 0). Everyone at the table plays by the same ones; anyone can change them later from House rules." }),
-    el("h3", { textContent:"Mulligans, draws and take-backs" }), ...HOUSE.map(x => box(x)), el("h3", { textContent:"Numbers" }));
+  body.append(el("p", { className:"hint", textContent:"Leave them all off to play by the official rules. Anyone can change them later." }),
+    ...HOUSE.map(x => box(x)), ...AGREE.map(x => box(x)));
   for (const x of HOUSE_NUM) {
-    if (x.cmdr && !FORMATS[table.fmt].cmdr) continue;
+    if (x.hide || (x.cmdr && !FORMATS[table.fmt].cmdr)) continue;
     const i = el("input", { type:"number", min:x.zero ? 0 : 1, max:x.max, value:r[x.k] || x.def(), style:"width:80px", ariaLabel:x.label });
     i.oninput = () => { const v = clamp(Math.round(+i.value || 0), 0, x.max); if (v && v !== x.def()) r[x.k] = v; else delete r[x.k]; };
     body.append(el("label", { className:"ctrl", style:"max-width:460px;margin:6px 0" }, el("span", { textContent:x.label }), i));
   }
-  body.append(el("h3", { textContent:"Table agreements (reminders; not enforced)" }), ...AGREE.map(x => box(x)));
   const save = () => {
     const rules = cleanRules(r), was = JSON.stringify(table.rules || {});
     if (JSON.stringify(rules) !== was) { changeTable({ rules }); say(`set the house rules: ${rulesSummary(rules)}.`); }
@@ -2159,7 +2154,7 @@ function tickClocks(){
     timeUpTurn = table.turnNum;
     const t = `Time's up for ${me.name}'s turn (${table.rules.turnLimit} minute${table.rules.turnLimit === 1 ? "" : "s"}).`; log(t); broadcast({ type:"log", text:t });
     toast("Your turn time is up."); cue("turn");
-    if (rule("timeUpPass")) { closeModal(); closeMenu(); $("#nextTurn").click(); }
+
   }
 }
 setInterval(tickClocks, 1000);
@@ -3206,7 +3201,7 @@ function renderTurn(){
   $("#attackBtn").classList.toggle("hidden", !mine_ || !!me.out || !!me.watch);
   $("#clearArrowsBtn").classList.toggle("hidden", !(me.arrows?.length || me.zones.bf.some(c => c.atk || c.blk)));
   $("#sideBtn").classList.toggle("hidden", f.cmdr || !sideIds.length || !!me.watch);
-  $("#undoBtn").classList.toggle("hidden", !!rule("noUndo"));
+
   const nRules = Object.keys(table.rules || {}).length; $("#rulesBtn").textContent = nRules ? `House rules (${nRules})` : "House rules";
   renderHub();
   const dc = $("#dayChip"); dc.className = `chip${table.day ? " " + table.day : " hidden"}`;
