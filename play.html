@@ -4063,7 +4063,7 @@ function libMenu(x, y){
     { label:"Surveil...", fn:() => askNumber("Surveil how many?", 1, v => lookTop(v, "surveil")) },
     { label:"Look at the top cards (take some, the rest to the bottom or top)...", fn:() => askNumber("Look at how many?", 3, v => lookTop(v, "look")) },
     { label:"Mill...", fn:() => askNumber("Mill how many?", 1, v => { const k = Math.min(v, me.zones.lib.length); for (let i = 0; i < k; i++) move(me.zones.lib[0].iid, "gy", { quiet:true }); say(`milled ${k} card${k === 1 ? "" : "s"}.`); }) },
-    { label:"Search your library...", fn:searchLib }, "-",
+    { label:"Search your library...", fn:searchLib }, { label:"Search for a basic land (then shuffle)...", fn:basicLandSearch }, "-",
     { label:"Reveal the top card", fn:() => me.zones.lib[0] && reveal([me.zones.lib[0]], "the top of their library") },
     { label:"Reveal the top cards...", fn:() => askNumber("Reveal how many?", 3, v => reveal(me.zones.lib.slice(0, v), "the top of their library")) },
     { label:"Reveal cards until... (cascade and the like)", fn:revealUntil }, "-",
@@ -4397,6 +4397,29 @@ function digDialog(top){
   } }, { label:"Cancel" }], { wide:true });
 }
 const reveal_ = list => reveal(list, "");
+/* The everyday search: a basic land (Evolving Wilds, Cultivate, a fetch). Pick which one, and where it goes; the
+   library shuffles after, as it always does after a search, and the log says what was found */
+function basicLandSearch(){
+  const basic = c => !c.fd && /\bBasic\b/.test(typeOf(cardOf(c), 0)) && /\bLand\b/.test(typeOf(cardOf(c), 0));
+  const byName = new Map(); for (const c of me.zones.lib) if (basic(c)) { const n = nameOf(c); (byName.get(n) || byName.set(n, []).get(n)).push(c); }
+  const done = text => { shuffle(me.zones.lib); say(text); changed(); };
+  if (!byName.size) { done("searched their library for a basic land, found none, and shuffled."); toast("There are no basic lands in your library. It's shuffled."); return; }
+  const go = (n, where) => {
+    const c = byName.get(n)?.[0]; if (!c) return;
+    closeModal();
+    if (where === "hand") move(c.iid, "hand", { quiet:true }); else { move(c.iid, "bf", { quiet:true }); if (where === "tapped") c.tapped = true; }
+    done(`searched their library for a basic land, put ${n} ${where === "hand" ? "into their hand" : where === "tapped" ? "onto the battlefield tapped" : "onto the battlefield"}, and shuffled.`);
+  };
+  const rows = [...byName].sort((a, b) => a[0].localeCompare(b[0])).map(([n, cs]) => {
+    const k = cardOf(cs[0]), img = el("img", { src:imgOf(k, 0, "normal"), alt:"", style:"width:100%;border-radius:6px;display:block" });
+    const b = (label, where, primary) => { const x = el("button", { type:"button", className:"btn small" + (primary ? " primary" : ""), textContent:label }); x.onclick = () => go(n, where); return x; };
+    return el("div", { style:"display:flex;flex-direction:column;gap:5px;width:130px" }, img, el("b", { textContent:`${n} (${cs.length})`, style:"font-size:13px" }),
+      b("Onto the battlefield tapped", "tapped", true), b("Onto the battlefield", "bf"), b("Into your hand", "hand"));
+  });
+  openModal("Search for a basic land", el("div", {}, el("p", { className:"hint", textContent:"Pick the land and where it goes. Your library is shuffled after." }),
+    el("div", { style:"display:flex;flex-wrap:wrap;gap:14px" }, ...rows)),
+    [{ label:"Find nothing (shuffle)", fn:() => done("searched their library for a basic land, took none, and shuffled.") }], { closable:false });
+}
 function searchLib(){
   const input = el("input", { type:"search", placeholder:"Filter by name or type", ariaLabel:"Filter" });
   const list = el("div");
