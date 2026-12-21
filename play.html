@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kitchen Table: digital Magic</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ccircle cx='48' cy='48' r='45' fill='%236b4526' stroke='%23ffcf5a' stroke-width='5'/%3E%3Crect x='37' y='20' width='22' height='31' rx='3' fill='%232a1a4a' stroke='%23e8dcb5' stroke-width='3' transform='rotate(-24 48 62)'/%3E%3Crect x='37' y='20' width='22' height='31' rx='3' fill='%232a1a4a' stroke='%23e8dcb5' stroke-width='3' transform='rotate(24 48 62)'/%3E%3Crect x='37' y='20' width='22' height='31' rx='3' fill='%232a1a4a' stroke='%23ffcf5a' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -37,7 +38,31 @@ button{cursor:pointer}
 
 /* Lobby */
 #lobby{height:100%;overflow:auto;padding:clamp(16px,4vh,40px) 20px;display:flex;justify-content:center;align-items:flex-start}
-.lobby-card{width:min(100%,1120px)}
+.lobby-card{width:min(100%,1120px);position:relative;z-index:1}
+/* The logo: a table seen from above with a hand of cards on it; the cards fan out and back, slowly */
+.lhead .logo{display:block;width:clamp(64px,9vw,92px);height:auto;margin:0 auto 6px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(255,207,90,.18));animation:logoBob 6s ease-in-out infinite}
+.lhead .logo .fan rect,.lhead .logo .fan circle{transform-box:view-box;transform-origin:48px 70px}
+.lhead .logo .c1{transform:rotate(-24deg);animation:fanL 6s ease-in-out infinite}
+.lhead .logo .c2{transform:rotate(24deg);animation:fanR 6s ease-in-out infinite}
+@keyframes fanL{50%{transform:rotate(-30deg)}}
+@keyframes fanR{50%{transform:rotate(30deg)}}
+@keyframes logoBob{50%{translate:0 -5px}}
+.lobby-card h1{background:linear-gradient(100deg,var(--parchment) 0 40%,#ffe7a6 50%,var(--parchment) 60% 100%) 0 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleShine 9s ease-in-out infinite}
+@keyframes titleShine{0%,55%{background-position:100% 0}85%,100%{background-position:0 0}}
+/* The lobby's background: card backs drifting up past the forms, and two soft glows moving about */
+#lobby{position:relative}
+.lobbybg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#lobby.hidden .lobbybg{display:none}
+.lobbybg i{position:absolute;left:var(--x);bottom:-30%;width:var(--s);aspect-ratio:63/88;border-radius:calc(var(--s) * .06);background:#1a1208 url(card-back.jpg) center/cover;opacity:.13;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);rotate:var(--r);animation:drift var(--d) linear var(--t) infinite}
+@keyframes drift{0%{translate:0 0;rotate:var(--r)}50%{translate:28px -70vh}100%{translate:0 -150vh;rotate:calc(var(--r) + 40deg)}}
+.lobbybg .glow{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(40px);opacity:.35}
+.lobbybg .g1{left:-15vmax;top:-20vmax;background:radial-gradient(circle,#5a2f9e,transparent 65%);animation:glowA 26s ease-in-out infinite alternate}
+.lobbybg .g2{right:-20vmax;bottom:-25vmax;background:radial-gradient(circle,#7a4a1c,transparent 65%);animation:glowB 32s ease-in-out infinite alternate}
+@keyframes glowA{to{translate:22vmax 14vmax}}
+@keyframes glowB{to{translate:-18vmax -16vmax}}
+body.nomotion :is(.lobbybg i,.lobbybg .glow,.lhead .logo,.lhead .logo .c1,.lhead .logo .c2,.lobby-card h1){animation:none}
+body.nomotion .lobbybg i{translate:0 -60vh}
 .lhead{text-align:center;margin-bottom:16px}
 .lobby-card h1{font:700 clamp(32px,5vw,50px)/1.05 var(--serif);margin:0 0 6px;letter-spacing:.02em}
 .lede{color:var(--muted);margin:0 auto 6px;max-width:72ch}
@@ -82,6 +107,17 @@ button{cursor:pointer}
 .dtile{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:14px;border:1px solid rgba(176,140,255,.25);background:rgba(176,140,255,.07);color:var(--parchment);text-align:left;transition:transform .15s,box-shadow .15s}
 .dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.4)}
 .dtile.on{border:2px solid var(--brass);box-shadow:0 0 24px rgba(255,207,90,.25)}
+.dwrap{position:relative;display:flex}
+.dwrap .dtile{flex:1}
+.dwrap .artbtn{position:absolute;right:6px;top:6px;z-index:1;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(15,9,30,.82);color:var(--parchment);opacity:0;transition:opacity .15s}
+.dwrap:hover .artbtn,.dwrap .artbtn:focus-visible{opacity:1}
+@media (hover:none){.dwrap .artbtn{opacity:1}}
+.artgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:min(60vh,560px);overflow:auto;padding:2px}
+.artpick{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:10px;border:1px solid var(--felt-edge);background:rgba(255,255,255,.04);color:var(--parchment);text-align:left}
+.artpick img{width:100%;aspect-ratio:626/457;object-fit:cover;background:linear-gradient(135deg,#3a2463,#120b22)}
+.artpick span{font-size:12px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artpick:hover,.artpick:focus-visible{border-color:var(--brass)}
+.artpick.on{border:2px solid var(--brass)}
 .dtile .art{height:96px;background:linear-gradient(135deg,#3a2463,#120b22) center/cover no-repeat}
 .dtile .txt{display:flex;flex-direction:column;gap:3px;padding:9px 11px}
 .dtile .txt b{font-size:15px}
@@ -318,6 +354,12 @@ main#play.lt #side .row #combatNote:empty{display:none}
 #cmdGrid{grid-area:grid;justify-self:stretch;align-self:stretch;height:0;min-height:100%;box-sizing:border-box;display:grid;column-gap:4px;row-gap:1px;align-items:center;
   padding:3px 10px !important;border-radius:12px !important;font-size:11px;line-height:1;overflow:hidden}
 #cmdGrid.hidden{display:none}
+#deckInfo .bracket{margin-top:6px;line-height:1.4}
+#deckInfo .bk{display:inline-block;padding:1px 10px;border-radius:999px;background:#2a2142;border:1px solid var(--felt-edge)}
+#deckInfo .bk.b1,#deckInfo .bk.b2{border-color:#5a9a52}
+#deckInfo .bk.b3{border-color:var(--brass)}
+#deckInfo .bk.b4{border-color:#ff9d6b}
+#deckInfo .bk.b5{border-color:var(--danger);background:rgba(255,125,156,.15)}
 main#play.lt #side #cmdGrid.empty{display:flex;align-items:center;justify-content:flex-end;background:none;border-color:transparent;padding:0 !important}
 #cmdGrid{align-content:start}  /* (nobody has taken any yet: just the way to add yours) */
 #cmdGrid .cg-add{justify-self:start;border:1px dashed var(--felt-edge);background:rgba(15,9,30,.9);color:var(--muted);font:inherit;font-size:10px;font-weight:700;padding:1px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
@@ -817,8 +859,27 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
 </head>
 <body>
 <section id="lobby">
+  <!-- (behind the lobby: card backs drifting slowly up and a glow that shifts; still with Game › Animations off) -->
+  <div class="lobbybg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span>
+    <i style="--x:6%;--s:92px;--d:46s;--t:-4s;--r:-14deg"></i><i style="--x:19%;--s:70px;--d:38s;--t:-22s;--r:9deg"></i>
+    <i style="--x:31%;--s:110px;--d:54s;--t:-35s;--r:-6deg"></i><i style="--x:45%;--s:64px;--d:34s;--t:-12s;--r:16deg"></i>
+    <i style="--x:58%;--s:98px;--d:50s;--t:-41s;--r:-18deg"></i><i style="--x:70%;--s:76px;--d:40s;--t:-27s;--r:7deg"></i>
+    <i style="--x:82%;--s:104px;--d:56s;--t:-9s;--r:-10deg"></i><i style="--x:93%;--s:68px;--d:36s;--t:-30s;--r:13deg"></i>
+  </div>
   <div class="lobby-card">
     <header class="lhead">
+      <svg class="logo" viewBox="0 0 96 96" role="img" aria-label="Kitchen Table">
+        <defs><linearGradient id="lgWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5e3c20"/></linearGradient>
+          <linearGradient id="lgCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2463"/><stop offset="1" stop-color="#1a1030"/></linearGradient></defs>
+        <circle cx="48" cy="48" r="45" fill="url(#lgWood)" stroke="#ffcf5a" stroke-width="3"/>
+        <circle cx="48" cy="48" r="37" fill="none" stroke="#3a2414" stroke-width="2" opacity=".6"/>
+        <g class="fan">
+          <rect class="c1" x="37" y="28" width="22" height="31" rx="3" fill="url(#lgCard)" stroke="#e8dcb5" stroke-width="2"/>
+          <rect class="c2" x="37" y="28" width="22" height="31" rx="3" fill="url(#lgCard)" stroke="#e8dcb5" stroke-width="2"/>
+          <rect class="c3" x="37" y="28" width="22" height="31" rx="3" fill="url(#lgCard)" stroke="#ffcf5a" stroke-width="2"/>
+          <circle class="c3" cx="48" cy="43.5" r="5" fill="none" stroke="#ffcf5a" stroke-width="2"/>
+        </g>
+      </svg>
       <h1>Kitchen Table</h1>
       <p class="lede">Digital Magic: decklists instead of real cards, a shared table, and voice chat. <a href="index.html?webcam" id="webcamLink">Playing with real cards? Use the webcam table</a> · <a href="index.html" id="homeLink">Back to the main screen</a></p>
     </header>
@@ -1254,6 +1315,28 @@ function fillSaved(){
 /* The deck gallery: each saved deck as a tile with its commander's art (or its first card's), its size and kind.
    Picking one loads it (and checks it); the last tile starts a new list. Art comes from Scryfall, a few at a time. */
 const artCache = new Map();  // card name -> art url
+// The card whose art each saved deck shows (deck name -> card name); by default its commander, or its first card
+const thumbs = (() => { try { return JSON.parse(store.get("kt-dig-thumbs", "{}")) || {}; } catch { return {}; } })();
+const saveThumbs = () => store.set("kt-dig-thumbs", JSON.stringify(thumbs));
+// (a card's art, in the printing the decklist names if it gives one)
+const artUrl = (name, print) => `${SCRY}/cards/named?exact=${encodeURIComponent(name.split(" // ")[0])}${print?.set ? `&set=${encodeURIComponent(print.set)}` : ""}&format=image&version=art_crop`;
+function pickArt(deckName){
+  const d = parseDeck(decks[deckName] || ""), names = [...new Set([...d.cmdrs, ...d.main.map(x => x.name), ...d.side.map(x => x.name)])];
+  const grid = el("div", { className:"artgrid" }), filter = el("input", { type:"search", placeholder:"Find a card", ariaLabel:"Find a card", style:"width:100%;margin-bottom:10px" });
+  const draw_ = () => {
+    const q = norm(filter.value);
+    grid.replaceChildren(...names.filter(n => !q || norm(n).includes(q)).map(n => {
+      const b = el("button", { type:"button", className:"artpick" + ((thumbs[deckName] || deckSummary(decks[deckName]).lead) === n ? " on" : ""), title:`Use ${n}'s art` },
+        el("img", { src:artUrl(n, d.prints?.[n]), alt:"", loading:"lazy" }), el("span", { textContent:n }));
+      b.onclick = () => { thumbs[deckName] = n; saveThumbs(); closeModal(); drawGallery(); toast(`${deckName} shows ${n}'s art.`); };
+      return b;
+    }));
+  };
+  filter.oninput = draw_; draw_();
+  openModal(`Art for ${deckName}`, el("div", {}, el("p", { className:"hint", textContent:"Pick the card whose art this deck shows." }), filter, grid),
+    [{ label:"Back to the commander's art", fn:() => { delete thumbs[deckName]; saveThumbs(); drawGallery(); } }, { label:"Cancel" }]);
+  setTimeout(() => filter.focus(), 50);
+}
 function deckSummary(text){
   const d = parseDeck(text), n = d.main.reduce((a, x) => a + x.n, 0) + d.cmdrs.length;
   const lead = d.cmdrs[0] || [...d.main].sort((a, b) => a.n - b.n)[0]?.name || "";
@@ -1263,16 +1346,18 @@ function drawGallery(){
   const g = $("#deckGallery"); if (!g) return;
   g.replaceChildren();
   Object.keys(decks).sort().forEach((n, i) => {
-    const sm = deckSummary(decks[n]), art = el("span", { className:"art" });
-    if (sm.lead) {
-      const url = `${SCRY}/cards/named?exact=${encodeURIComponent(sm.lead.split(" // ")[0])}&format=image&version=art_crop`;
-      if (artCache.has(sm.lead)) art.style.backgroundImage = `url("${artCache.get(sm.lead)}")`;
-      else setTimeout(() => { artCache.set(sm.lead, url); art.style.backgroundImage = `url("${url}")`; }, 400 * i);
+    const sm = deckSummary(decks[n]), art = el("span", { className:"art" }), lead = thumbs[n] || sm.lead;
+    if (lead) {
+      const url = artUrl(lead, parseDeck(decks[n]).prints?.[lead]);
+      if (artCache.get(lead) === url) art.style.backgroundImage = `url("${url}")`;
+      else setTimeout(() => { artCache.set(lead, url); art.style.backgroundImage = `url("${url}")`; }, 400 * i);
     }
     const b = el("button", { type:"button", className:"dtile" + ($("#deckName").value === n && $("#deckIn").value === decks[n] ? " on" : ""), title:`Play ${n}` }, art,
       el("span", { className:"txt" }, el("b", { textContent:n }), el("small", { textContent:sm.cmdr ? `Commander: ${sm.cmdrs.join(" and ")}` : "60-card or other" }), el("small", { textContent:`${sm.n} cards` })));
     b.onclick = () => { $("#savedSel").value = n; $("#deckIn").value = decks[n]; $("#deckName").value = n; loaded = null; checkDeck(); drawGallery(); renderReady(); };
-    g.append(b);
+    const ch = el("button", { type:"button", className:"artbtn", textContent:"Change art", title:`Pick which card's art ${n} shows`, ariaLabel:`Change the art for ${n}` });
+    ch.onclick = () => pickArt(n);
+    g.append(el("div", { className:"dwrap" }, b, ch));
   });
   const add = el("button", { type:"button", className:"dtile new", title:"Paste a new decklist" }, el("span", { className:"art", textContent:"+" }),
     el("span", { className:"txt" }, el("b", { textContent:"New deck" }), el("small", { textContent:"Paste a list from Moxfield, Archidekt..." })));
@@ -1288,7 +1373,7 @@ $("#saveDeck").onclick = () => {
 };
 $("#delDeck").onclick = () => {
   const n = $("#savedSel").value; if (!n || !confirm(`Delete the saved deck "${n}"?`)) return;
-  delete decks[n]; store.set("kt-dig-decks", JSON.stringify(decks)); fillSaved(); renderReady();
+  delete decks[n]; delete thumbs[n]; saveThumbs(); store.set("kt-dig-decks", JSON.stringify(decks)); fillSaved(); renderReady();
 };
 /* The lobby's steps: 1 who's playing, 2 which table (host a new one, or join a friend's by its link or code), 3 your
    deck; with a ready check of all of it beside them and Sit down there */
@@ -1356,7 +1441,7 @@ async function checkDeck_(text){
   const parsed = parseDeck(text);
   if (!parsed.main.length && !parsed.cmdrs.length && !parsed.side.length) { $("#deckInfo").innerHTML = '<span class="bad">Paste a decklist first.</span>'; return null; }
   $("#deckInfo").textContent = "Looking up your cards...";
-  let r = await resolveDeck(parsed);
+  let r = await resolveDeck(parsed); await combosReady;  // (the combo list, for the bracket)
   // (Scryfall busy: wait a moment and try once more before giving up)
   if (r.unreachable) { $("#deckInfo").textContent = "Scryfall is busy. Trying again..."; await sleep(4000); r = await resolveDeck(parsed); }
   loaded = { ...r, text };
@@ -1378,8 +1463,84 @@ function showDeck(){
   if (probs.length) info.append(el("div", { className:"bad", textContent:"Deck check:" }), problemList(probs));
   else info.append(el("div", { className:"good", textContent:`Deck check: no problems found for ${FORMATS[fmt].cmdr ? FORMATS[fmt].short : LEGAL_FMTS[$("#legalSel").value] || "60-card play"}.` }));
   if (FORMATS[fmt].cmdr && !loaded.cmdrs.length) info.append(el("div", { className:"hint", textContent:"Colors are checked once you choose your commander (you're asked when you sit down)." }));
+  if (FORMATS[fmt].cmdr) {
+    const br = deckBracket([...loaded.main, ...loaded.cmdrs]);
+    info.append(el("div", { className:"bracket", title:"Commander Brackets (December 2026 update). An estimate from the list: talk it over with your table." },
+      el("b", { className:`bk b${br.b}`, textContent:`Bracket ${br.b}: ${br.name}` }), el("span", { textContent:` Because it has ${br.why}.${br.note ? " " + br.note : ""}` })));
+  }
 }
 $("#loadDeck").onclick = () => { loaded = null; checkDeck(); };
+
+/* Commander Brackets, as updated by the Commander Format Panel on December 14, 2026 (beta): an estimate from the
+   list alone, with why. What a list shows: Game Changers (and how many are Permanent Fast Mana), two-card combos (a
+   list of well-known ones), more than one extra-turn card, and mass land denial. What it can't show is intent:
+   Bracket 1 (a theme deck) and Bracket 5 (built to win above all) are for the player to say.
+   1 Exhibition, 2 Battlecruiser: no Game Changers, no two-card combos, no mass land denial, no more than one extra turn
+   3 Clash: up to 3 Game Changers, none of them fast mana, and the rest as 2
+   4 High-Power: up to 6 Game Changers, up to 3 of them fast mana; combos and extra turns allowed; no mass land denial
+   5 Unlimited: no restrictions. Sol Ring is fine in every bracket. */
+const GAME_CHANGERS = new Set(["Drannith Magistrate", "Enlightened Tutor", "Farewell", "Humility", "Serra's Sanctum", "Smothering Tithe", "Teferi's Protection",
+  "Cyclonic Rift", "Displacer Kitten", "Fierce Guardianship", "Force of Will", "Gifts Ungiven", "Intuition", "Mana Drain", "Mystical Tutor", "Narset, Parter of Veils",
+  "Rhystic Study", "Thassa's Oracle", "Ad Nauseam", "Bolas's Citadel", "Braids, Cabal Minion", "Demonic Consultation", "Demonic Tutor", "Entomb", "Griselbrand",
+  "Imperial Seal", "Necropotence", "Opposition Agent", "Orcish Bowmasters", "Tainted Pact", "Tergrid, God of Fright", "Vampiric Tutor", "Gamble", "Jeska's Will",
+  "Underworld Breach", "Crop Rotation", "Gaea's Cradle", "Natural Order", "Seedborn Muse", "Survival of the Fittest", "Sylvan Primordial", "Worldly Tutor",
+  "Aura Shards", "Grand Arbiter Augustin IV", "Notion Thief", "Ancient Tomb", "Chrome Mox", "Field of the Dead", "Gemstone Caverns", "Glacial Chasm",
+  "Grim Monolith", "Lion's Eye Diamond", "Mana Vault", "Mishra's Workshop", "Mox Amber", "Mox Diamond", "Mox Opal", "The One Ring", "The Tabernacle at Pendrell Vale"]);
+const FAST_MANA = new Set(["Ancient Tomb", "Chrome Mox", "Gaea's Cradle", "Gemstone Caverns", "Grim Monolith", "Lion's Eye Diamond", "Mana Vault", "Mishra's Workshop",
+  "Mox Amber", "Mox Diamond", "Mox Opal", "Serra's Sanctum"]);
+/* Two-card combos: every one Commander Spellbook knows of (combos.json, built from commanderspellbook.com when the site
+   is published: the two cards alone win the game, go infinite, or wipe out everyone's lands). If that file can't be
+   loaded, a short list of well-known ones stands in. */
+let comboData = null;
+const combosReady = fetch("combos.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d?.names || !Array.isArray(d.combos)) return null;
+  const m = new Map(); for (const [a, b, k] of d.combos) { const x = d.names[a], y = d.names[b]; if (!x || !y) continue; (m.get(x) || m.set(x, []).get(x)).push([y, k]); (m.get(y) || m.set(y, []).get(y)).push([x, k]); }
+  comboData = { by:m, built:d.built, n:d.combos.length }; return comboData;
+}).catch(() => null);
+// (the stand-in: well-known two-card combos, each pair enough on its own)
+const TWO_CARD = [["Thassa's Oracle", "Demonic Consultation"], ["Thassa's Oracle", "Tainted Pact"], ["Isochron Scepter", "Dramatic Reversal"],
+  ["Heliod, Sun-Crowned", "Walking Ballista"], ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"], ["Kiki-Jiki, Mirror Breaker", "Pestermite"],
+  ["Kiki-Jiki, Mirror Breaker", "Deceiver Exarch"], ["Kiki-Jiki, Mirror Breaker", "Felidar Guardian"], ["Splinter Twin", "Pestermite"], ["Splinter Twin", "Deceiver Exarch"],
+  ["Sanguine Bond", "Exquisite Blood"], ["Vito, Thorn of the Dusk Rose", "Exquisite Blood"], ["Niv-Mizzet, Parun", "Curiosity"], ["Niv-Mizzet, Parun", "Ophidian Eye"],
+  ["Niv-Mizzet, the Firemind", "Curiosity"], ["Dualcaster Mage", "Twinflame"], ["Dualcaster Mage", "Heat Shimmer"], ["Devoted Druid", "Vizier of Remedies"],
+  ["Mikaeus, the Unhallowed", "Triskelion"], ["Mikaeus, the Unhallowed", "Walking Ballista"], ["Basalt Monolith", "Rings of Brighthearth"], ["Basalt Monolith", "Power Artifact"],
+  ["Grim Monolith", "Power Artifact"], ["Kinnan, Bonder Prodigy", "Basalt Monolith"], ["Painter's Servant", "Grindstone"], ["Worldgorger Dragon", "Animate Dead"],
+  ["Peregrine Drake", "Deadeye Navigator"], ["Palinchron", "Deadeye Navigator"], ["Bloodchief Ascension", "Mindcrank"], ["Sword of the Meek", "Thopter Foundry"],
+  ["Food Chain", "Squee, the Immortal"], ["Food Chain", "Eternal Scourge"], ["Food Chain", "Misthollow Griffin"], ["Nexus of Fate", "Bolas's Citadel"]];
+const BRACKET_NAME = { 1:"Exhibition", 2:"Battlecruiser", 3:"Clash", 4:"High-Power", 5:"Unlimited" };
+function deckBracket(ids){
+  const all = [...new Set(ids)].map(id => cards.get(id)).filter(Boolean), names = new Set(all.map(c => c.name)), front = c => String(c.name).split(" // ")[0];
+  const text = c => (c.card_faces ? c.card_faces.map(f => f.oracle_text || "").join("\n") : c.oracle_text || "");
+  const gc = all.filter(c => c.game_changer || GAME_CHANGERS.has(c.name) || GAME_CHANGERS.has(front(c))).map(front);
+  const fast = gc.filter(n => FAST_MANA.has(n));
+  // (a card's own name and its front face's, as combo lists name double-faced cards either way)
+  for (const c of all) { names.add(front(c)); for (const f of c.card_faces || []) names.add(f.name); }
+  const found = new Map();
+  if (comboData) { for (const n of names) for (const [o, k] of comboData.by.get(n) || []) if (names.has(o)) found.set([n, o].sort().join(" + "), k); }
+  else for (const [x, y] of TWO_CARD) if (names.has(x) && names.has(y)) found.set(`${x} + ${y}`, "w");
+  const combos = [...found].filter(([, k]) => k === "w").map(([p]) => p), mldCombos = [...found].filter(([, k]) => k === "m").map(([p]) => p);
+  const turns = all.filter(c => /\btakes? an extra turn\b|\btake two extra turns\b/i.test(text(c))).map(front);
+  // (mass land denial: destroying, exiling, bouncing or sacrificing lands across the board, or keeping them all tapped)
+  const mld = all.filter(c => /\b(destroy|exile|return) all (nonbasic )?lands\b|\beach player sacrifices (all|[a-z]+) lands\b|\bsacrifices? all lands\b|\blands don't untap\b|\b(each|all) lands? (doesn't|don't) untap|\bdestroy all permanents\b/i.test(text(c))).map(front);
+  const why = [], list = (a, n = 4) => a.slice(0, n).join(", ") + (a.length > n ? `, and ${a.length - n} more` : "");
+  let b;
+  if (mld.length || mldCombos.length || gc.length > 6 || fast.length > 3) {
+    b = 5;
+    if (mld.length) why.push(`mass land denial (${list(mld)})`);
+    if (mldCombos.length) why.push(`a combo that takes everyone's lands (${list(mldCombos, 2)})`);
+    if (gc.length > 6) why.push(`${gc.length} Game Changers, more than 6`);
+    if (fast.length > 3) why.push(`${fast.length} fast-mana Game Changers, more than 3`);
+  } else if (fast.length || gc.length > 3 || combos.length || turns.length > 1) {
+    b = 4;
+    if (fast.length) why.push(`fast mana (${list(fast)})`);
+    if (gc.length > 3) why.push(`${gc.length} Game Changers, more than 3`);
+    if (combos.length) why.push(`${combos.length === 1 ? "a two-card combo" : `${combos.length} two-card combos`} (${list(combos, 2)})`);
+    if (turns.length > 1) why.push(`${turns.length} extra-turn cards (${list(turns)})`);
+  } else if (gc.length) { b = 3; why.push(`${gc.length} Game Changer${gc.length === 1 ? "" : "s"} (${list(gc)}), none of them fast mana, and no two-card combos`); }
+  else { b = 2; why.push(`no Game Changers, no two-card combos, no mass land denial${turns.length ? ", and only one extra-turn card" : ""}`); }
+  const note = b === 2 ? "Bracket 1 (Exhibition) if it's built around a theme more than power." : b === 4 ? "Bracket 5 (Unlimited) if it's built to win above all else." : "";
+  return { b, name:BRACKET_NAME[b], why:why.join("; "), note };
+}
 
 /* Official decks: every preconstructed Commander and 60-card deck (precons.json, built from MTGJSON and Scryfall when
    the site is published), with a description of each. Picking one fills in its list, name and format. */
@@ -1593,7 +1754,7 @@ function comeBack(){
   if (!me.out) return; me.out = false;
   if (me.outZones) { me.zones = me.outZones; delete me.outZones; } const w = lossReason(); outAsked = /life/.test(w) ? "life" : /poison/.test(w) ? "poison" : w ? "cmdr" : ""; say("is back in the game."); changed(); }
 function undo(){
-  if (rule("noUndo")) { toast("Undo is off at this table (house rule: no take-backs)."); return; }
+
   if (!undoStack.length) { toast("Nothing to undo."); return; }
   Object.assign(me, JSON.parse(undoStack.pop()));
   withoutUndo(changed);
@@ -1973,24 +2134,20 @@ $("#startBtn").onclick = () => {
 /* House rules: picked before the first game (and changed any time from House rules), kept with the table so every
    player plays by the same ones. The first group changes what the table does; the agreements are reminders for
    everyone (the table doesn't enforce them). */
+// A few common house rules, nothing more (the official rules otherwise). Hidden numbers keep their usual values.
 const HOUSE = [
-  { k:"friendlyMull", label:"Friendly mulligan", hint:"A hand with 0, 1, 6 or 7 lands can be sent back for free (it doesn't count as a mulligan)." },
-  { k:"freeFirst", label:"Free first mulligan in every game", hint:"The official rules only give it with 3 or more players." },
-  { k:"noUndo", label:"No take-backs", hint:"Turns off Undo for everyone." },
-  { k:"timeUpPass", label:"When the turn time limit runs out, the turn passes", hint:"Otherwise the clock just turns red and the table is told." }];
+  { k:"friendlyMull", label:"Friendly mulligan", hint:"A hand with 0, 1, 6 or 7 lands can be sent back for free." },
+  { k:"freeFirst", label:"Free first mulligan", hint:"Every game, even with 2 players." }];
 const HOUSE_NUM = [
   { k:"life", label:"Starting life", def:() => FORMATS[table.fmt].life, max:999 },
-  { k:"cmdrDmg", label:"Commander damage that knocks a player out", def:() => 21, max:99, cmdr:true },
-  { k:"poison", label:"Poison counters that knock a player out", def:() => 10, max:99 },
-  { k:"turnLimit", label:"Turn time limit in minutes (0: no limit)", def:() => 0, max:60, zero:true }];
-const AGREE = [
-  { k:"proxies", label:"Proxies are fine" }, { k:"noInfinite", label:"No infinite combos" }, { k:"noExtraTurns", label:"No extra-turn spells" },
-  { k:"noMLD", label:"No mass land destruction" }, { k:"noStax", label:"No heavy stax (cards that lock everyone out of playing)" },
-  { k:"solRingT3", label:"No fast mana before turn 3 (the \"turn-3 Sol Ring\" rule)" }, { k:"noTutors", label:"No tutors (cards that search your library for any card)" }];
+  { k:"turnLimit", label:"Turn time limit in minutes (0: no limit)", def:() => 0, max:60, zero:true },
+  { k:"cmdrDmg", label:"Commander damage that knocks a player out", def:() => 21, max:99, cmdr:true, hide:true },
+  { k:"poison", label:"Poison counters that knock a player out", def:() => 10, max:99, hide:true }];
+const AGREE = [{ k:"noInfinite", label:"No infinite combos" }];
 function cleanRules(r){
   r = r && typeof r === "object" ? r : {}; const out = {};
   for (const { k } of [...HOUSE, ...AGREE]) if (r[k]) out[k] = true;
-  for (const { k, max } of HOUSE_NUM) if (+r[k] > 0) out[k] = clamp(Math.round(+r[k]), 1, max);
+  for (const { k, max, hide } of HOUSE_NUM) if (!hide && +r[k] > 0) out[k] = clamp(Math.round(+r[k]), 1, max);
   return out;
 }
 const rule = k => table.rules?.[k];
@@ -2007,15 +2164,14 @@ function rulesDialog(onStart){
     return el("label", { className:"rule", style:"display:flex;gap:8px;align-items:flex-start;margin:6px 0" }, cb,
       el("span", {}, el("b", { textContent:x.label }), x.hint ? el("span", { className:"hint", textContent:` ${x.hint}` }) : null, extra));
   };
-  body.append(el("p", { className:"hint", textContent:"Agree on these before you play (Rule 0). Everyone at the table plays by the same ones; anyone can change them later from House rules." }),
-    el("h3", { textContent:"Mulligans, draws and take-backs" }), ...HOUSE.map(x => box(x)), el("h3", { textContent:"Numbers" }));
+  body.append(el("p", { className:"hint", textContent:"Leave them all off to play by the official rules. Anyone can change them later." }),
+    ...HOUSE.map(x => box(x)), ...AGREE.map(x => box(x)));
   for (const x of HOUSE_NUM) {
-    if (x.cmdr && !FORMATS[table.fmt].cmdr) continue;
+    if (x.hide || (x.cmdr && !FORMATS[table.fmt].cmdr)) continue;
     const i = el("input", { type:"number", min:x.zero ? 0 : 1, max:x.max, value:r[x.k] || x.def(), style:"width:80px", ariaLabel:x.label });
     i.oninput = () => { const v = clamp(Math.round(+i.value || 0), 0, x.max); if (v && v !== x.def()) r[x.k] = v; else delete r[x.k]; };
     body.append(el("label", { className:"ctrl", style:"max-width:460px;margin:6px 0" }, el("span", { textContent:x.label }), i));
   }
-  body.append(el("h3", { textContent:"Table agreements (reminders; not enforced)" }), ...AGREE.map(x => box(x)));
   const save = () => {
     const rules = cleanRules(r), was = JSON.stringify(table.rules || {});
     if (JSON.stringify(rules) !== was) { changeTable({ rules }); say(`set the house rules: ${rulesSummary(rules)}.`); }
@@ -2159,7 +2315,7 @@ function tickClocks(){
     timeUpTurn = table.turnNum;
     const t = `Time's up for ${me.name}'s turn (${table.rules.turnLimit} minute${table.rules.turnLimit === 1 ? "" : "s"}).`; log(t); broadcast({ type:"log", text:t });
     toast("Your turn time is up."); cue("turn");
-    if (rule("timeUpPass")) { closeModal(); closeMenu(); $("#nextTurn").click(); }
+
   }
 }
 setInterval(tickClocks, 1000);
@@ -3206,7 +3362,7 @@ function renderTurn(){
   $("#attackBtn").classList.toggle("hidden", !mine_ || !!me.out || !!me.watch);
   $("#clearArrowsBtn").classList.toggle("hidden", !(me.arrows?.length || me.zones.bf.some(c => c.atk || c.blk)));
   $("#sideBtn").classList.toggle("hidden", f.cmdr || !sideIds.length || !!me.watch);
-  $("#undoBtn").classList.toggle("hidden", !!rule("noUndo"));
+
   const nRules = Object.keys(table.rules || {}).length; $("#rulesBtn").textContent = nRules ? `House rules (${nRules})` : "House rules";
   renderHub();
   const dc = $("#dayChip"); dc.className = `chip${table.day ? " " + table.day : " hidden"}`;
@@ -3793,7 +3949,12 @@ function setCommanders(list){
     else cmdrIds.push(c.id);
   }
   if (!table.started || me.gameId !== table.gameId) me.zones.cz = FORMATS[table.fmt].cmdr ? cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 })) : [];
-  if (list.length) say(`chose ${list.map(c => c.name).join(" and ")} as their commander.`);
+  // (one line for the table: the commander, the deck's bracket and its colors)
+  if (list.length && FORMATS[table.fmt].cmdr) {
+    const ci = new Set(cmdrIds.flatMap(id => cards.get(id)?.color_identity || [])), cols = ["W", "U", "B", "R", "G"].filter(x => ci.has(x)).map(x => MANA_NAME[x]);
+    const br = deckBracket([...deckIds, ...cmdrIds]);
+    say(`is playing ${list.map(c => c.name).join(" and ")} (Bracket ${br.b}, ${cols.length ? cols.join(", ") : "colorless"}).`);
+  } else if (list.length) say(`chose ${list.map(c => c.name).join(" and ")} as their commander.`);
   changed();
   checkMyDeck();
 }
@@ -4966,7 +5127,7 @@ window.addEventListener("beforeunload", () => { if (!recovering) save(); });
 // For tests: a way to reach the game state
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
-if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get deckIds(){ return deckIds; }, players, conns, draw, move, changed, cards, alerts, cues };
+if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get deckIds(){ return deckIds; }, deckBracket, players, conns, draw, move, changed, cards, alerts, cues };
 })();
 </script>
 </body>

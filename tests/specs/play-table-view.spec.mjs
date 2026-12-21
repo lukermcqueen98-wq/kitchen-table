@@ -244,10 +244,9 @@ test("digital table: game and turn clocks, turn counts, a turn time limit, your 
   await b.goto(`${BASE}/play.html?kt-test&room=${room}`);
   await b.fill("#nameIn", "Rick"); await b.selectOption("#fmtSel", "sixty"); await b.fill("#deckIn", "30 Gamma Card\n30 Forest"); await b.click("#joinBtn");
   await expect(opp(a, "Rick")).toBeVisible({ timeout:15000 });
-  // A 1-minute turn limit (a house rule), and the turn passes when it runs out
+  // A 1-minute turn limit (a house rule)
   await a.click("#startBtn");
   await a.fill(".modal input[aria-label='Turn time limit in minutes (0: no limit)']", "1");
-  await a.locator("label.rule", { hasText:"When the turn time limit runs out, the turn passes" }).locator("input").check();
   await button(a, "Start the game");
   for (const p of [a, b]) await button(p, "Keep");
   const turn = () => ktp(a, () => ktPlay.table.turnSeat);
@@ -262,9 +261,11 @@ test("digital table: game and turn clocks, turn counts, a turn time limit, your 
   await expect(mine.locator("#turnInfo")).toHaveClass(/mine/);
   await expect(mine.locator("body")).toHaveClass(/myturn/);
   await expect(other.locator("#turnInfo")).not.toHaveClass(/mine/);
-  // Time's up: the clock goes red, the table is told, and the turn passes; the next player's "Your turn" pops up
+  // Time's up: the clock goes red and the table is told; the player passes the turn themselves, and the next player's "Your turn" pops up
   await ktp(mine, () => { ktPlay.table.turnAt = Date.now() - 61000; });
   await expect(other.locator("#log")).toContainText(/Time's up for (Luke|Rick)'s turn \(1 minute\)\./);
+  await mine.waitForTimeout(500); expect(await turn()).toBe(mine === a ? 1 : 2);
+  await mine.click("#nextTurn");
   await expect.poll(turn).toBe(mine === a ? 2 : 1);
   await expect(other.locator("#turnSplash")).toHaveText("Your turn");
   await expect(a.locator("#turnCount")).toHaveText("2");

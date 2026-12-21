@@ -174,3 +174,63 @@ test("digital table: a decklist's printings are the ones you get (by set and num
   expect(a.errors).toEqual([]);
   await browser.close();
 });
+
+test("digital table: the deck page shows a Commander deck's bracket (December 2026 brackets), with why", async () => {
+  const browser = await launchBrowser();
+  const a = await newPlayer(browser);
+  await a.goto(`${BASE}/play.html?kt-test`);
+  await a.selectOption("#fmtSel", "cmdr");
+  const info = a.locator("#deckInfo .bracket");
+  // No Game Changers (Sol Ring is fine in every bracket): Bracket 2, Battlecruiser
+  await a.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Sol Ring\n98 Forest"); await a.click("#loadDeck");
+  await expect(info).toContainText("Bracket 2: Battlecruiser", { timeout:15000 });
+  await expect(info).toContainText("no Game Changers, no two-card combos, no mass land denial");
+  await expect(info).toContainText("Bracket 1 (Exhibition) if it's built around a theme");
+  // One Game Changer (Rhystic Study): Bracket 3, Clash
+  await a.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Sol Ring\n1 Rhystic Study\n97 Forest"); await a.click("#loadDeck");
+  await expect(info).toContainText("Bracket 3: Clash", { timeout:15000 });
+  await expect(info).toContainText("1 Game Changer (Rhystic Study), none of them fast mana");
+  // The rest of the rules, from card data: fast mana, more than 3 or 6 Game Changers, a two-card combo, two extra-turn cards, mass land denial
+  const r = await a.evaluate(() => {
+    let k = 0; const mk = (name, text = "", gc = false) => { const id = `bk-${++k}`; ktPlay.cards.set(id, { id, name, oracle_text:text, game_changer:gc, type_line:"Artifact" }); return id; };
+    const gcs = n => Array.from({ length:n }, (_, i) => mk(`GC ${i}`, "", true)), b = ids => { const x = ktPlay.deckBracket(ids); return `${x.b} ${x.why}`; };
+    return {
+      three:b(gcs(3)), four:b(gcs(4)), seven:b(gcs(7)), fast:b([mk("Mana Vault"), ...gcs(1)]), fourFast:b(["Mana Vault", "Chrome Mox", "Mox Opal", "Ancient Tomb"].map(n => mk(n))),
+      combo:b([mk("Thassa's Oracle"), mk("Demonic Consultation")]), turns:b([mk("Time Warp", "Target player takes an extra turn after this one."), mk("Temporal Manipulation", "Target player takes an extra turn after this one.")]),
+      oneTurn:b([mk("Time Warp", "Target player takes an extra turn after this one.")]), mld:b([mk("Armageddon", "Destroy all lands.")]),
+    };
+  });
+  expect(r.three).toMatch(/^3 3 Game Changers/); expect(r.four).toMatch(/^4 4 Game Changers, more than 3/); expect(r.seven).toMatch(/^5 7 Game Changers, more than 6/);
+  expect(r.fast).toMatch(/^4 fast mana \(Mana Vault\)/); expect(r.fourFast).toMatch(/^5 .*4 fast-mana Game Changers, more than 3/);
+  expect(r.combo).toMatch(/^4 .*two-card combo \(Thassa's Oracle \+ Demonic Consultation\)/); expect(r.turns).toMatch(/^4 2 extra-turn cards/);
+  expect(r.oneTurn).toMatch(/^2 .*only one extra-turn card/); expect(r.mld).toMatch(/^5 mass land denial \(Armageddon\)/);
+  // A 60-card deck has no bracket
+  await a.selectOption("#fmtSel", "sixty");
+  await a.fill("#deckIn", "30 Gamma Card\n30 Forest"); await a.click("#loadDeck");
+  await expect(a.locator("#deckInfo")).toContainText("60 cards found.", { timeout:15000 });
+  await expect(info).toHaveCount(0);
+  expect(a.errors).toEqual([]);
+  await browser.close();
+});
+
+test("digital table: the bracket uses every two-card combo in the combo list (combos.json), and a combo that takes the lands", async () => {
+  const browser = await launchBrowser();
+  const a = await newPlayer(browser);
+  // (a combo list in the published format: Beta Card + Alpha Card win; Commander's Sphere + Sol Ring take everyone's lands)
+  await a.route(/\/combos\.json$/, r => r.fulfill({ status:200, contentType:"application/json",
+    body:JSON.stringify({ built:"2026-12-21", source:"test", names:["Beta Card", "Alpha Card", "Commander's Sphere", "Sol Ring"], combos:[[0, 1, "w"], [2, 3, "m"]] }) }));
+  await a.goto(`${BASE}/play.html?kt-test`);
+  await a.selectOption("#fmtSel", "cmdr");
+  const info = a.locator("#deckInfo .bracket");
+  await a.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Alpha Card\n1 Beta Card\n97 Forest"); await a.click("#loadDeck");
+  await expect(info).toContainText("Bracket 4: High-Power", { timeout:15000 });
+  await expect(info).toContainText("a two-card combo (Alpha Card + Beta Card)");
+  await a.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Sol Ring\n1 Commander's Sphere\n97 Forest"); await a.click("#loadDeck");
+  await expect(info).toContainText("Bracket 5: Unlimited", { timeout:15000 });
+  await expect(info).toContainText("a combo that takes everyone's lands (Commander's Sphere + Sol Ring)");
+  // (only both cards together count)
+  await a.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Alpha Card\n1 Sol Ring\n97 Forest"); await a.click("#loadDeck");
+  await expect(info).toContainText("Bracket 2: Battlecruiser", { timeout:15000 });
+  expect(a.errors).toEqual([]);
+  await browser.close();
+});
