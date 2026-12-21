@@ -690,6 +690,9 @@ body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--bra
   main#play.lt .waitmat{--pw:min(calc(var(--fw,400px) * .095),calc((var(--fw,400px) / var(--ba) - 26px) / 4.2));--colw:calc(var(--pw) * 2 + 30px);
     width:calc(var(--fw,400px) + var(--colw));height:calc(var(--fw,400px) / var(--ba));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
     border:2px dashed rgba(232,220,181,.35);border-radius:12px;background:radial-gradient(ellipse at 50% 45%,rgba(42,31,69,.85),rgba(18,11,34,.85) 125%)}
+  /* (during the game an empty seat is a plain playmat: solid edge, no name plate) */
+  main#play.lt .oppwait.inplay .waitmat{border:1px solid rgba(232,220,181,.22);background:radial-gradient(ellipse at 50% 45%,#2a2046,#150d28 125%);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35)}
+  main#play.lt .oppwait.inplay .hint{opacity:.55;letter-spacing:.06em}
   main#play.lt [data-slot="L"] .waitmat,main#play.lt [data-slot="R"] .waitmat{width:calc(var(--fw,400px) / var(--ba));height:calc(var(--fw,400px) + var(--colw))}
   /* (name plates: a pill on the owner's edge of the mat; the end seats' at the bottom) */
   main#play.lt .ohead{position:absolute;left:50%;top:-28px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;
@@ -3372,11 +3375,14 @@ function renderOpps(){
     const fighting = !me.watch && me.zones.bf.some(c => c.atk);  // (your attackers are out: End combat takes them out of it)
     $("#endCombatBtn").classList.toggle("hidden", !fighting); $("#endTurnBtn").classList.toggle("hidden", !myTurn || fighting); $("#attackBtn").classList.toggle("primary", !fighting);
   }
-  // (open seats at the long table, until the game starts (then it's bare table); alone, the one across from you asks
-  // for players)
-  if (lt && order.length < 4 && !table.started) for (const slot of ["L", "T", "R"].filter(x => !SLOTS.includes(x))) {
-    const o = el("div", { className:"oppwait" }), w = el("div", { className:"waitmat" }); o.dataset.slot = slot; o.append(w);
-    if (!order.length && slot === "T") {
+  // (open seats at the long table keep their playmat, so the table always has all four: before the game a dashed
+  // outline, alone the one across from you asks for players; during it an empty mat)
+  // (only as many as the format seats: 1v1 has just the one across from you)
+  const openN = Math.max(0, (FORMATS[table.fmt]?.max || 4) - 1 - order.length);
+  if (lt && order.length < 4) for (const slot of ["T", "L", "R"].filter(x => !SLOTS.includes(x)).slice(0, openN)) {
+    const o = el("div", { className:"oppwait" + (table.started ? " inplay" : "") }), w = el("div", { className:"waitmat" }); o.dataset.slot = slot; o.append(w);
+    if (table.started) w.append(el("span", { className:"hint", textContent:"Empty seat" }));
+    else if (!order.length && slot === "T") {
       const copy = el("button", { type:"button", className:"btn primary", textContent:"Copy invite link" }); copy.onclick = () => $("#copyLink").click();
       w.append(el("b", { textContent:"Waiting for players" }), el("span", { className:"hint", textContent:"Share your invite link: whoever joins sits across from you." }), copy);
     } else w.append(el("span", { className:"hint", textContent:"Open seat" }));
@@ -4742,6 +4748,9 @@ function placeRails(){
   if (mode) document.body.style.setProperty("--rail", `${Math.round(w)}px`);
   if (mode === was) return;
   cl.toggle("rails", mode === "rails"); cl.toggle("slide", mode === "slide"); cl.toggle("docked", !!mode); cl.remove("dock-open", "panel-open"); sideTabs();
+  // (the hand docks or comes back as a strip under the table, which changes the room the mats have: size them again,
+  // once, rather than at the next redraw)
+  if (!!mode !== !!was && Date.now() - (placeRails.resized || 0) > 1000) { placeRails.resized = Date.now(); requestAnimationFrame(sizeBoards); }
   if (mode === "slide") $("#logTab").append($("#logNew")); else $("#logBtn").append($("#logNew"));
   if (!!mode === !!was) return;
   const pops = [...document.querySelectorAll(".tmenu-pop")];
