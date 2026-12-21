@@ -199,10 +199,13 @@ body:not(.targeting),body:not(.targeting) *{cursor:var(--cur) !important}
 body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],[role=button],.card,.pile,.opile,.chip,.dtile,.artpick,.mitem,.btn,input[type=checkbox],input[type=radio]),
 body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],.card,.pile,.opile,.btn) *{cursor:var(--cur-hand) !important}
 body:not(.targeting) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable]){cursor:text !important}
-/* A library being searched: a gold badge with a magnifying glass on the pile, and the pile pulses */
+/* A library being searched: a round gold magnifying-glass badge on the middle of the pile that sways as it looks, and the pile pulses */
 :is(.pile,.opile).searching{position:relative;animation:searchPulse 1.6s ease-in-out infinite}
-:is(.pile,.opile).searching::before{content:"Searching";position:absolute;z-index:7;left:50%;top:-12px;translate:-50% 0;padding:1px 8px 1px 22px;border-radius:999px;white-space:nowrap;
-  font:800 10px/16px var(--sans);color:#241602;background:#ffcf5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='%23241602' stroke-width='2.6'/%3E%3Cpath d='M15 15l6 6' stroke='%23241602' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 5px 50%/12px 12px no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+:is(.pile,.opile).searching::before{content:"";position:absolute;z-index:7;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #241602;box-sizing:border-box;
+  background:#ffcf5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6' fill='%23fff8dc' fill-opacity='.55' stroke='%23241602' stroke-width='2.6'/%3E%3Cpath d='M14.6 14.6l5.6 5.6' stroke='%23241602' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") 50% 50%/16px 16px no-repeat;background-size:19px 19px;
+  box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 2px rgba(255,207,90,.35);animation:searchLook 1.6s ease-in-out infinite}
+@keyframes searchLook{0%,100%{rotate:-14deg;translate:-1px 0}50%{rotate:14deg;translate:1px -1px}}
+body.nomotion :is(.pile,.opile).searching::before{animation:none}
 @keyframes searchPulse{50%{filter:drop-shadow(0 0 10px rgba(255,207,90,.8))}}
 body.nomotion :is(.pile,.opile).searching{animation:none}
 /* Picking several of your cards at once: they glow blue; the box you drag to pick them */
