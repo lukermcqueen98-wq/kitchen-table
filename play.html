@@ -1362,7 +1362,7 @@ async function checkDeck_(text){
   const parsed = parseDeck(text);
   if (!parsed.main.length && !parsed.cmdrs.length && !parsed.side.length) { $("#deckInfo").innerHTML = '<span class="bad">Paste a decklist first.</span>'; return null; }
   $("#deckInfo").textContent = "Looking up your cards...";
-  let r = await resolveDeck(parsed);
+  let r = await resolveDeck(parsed); await combosReady;  // (the combo list, for the bracket)
   // (Scryfall busy: wait a moment and try once more before giving up)
   if (r.unreachable) { $("#deckInfo").textContent = "Scryfall is busy. Trying again..."; await sleep(4000); r = await resolveDeck(parsed); }
   loaded = { ...r, text };
@@ -1409,7 +1409,16 @@ const GAME_CHANGERS = new Set(["Drannith Magistrate", "Enlightened Tutor", "Fare
   "Grim Monolith", "Lion's Eye Diamond", "Mana Vault", "Mishra's Workshop", "Mox Amber", "Mox Diamond", "Mox Opal", "The One Ring", "The Tabernacle at Pendrell Vale"]);
 const FAST_MANA = new Set(["Ancient Tomb", "Chrome Mox", "Gaea's Cradle", "Gemstone Caverns", "Grim Monolith", "Lion's Eye Diamond", "Mana Vault", "Mishra's Workshop",
   "Mox Amber", "Mox Diamond", "Mox Opal", "Serra's Sanctum"]);
-// (well-known two-card combos: each pair is enough on its own)
+/* Two-card combos: every one Commander Spellbook knows of (combos.json, built from commanderspellbook.com when the site
+   is published: the two cards alone win the game, go infinite, or wipe out everyone's lands). If that file can't be
+   loaded, a short list of well-known ones stands in. */
+let comboData = null;
+const combosReady = fetch("combos.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d?.names || !Array.isArray(d.combos)) return null;
+  const m = new Map(); for (const [a, b, k] of d.combos) { const x = d.names[a], y = d.names[b]; if (!x || !y) continue; (m.get(x) || m.set(x, []).get(x)).push([y, k]); (m.get(y) || m.set(y, []).get(y)).push([x, k]); }
+  comboData = { by:m, built:d.built, n:d.combos.length }; return comboData;
+}).catch(() => null);
+// (the stand-in: well-known two-card combos, each pair enough on its own)
 const TWO_CARD = [["Thassa's Oracle", "Demonic Consultation"], ["Thassa's Oracle", "Tainted Pact"], ["Isochron Scepter", "Dramatic Reversal"],
   ["Heliod, Sun-Crowned", "Walking Ballista"], ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"], ["Kiki-Jiki, Mirror Breaker", "Pestermite"],
   ["Kiki-Jiki, Mirror Breaker", "Deceiver Exarch"], ["Kiki-Jiki, Mirror Breaker", "Felidar Guardian"], ["Splinter Twin", "Pestermite"], ["Splinter Twin", "Deceiver Exarch"],
@@ -1425,22 +1434,28 @@ function deckBracket(ids){
   const text = c => (c.card_faces ? c.card_faces.map(f => f.oracle_text || "").join("\n") : c.oracle_text || "");
   const gc = all.filter(c => c.game_changer || GAME_CHANGERS.has(c.name) || GAME_CHANGERS.has(front(c))).map(front);
   const fast = gc.filter(n => FAST_MANA.has(n));
-  const combos = TWO_CARD.filter(([x, y]) => names.has(x) && names.has(y)).map(([x, y]) => `${x} + ${y}`);
+  // (a card's own name and its front face's, as combo lists name double-faced cards either way)
+  for (const c of all) { names.add(front(c)); for (const f of c.card_faces || []) names.add(f.name); }
+  const found = new Map();
+  if (comboData) { for (const n of names) for (const [o, k] of comboData.by.get(n) || []) if (names.has(o)) found.set([n, o].sort().join(" + "), k); }
+  else for (const [x, y] of TWO_CARD) if (names.has(x) && names.has(y)) found.set(`${x} + ${y}`, "w");
+  const combos = [...found].filter(([, k]) => k === "w").map(([p]) => p), mldCombos = [...found].filter(([, k]) => k === "m").map(([p]) => p);
   const turns = all.filter(c => /\btakes? an extra turn\b|\btake two extra turns\b/i.test(text(c))).map(front);
   // (mass land denial: destroying, exiling, bouncing or sacrificing lands across the board, or keeping them all tapped)
   const mld = all.filter(c => /\b(destroy|exile|return) all (nonbasic )?lands\b|\beach player sacrifices (all|[a-z]+) lands\b|\bsacrifices? all lands\b|\blands don't untap\b|\b(each|all) lands? (doesn't|don't) untap|\bdestroy all permanents\b/i.test(text(c))).map(front);
   const why = [], list = (a, n = 4) => a.slice(0, n).join(", ") + (a.length > n ? `, and ${a.length - n} more` : "");
   let b;
-  if (mld.length || gc.length > 6 || fast.length > 3) {
+  if (mld.length || mldCombos.length || gc.length > 6 || fast.length > 3) {
     b = 5;
     if (mld.length) why.push(`mass land denial (${list(mld)})`);
+    if (mldCombos.length) why.push(`a combo that takes everyone's lands (${list(mldCombos, 2)})`);
     if (gc.length > 6) why.push(`${gc.length} Game Changers, more than 6`);
     if (fast.length > 3) why.push(`${fast.length} fast-mana Game Changers, more than 3`);
   } else if (fast.length || gc.length > 3 || combos.length || turns.length > 1) {
     b = 4;
     if (fast.length) why.push(`fast mana (${list(fast)})`);
     if (gc.length > 3) why.push(`${gc.length} Game Changers, more than 3`);
-    if (combos.length) why.push(`a two-card combo (${list(combos, 2)})`);
+    if (combos.length) why.push(`${combos.length === 1 ? "a two-card combo" : `${combos.length} two-card combos`} (${list(combos, 2)})`);
     if (turns.length > 1) why.push(`${turns.length} extra-turn cards (${list(turns)})`);
   } else if (gc.length) { b = 3; why.push(`${gc.length} Game Changer${gc.length === 1 ? "" : "s"} (${list(gc)}), none of them fast mana, and no two-card combos`); }
   else { b = 2; why.push(`no Game Changers, no two-card combos, no mass land denial${turns.length ? ", and only one extra-turn card" : ""}`); }

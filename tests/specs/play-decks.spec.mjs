@@ -212,3 +212,25 @@ test("digital table: the deck page shows a Commander deck's bracket (December 20
   expect(a.errors).toEqual([]);
   await browser.close();
 });
+
+test("digital table: the bracket uses every two-card combo in the combo list (combos.json), and a combo that takes the lands", async () => {
+  const browser = await launchBrowser();
+  const a = await newPlayer(browser);
+  // (a combo list in the published format: Beta Card + Alpha Card win; Commander's Sphere + Sol Ring take everyone's lands)
+  await a.route(/\/combos\.json$/, r => r.fulfill({ status:200, contentType:"application/json",
+    body:JSON.stringify({ built:"2026-12-21", source:"test", names:["Beta Card", "Alpha Card", "Commander's Sphere", "Sol Ring"], combos:[[0, 1, "w"], [2, 3, "m"]] }) }));
+  await a.goto(`${BASE}/play.html?kt-test`);
+  await a.selectOption("#fmtSel", "cmdr");
+  const info = a.locator("#deckInfo .bracket");
+  await a.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Alpha Card\n1 Beta Card\n97 Forest"); await a.click("#loadDeck");
+  await expect(info).toContainText("Bracket 4: High-Power", { timeout:15000 });
+  await expect(info).toContainText("a two-card combo (Alpha Card + Beta Card)");
+  await a.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Sol Ring\n1 Commander's Sphere\n97 Forest"); await a.click("#loadDeck");
+  await expect(info).toContainText("Bracket 5: Unlimited", { timeout:15000 });
+  await expect(info).toContainText("a combo that takes everyone's lands (Commander's Sphere + Sol Ring)");
+  // (only both cards together count)
+  await a.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Alpha Card\n1 Sol Ring\n97 Forest"); await a.click("#loadDeck");
+  await expect(info).toContainText("Bracket 2: Battlecruiser", { timeout:15000 });
+  expect(a.errors).toEqual([]);
+  await browser.close();
+});
