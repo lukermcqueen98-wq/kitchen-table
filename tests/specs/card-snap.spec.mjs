@@ -6,7 +6,7 @@ test("digital table: a card dropped next to another snaps beside it, lined up; a
   test.setTimeout(90000);
   const browser = await launchBrowser(); const a = await newPlayer(browser);
   await a.goto(`${BASE}/play.html?kt-test&dock`);
-  await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty"); await a.fill("#deckIn", "30 Gamma Card\n30 Forest"); await a.click("#joinBtn");
+  await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty"); await a.fill("#deckIn", "60 Gamma Card"); await a.click("#joinBtn");  // (no basic lands: two of those would stack into one pile)
   await expect(a.locator("#table")).toBeVisible({ timeout:15000 });
   await a.click("#startBtn"); await a.locator(".modal").getByRole("button", { name:"Start the game", exact:true }).click();
   await a.locator(".modal").getByRole("button", { name:"Keep", exact:true }).click();
