@@ -318,6 +318,12 @@ main#play.lt #side .row #combatNote:empty{display:none}
 #cmdGrid{grid-area:grid;justify-self:stretch;align-self:stretch;height:0;min-height:100%;box-sizing:border-box;display:grid;column-gap:4px;row-gap:1px;align-items:center;
   padding:3px 10px !important;border-radius:12px !important;font-size:11px;line-height:1;overflow:hidden}
 #cmdGrid.hidden{display:none}
+#deckInfo .bracket{margin-top:6px;line-height:1.4}
+#deckInfo .bk{display:inline-block;padding:1px 10px;border-radius:999px;background:#2a2142;border:1px solid var(--felt-edge)}
+#deckInfo .bk.b1,#deckInfo .bk.b2{border-color:#5a9a52}
+#deckInfo .bk.b3{border-color:var(--brass)}
+#deckInfo .bk.b4{border-color:#ff9d6b}
+#deckInfo .bk.b5{border-color:var(--danger);background:rgba(255,125,156,.15)}
 main#play.lt #side #cmdGrid.empty{display:flex;align-items:center;justify-content:flex-end;background:none;border-color:transparent;padding:0 !important}
 #cmdGrid{align-content:start}  /* (nobody has taken any yet: just the way to add yours) */
 #cmdGrid .cg-add{justify-self:start;border:1px dashed var(--felt-edge);background:rgba(15,9,30,.9);color:var(--muted);font:inherit;font-size:10px;font-weight:700;padding:1px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
@@ -1378,8 +1384,69 @@ function showDeck(){
   if (probs.length) info.append(el("div", { className:"bad", textContent:"Deck check:" }), problemList(probs));
   else info.append(el("div", { className:"good", textContent:`Deck check: no problems found for ${FORMATS[fmt].cmdr ? FORMATS[fmt].short : LEGAL_FMTS[$("#legalSel").value] || "60-card play"}.` }));
   if (FORMATS[fmt].cmdr && !loaded.cmdrs.length) info.append(el("div", { className:"hint", textContent:"Colors are checked once you choose your commander (you're asked when you sit down)." }));
+  if (FORMATS[fmt].cmdr) {
+    const br = deckBracket([...loaded.main, ...loaded.cmdrs]);
+    info.append(el("div", { className:"bracket", title:"Commander Brackets (December 2026 update). An estimate from the list: talk it over with your table." },
+      el("b", { className:`bk b${br.b}`, textContent:`Bracket ${br.b}: ${br.name}` }), el("span", { textContent:` Because it has ${br.why}.${br.note ? " " + br.note : ""}` })));
+  }
 }
 $("#loadDeck").onclick = () => { loaded = null; checkDeck(); };
+
+/* Commander Brackets, as updated by the Commander Format Panel on December 14, 2026 (beta): an estimate from the
+   list alone, with why. What a list shows: Game Changers (and how many are Permanent Fast Mana), two-card combos (a
+   list of well-known ones), more than one extra-turn card, and mass land denial. What it can't show is intent:
+   Bracket 1 (a theme deck) and Bracket 5 (built to win above all) are for the player to say.
+   1 Exhibition, 2 Battlecruiser: no Game Changers, no two-card combos, no mass land denial, no more than one extra turn
+   3 Clash: up to 3 Game Changers, none of them fast mana, and the rest as 2
+   4 High-Power: up to 6 Game Changers, up to 3 of them fast mana; combos and extra turns allowed; no mass land denial
+   5 Unlimited: no restrictions. Sol Ring is fine in every bracket. */
+const GAME_CHANGERS = new Set(["Drannith Magistrate", "Enlightened Tutor", "Farewell", "Humility", "Serra's Sanctum", "Smothering Tithe", "Teferi's Protection",
+  "Cyclonic Rift", "Displacer Kitten", "Fierce Guardianship", "Force of Will", "Gifts Ungiven", "Intuition", "Mana Drain", "Mystical Tutor", "Narset, Parter of Veils",
+  "Rhystic Study", "Thassa's Oracle", "Ad Nauseam", "Bolas's Citadel", "Braids, Cabal Minion", "Demonic Consultation", "Demonic Tutor", "Entomb", "Griselbrand",
+  "Imperial Seal", "Necropotence", "Opposition Agent", "Orcish Bowmasters", "Tainted Pact", "Tergrid, God of Fright", "Vampiric Tutor", "Gamble", "Jeska's Will",
+  "Underworld Breach", "Crop Rotation", "Gaea's Cradle", "Natural Order", "Seedborn Muse", "Survival of the Fittest", "Sylvan Primordial", "Worldly Tutor",
+  "Aura Shards", "Grand Arbiter Augustin IV", "Notion Thief", "Ancient Tomb", "Chrome Mox", "Field of the Dead", "Gemstone Caverns", "Glacial Chasm",
+  "Grim Monolith", "Lion's Eye Diamond", "Mana Vault", "Mishra's Workshop", "Mox Amber", "Mox Diamond", "Mox Opal", "The One Ring", "The Tabernacle at Pendrell Vale"]);
+const FAST_MANA = new Set(["Ancient Tomb", "Chrome Mox", "Gaea's Cradle", "Gemstone Caverns", "Grim Monolith", "Lion's Eye Diamond", "Mana Vault", "Mishra's Workshop",
+  "Mox Amber", "Mox Diamond", "Mox Opal", "Serra's Sanctum"]);
+// (well-known two-card combos: each pair is enough on its own)
+const TWO_CARD = [["Thassa's Oracle", "Demonic Consultation"], ["Thassa's Oracle", "Tainted Pact"], ["Isochron Scepter", "Dramatic Reversal"],
+  ["Heliod, Sun-Crowned", "Walking Ballista"], ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"], ["Kiki-Jiki, Mirror Breaker", "Pestermite"],
+  ["Kiki-Jiki, Mirror Breaker", "Deceiver Exarch"], ["Kiki-Jiki, Mirror Breaker", "Felidar Guardian"], ["Splinter Twin", "Pestermite"], ["Splinter Twin", "Deceiver Exarch"],
+  ["Sanguine Bond", "Exquisite Blood"], ["Vito, Thorn of the Dusk Rose", "Exquisite Blood"], ["Niv-Mizzet, Parun", "Curiosity"], ["Niv-Mizzet, Parun", "Ophidian Eye"],
+  ["Niv-Mizzet, the Firemind", "Curiosity"], ["Dualcaster Mage", "Twinflame"], ["Dualcaster Mage", "Heat Shimmer"], ["Devoted Druid", "Vizier of Remedies"],
+  ["Mikaeus, the Unhallowed", "Triskelion"], ["Mikaeus, the Unhallowed", "Walking Ballista"], ["Basalt Monolith", "Rings of Brighthearth"], ["Basalt Monolith", "Power Artifact"],
+  ["Grim Monolith", "Power Artifact"], ["Kinnan, Bonder Prodigy", "Basalt Monolith"], ["Painter's Servant", "Grindstone"], ["Worldgorger Dragon", "Animate Dead"],
+  ["Peregrine Drake", "Deadeye Navigator"], ["Palinchron", "Deadeye Navigator"], ["Bloodchief Ascension", "Mindcrank"], ["Sword of the Meek", "Thopter Foundry"],
+  ["Food Chain", "Squee, the Immortal"], ["Food Chain", "Eternal Scourge"], ["Food Chain", "Misthollow Griffin"], ["Nexus of Fate", "Bolas's Citadel"]];
+const BRACKET_NAME = { 1:"Exhibition", 2:"Battlecruiser", 3:"Clash", 4:"High-Power", 5:"Unlimited" };
+function deckBracket(ids){
+  const all = [...new Set(ids)].map(id => cards.get(id)).filter(Boolean), names = new Set(all.map(c => c.name)), front = c => String(c.name).split(" // ")[0];
+  const text = c => (c.card_faces ? c.card_faces.map(f => f.oracle_text || "").join("\n") : c.oracle_text || "");
+  const gc = all.filter(c => c.game_changer || GAME_CHANGERS.has(c.name) || GAME_CHANGERS.has(front(c))).map(front);
+  const fast = gc.filter(n => FAST_MANA.has(n));
+  const combos = TWO_CARD.filter(([x, y]) => names.has(x) && names.has(y)).map(([x, y]) => `${x} + ${y}`);
+  const turns = all.filter(c => /\btakes? an extra turn\b|\btake two extra turns\b/i.test(text(c))).map(front);
+  // (mass land denial: destroying, exiling, bouncing or sacrificing lands across the board, or keeping them all tapped)
+  const mld = all.filter(c => /\b(destroy|exile|return) all (nonbasic )?lands\b|\beach player sacrifices (all|[a-z]+) lands\b|\bsacrifices? all lands\b|\blands don't untap\b|\b(each|all) lands? (doesn't|don't) untap|\bdestroy all permanents\b/i.test(text(c))).map(front);
+  const why = [], list = (a, n = 4) => a.slice(0, n).join(", ") + (a.length > n ? `, and ${a.length - n} more` : "");
+  let b;
+  if (mld.length || gc.length > 6 || fast.length > 3) {
+    b = 5;
+    if (mld.length) why.push(`mass land denial (${list(mld)})`);
+    if (gc.length > 6) why.push(`${gc.length} Game Changers, more than 6`);
+    if (fast.length > 3) why.push(`${fast.length} fast-mana Game Changers, more than 3`);
+  } else if (fast.length || gc.length > 3 || combos.length || turns.length > 1) {
+    b = 4;
+    if (fast.length) why.push(`fast mana (${list(fast)})`);
+    if (gc.length > 3) why.push(`${gc.length} Game Changers, more than 3`);
+    if (combos.length) why.push(`a two-card combo (${list(combos, 2)})`);
+    if (turns.length > 1) why.push(`${turns.length} extra-turn cards (${list(turns)})`);
+  } else if (gc.length) { b = 3; why.push(`${gc.length} Game Changer${gc.length === 1 ? "" : "s"} (${list(gc)}), none of them fast mana, and no two-card combos`); }
+  else { b = 2; why.push(`no Game Changers, no two-card combos, no mass land denial${turns.length ? ", and only one extra-turn card" : ""}`); }
+  const note = b === 2 ? "Bracket 1 (Exhibition) if it's built around a theme more than power." : b === 4 ? "Bracket 5 (Unlimited) if it's built to win above all else." : "";
+  return { b, name:BRACKET_NAME[b], why:why.join("; "), note };
+}
 
 /* Official decks: every preconstructed Commander and 60-card deck (precons.json, built from MTGJSON and Scryfall when
    the site is published), with a description of each. Picking one fills in its list, name and format. */
@@ -4961,7 +5028,7 @@ window.addEventListener("beforeunload", () => { if (!recovering) save(); });
 // For tests: a way to reach the game state
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
-if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get deckIds(){ return deckIds; }, players, conns, draw, move, changed, cards, alerts, cues };
+if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get deckIds(){ return deckIds; }, deckBracket, players, conns, draw, move, changed, cards, alerts, cues };
 })();
 </script>
 </body>
