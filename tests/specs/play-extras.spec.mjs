@@ -68,7 +68,7 @@ test("digital table: deck check, house rules, sideboarding, pop-out cards, power
   await expect(a.locator(".modal-card h2")).toHaveText("Keep this hand?");
   expect(await ktp(a, () => ktPlay.me.zones.lib.length + ktPlay.me.zones.hand.length)).toBe(33);
   await button(a, "Mulligan");
-  await expect(a.locator("#log")).toContainText("You took a free mulligan (friendly mulligan: 0 lands).");
+  await expect(a.locator("#log")).toContainText("You shuffled their hand into their library and took a free mulligan (friendly mulligan: 0 lands).");
   await button(a, "Keep");
   await expect(a.locator("#hand .card")).toHaveCount(7);  // (nothing to put on the bottom)
   await button(b, "Keep");
