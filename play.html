@@ -418,7 +418,7 @@ main#play.lt #side .row #combatNote:empty{display:none}
 #actsRow .btn.primary{font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #actsRow #combatNote{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #actsRow #combatNote:empty{display:none}
-@container (max-width:700px){ main#play.lt #side #landChip{display:none} }
+@container (max-width:700px){ main#play.lt #side #landChip,main#play.lt #side #drawChip{display:none} }
 @container (max-width:520px){ #actsRow #endTurnBtn{display:none} }
 /* (its height is the two lines', never more: it never pushes the boards) */
 #cmdGrid{grid-area:grid;justify-self:stretch;align-self:stretch;height:0;min-height:100%;box-sizing:border-box;display:grid;column-gap:4px;row-gap:1px;align-items:center;
@@ -1149,7 +1149,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
           <div class="pile" id="gyPile" data-drop="gy" title="Graveyard"></div>
           <div class="pile" id="exPile" data-drop="ex" title="Exile"></div>
         </div>
-        <div class="row" style="justify-content:space-between"><span id="landChip" class="chip"></span><span class="hint" id="handCount"></span></div>
+        <div class="row" style="justify-content:space-between"><span id="landChip" class="chip"></span><span id="drawChip" class="chip"></span><span class="hint" id="handCount"></span></div>
         <div id="czone" data-drop="cz"></div>
         <div id="cmdGrid" class="hidden" role="table" aria-label="Commander damage: who took how much from whose commander"></div>
         <div id="ctrlBox"></div>  <!-- (below the piles, so a long commander damage list at a big table doesn't push them out of view) -->
@@ -1839,7 +1839,7 @@ const watchers = {};  // seat -> name, for people watching (seats 7 to 10)  // (
 
 function blankMe(name){
   return { name, life:FORMATS[table.fmt].life, poison:0, energy:0, exp:0, cmd:{}, mana:{ W:0, U:0, B:0, R:0, G:0, C:0 },
-           zones:{ lib:[], hand:[], bf:[], gy:[], ex:[], cz:[], st:[] }, lands:0, turns:0, gameId:"", revealHand:false, arrows:[] };
+           zones:{ lib:[], hand:[], bf:[], gy:[], ex:[], cz:[], st:[] }, lands:0, drawn:0, turns:0, gameId:"", revealHand:false, arrows:[] };
 }
 const newCard = (id, extra = {}) => ({ iid:uid(), id, x:0, y:0, tapped:false, fd:false, face:0, ctr:{}, ...extra });
 const cardOf = c => cards.get(c.id);
@@ -1859,7 +1859,7 @@ function pubCard(c, onBf = false){
 }
 function pub(){
   const z = me.zones;
-  return { name:me.name, life:me.life, poison:me.poison, energy:me.energy, exp:me.exp, cmd:me.cmd, mana:me.mana, lands:me.lands,
+  return { name:me.name, life:me.life, poison:me.poison, energy:me.energy, exp:me.exp, cmd:me.cmd, mana:me.mana, lands:me.lands, drawn:me.drawn || 0,
            lib:z.lib.length, hand:z.hand.length, handShown:me.revealHand ? z.hand.map(c => pubCard(c)) : null,
            bf:z.bf.map(c => pubCard(c, true)), gy:z.gy.map(c => pubCard(c)), ex:z.ex.map(c => pubCard(c)), cz:z.cz.map(c => pubCard(c)), st:(z.st || []).map(c => pubCard(c)), gameId:me.gameId, arrows:me.arrows || [], deck:deckName, out:!!me.out,
            dungeon:{ room:me.dungeon?.room || "", done:me.dungeon?.done || 0 }, libTop:me.topRevealed && z.lib[0] ? pubCard(z.lib[0]) : null, turns:me.turns || 0, picking:!!me.picking, searching:!!me.searching, shuffles:me.shuffles || 0, atkN:me.atkN || 0 };
@@ -1868,7 +1868,7 @@ let pushTimer = null;
 /* Undo: each change to your side of the table is remembered (the last 30), and Undo puts the one before back.
    What other players did to your cards, the turn's untap and draw, and cards handed to another player aren't undone. */
 let undoStack = [], lastSnap = null, noUndo = 0;
-const snapOf = () => JSON.stringify({ zones:me.zones, life:me.life, poison:me.poison, energy:me.energy, exp:me.exp, cmd:me.cmd, mana:me.mana, lands:me.lands, arrows:me.arrows, revealHand:me.revealHand });
+const snapOf = () => JSON.stringify({ zones:me.zones, life:me.life, poison:me.poison, energy:me.energy, exp:me.exp, cmd:me.cmd, mana:me.mana, lands:me.lands, drawn:me.drawn || 0, arrows:me.arrows, revealHand:me.revealHand });
 function withoutUndo(fn){ noUndo++; try { return fn(); } finally { noUndo--; } }
 function changed(){
   const now = snapOf();
@@ -2144,7 +2144,7 @@ function recoverSeat(old, p){
   };
   const zones = { bf:p.bf.map(conv).filter(Boolean), gy:p.gy.map(conv).filter(Boolean), ex:p.ex.map(conv).filter(Boolean), cz:p.cz.map(conv).filter(Boolean), st:[], hand:[], lib:[] };
   const deck = shuffle(dealFoils(lib.map(id => newCard(id)))); zones.hand = deck.splice(0, p.hand); zones.lib = deck;
-  const m = { ...blankMe(me.name), life:p.life, poison:p.poison, energy:p.energy, exp:p.exp, cmd:{ ...p.cmd }, mana:{ ...me.mana, ...p.mana }, lands:p.lands, turns:p.turns,
+  const m = { ...blankMe(me.name), life:p.life, poison:p.poison, energy:p.energy, exp:p.exp, cmd:{ ...p.cmd }, mana:{ ...me.mana, ...p.mana }, lands:p.lands, drawn:p.drawn || 0, turns:p.turns,
     gameId:table.gameId, out:!!p.out, dungeon:p.dungeon, zones };
   store.set(saveKey(roomCode), JSON.stringify({ at:Date.now(), seat:old, me:m, deckIds, cmdrIds, cmdrFromDeck, sideIds, deckName, deckFoils, table,
     cardData:[...new Set([...deckIds, ...cmdrIds, ...sideIds, ...Object.values(zones).flat().map(c => c.id)])].map(id => cards.get(id)).filter(Boolean).map(slimCard) }));
@@ -2182,7 +2182,7 @@ function cleanPub(st){
            cmd:st.cmd && typeof st.cmd === "object" ? Object.fromEntries(Object.entries(st.cmd).slice(0, 12).map(([k, v]) => [String(k).slice(0, 40), num(v, 0, 999)])) : {},
            mana:Object.fromEntries(COLORS.map(k => [k, num(st.mana?.[k], 0, 999)])),
            dungeon:{ room:UNDERCITY[st.dungeon?.room] ? st.dungeon.room : "", done:num(st.dungeon?.done, 0, 99) }, libTop:st.libTop ? cl([st.libTop])[0] || null : null, turns:num(st.turns, 0, 9999),
-           lib:num(st.lib, 0, 999), hand:num(st.hand, 0, 999), handShown:st.handShown ? cl(st.handShown) : null, lands:num(st.lands, 0, 99),
+           lib:num(st.lib, 0, 999), hand:num(st.hand, 0, 999), handShown:st.handShown ? cl(st.handShown) : null, lands:num(st.lands, 0, 99), drawn:num(st.drawn, 0, 999),
            bf:cl(st.bf), gy:cl(st.gy), ex:cl(st.ex), cz:cl(st.cz), st:cl(st.st), deck:String(st.deck || "").slice(0, 40), picking:!!st.picking, searching:!!st.searching, gameId:String(st.gameId || "").slice(0, 30), out:!!st.out, shuffles:num(st.shuffles, 0, 1e6), atkN:num(st.atkN, 0, 1e6),
            cassign:st.cassign && typeof st.cassign === "object" ? { key:String(st.cassign.key || "").slice(0, 600), as:Object.fromEntries(Object.entries(st.cassign.as || {}).slice(0, 30).map(([a, m]) => [String(a).slice(0, 20),
              Object.fromEntries(Object.entries(m && typeof m === "object" ? m : {}).slice(0, 10).map(([b, n]) => [String(b).slice(0, 20), num(n, 0, 999)]))])) } : null, cpause:String(st.cpause || "").slice(0, 600), cgo:String(st.cgo || "").slice(0, 600),
@@ -2488,7 +2488,7 @@ const nm = s => s === mySeat ? me.name : players[s]?.name || `Seat ${s}`;
 function startMyTurn(){ withoutUndo(startMyTurn_); }
 function startMyTurn_(){
   if (me.out) { passTurn(); return; }  // (out of the game: skipped)
-  me.turns++; me.lands = 0; for (const k of COLORS) me.mana[k] = 0;
+  me.turns++; me.lands = 0; me.drawn = 0; for (const k of COLORS) me.mana[k] = 0;
   say(`started their turn (turn ${table.turnNum}).`);  // (untapping and drawing are yours to do)
   if (table.initiative === mySeat) setTimeout(() => venture("has the initiative (upkeep)"), 50);
   changed();
@@ -2687,6 +2687,7 @@ function dealNewGame_(){
 }
 // After keeping: the first player draws for their first turn, except in a two-player game
 function afterKeep(){
+  me.drawn = 0; withoutUndo(changed);  // (the opening hand and mulligans aren't draws)
 }
 
 /* =====================================================================
@@ -2751,6 +2752,7 @@ function say(text){ log(`You ${toYou(text)}`); broadcast({ type:"log", text:`${m
 function draw(n = 1, quiet = false){
   let k = 0;
   for (; k < n && me.zones.lib.length; k++) { const c = me.zones.lib.shift(); c.fd = false; c.tapped = false; me.zones.hand.push(c); }
+  me.drawn = (me.drawn || 0) + k;  // (cards drawn this turn; the opening hand doesn't count: it's cleared when you keep)
   if (!quiet) say(`drew ${k === 1 ? "a card" : k + " cards"}.`);
   if (k < n) toast("Your library is empty.");
   changed(); return k;
@@ -2782,6 +2784,7 @@ function freeSpot(c){
 function move(iid, to, opt = {}){
   const f = findCard(iid); if (!f) return;
   const { z:from, c } = f;
+  if (from === "lib" && to === "hand" && f.i === 0 && !opt.notDraw) me.drawn = (me.drawn || 0) + 1;  // (the top card into your hand: a draw)
   // A card you control but another player owns goes to its owner's hand, graveyard, exile or library
   if (c.owner && c.owner !== mySeat && to !== "bf" && !c.tok) {
     if (!conns[c.owner]?.open) { toast(`${nm(c.owner)} isn't connected, so their card can't go back to them yet.`); return; }
@@ -3514,6 +3517,7 @@ function renderOpps(){
       el("span", { className:"ocount", textContent:`Hand ${p.hand}` }),
       // (lands they've played this turn, by their hand count; red past one)
       table.started ? el("span", { className:"ocount lands" + (p.lands > 1 ? " warn" : ""), title:`Lands ${p.name} has played this turn`, textContent:`Lands ${p.lands || 0}` }) : null,
+      table.started ? el("span", { className:"ocount lands drawn", title:`Cards ${p.name} has drawn this turn`, textContent:`Drawn ${p.drawn || 0}` }) : null,
       el("span", { className:"ocount", textContent:`Library ${p.lib}` }),
       table.started ? el("span", { className:"ocount", title:"Turns they've taken this game", textContent:`Turns ${p.turns || 0}` }) : null,
       p.poison ? el("span", { className:"ocount", textContent:`Poison ${p.poison}` }) : null,
@@ -3573,6 +3577,7 @@ function renderMine(){
   $("#outBtn").textContent = me.out ? "Back in the game" : "Concede";
   $("#handCount").textContent = `Hand ${z.hand.length}`;
   const lc = $("#landChip"); lc.textContent = $("#play").classList.contains("lt") ? `Lands ${me.lands}` : `Lands played: ${me.lands}`; lc.title = "Lands you have played this turn (one a turn, normally)"; lc.classList.toggle("warn", me.lands > 1);
+  const drc = $("#drawChip"); drc.textContent = $("#play").classList.contains("lt") ? `Drawn ${me.drawn || 0}` : `Cards drawn: ${me.drawn || 0}`; drc.title = "Cards you have drawn this turn";
   // Poison, energy, experience, and commander damage from each other player's commander
   const box = $("#ctrlBox"); box.innerHTML = "";
   const ctrl = (label, get, set, lethal, title) => {
@@ -5854,7 +5859,7 @@ window.addEventListener("beforeunload", () => { if (!recovering) save(); });
 // For tests: a way to reach the game state
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
-if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get deckIds(){ return deckIds; }, deckBracket, players, conns, draw, move, changed, cards, alerts, cues, changeTable };
+if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get mySeat(){ return mySeat; }, get deckIds(){ return deckIds; }, deckBracket, players, conns, draw, move, changed, cards, alerts, cues, changeTable };
 })();
 </script>
 </body>
