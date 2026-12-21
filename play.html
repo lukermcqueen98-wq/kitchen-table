@@ -173,7 +173,45 @@ body.nomotion .lobbybg i{translate:0 -60vh}
 #table{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 header{grid-column:1/-1;display:flex;flex-direction:column;border-bottom:1px solid var(--felt-edge)}
 header .topbar{display:flex;align-items:center;gap:8px 14px;padding:6px 12px;flex-wrap:wrap}
-header .title{font:700 18px var(--serif)}
+header .title{font:700 18px var(--serif);display:inline-flex;align-items:center;gap:8px}
+header .tlogo{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 6px rgba(255,207,90,.25))}
+header .tlogo .fan rect{transform-box:view-box;transform-origin:48px 70px}
+header .tlogo .c1{transform:rotate(-24deg);animation:fanL 6s ease-in-out infinite}
+header .tlogo .c2{transform:rotate(24deg);animation:fanR 6s ease-in-out infinite}
+/* The table, alive: a soft light drifts slowly across the wood, and the mat of the player whose turn it is breathes
+   (all still with Game › Animations off) */
+main#play.lt::after{content:"";grid-row:1 / 4;grid-column:1 / -1;margin:-31px -14px;border-radius:26px;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 55% at 50% 50%,rgba(255,226,160,.13),transparent 70%) 0 0/250% 250% no-repeat;mix-blend-mode:screen;animation:tableLight 38s ease-in-out infinite alternate}
+@keyframes tableLight{0%{background-position:0% 10%}33%{background-position:90% 30%}66%{background-position:30% 95%}100%{background-position:100% 70%}}
+.opp.turn .oframe,#me.turn #myFrame{animation:turnBreath 4s ease-in-out infinite}
+@keyframes turnBreath{50%{box-shadow:0 0 34px 6px rgba(255,207,90,.32)}}
+#turnSparks{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;display:none}
+#turnSparks.on{display:block}
+#turnSparks .ring{position:absolute;inset:0}
+#turnSparks i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fffbe8 0,#ffd770 45%,rgba(255,207,90,0) 75%);box-shadow:0 0 10px 2px rgba(255,207,90,.55);animation:spark var(--d) ease-out var(--t) infinite}
+@keyframes spark{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--ox),var(--oy)) scale(1.1);opacity:0}}
+body.nomotion #turnSparks{display:none}
+/* The pointer: a gold arrow (purple with a gold gem over anything you can click or drag); text boxes keep the usual
+   text cursor, and targeting keeps its crosshair */
+html{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2v21l5.6-5.2 4.2 9.2 3.6-1.6-4.1-9H20z' fill='#ffcf5a' stroke='#2a1a4a' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 6v12l3-2.8' fill='none' stroke='#fff3c4' stroke-width='1.2' opacity='.8'/%3E%3C/svg%3E") 3 2, auto;--cur-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2v21l5.6-5.2 4.2 9.2 3.6-1.6-4.1-9H20z' fill='#b48cff' stroke='#ffcf5a' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='22' r='3.2' fill='#ffcf5a' stroke='#2a1a4a' stroke-width='1.2'/%3E%3C/svg%3E") 3 2, pointer}
+body:not(.targeting),body:not(.targeting) *{cursor:var(--cur) !important}
+body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],[role=button],.card,.pile,.opile,.chip,.dtile,.artpick,.mitem,.btn,input[type=checkbox],input[type=radio]),
+body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],.card,.pile,.opile,.btn) *{cursor:var(--cur-hand) !important}
+body:not(.targeting) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable]){cursor:text !important}
+/* A library being searched: a gold badge with a magnifying glass on the pile, and the pile pulses */
+:is(.pile,.opile).searching{position:relative;animation:searchPulse 1.6s ease-in-out infinite}
+:is(.pile,.opile).searching::before{content:"Searching";position:absolute;z-index:7;left:50%;top:-12px;translate:-50% 0;padding:1px 8px 1px 22px;border-radius:999px;white-space:nowrap;
+  font:800 10px/16px var(--sans);color:#241602;background:#ffcf5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='#241602' stroke-width='2.6'/%3E%3Cpath d='M15 15l6 6' stroke='#241602' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 5px 50%/12px 12px no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+@keyframes searchPulse{50%{filter:drop-shadow(0 0 10px rgba(255,207,90,.8))}}
+body.nomotion :is(.pile,.opile).searching{animation:none}
+/* Everyone else's pointer, live: an arrow in their seat's color with their name; with the card they're dragging */
+.peerptr{position:fixed;left:0;top:0;z-index:85;pointer-events:none;transition:translate .08s linear,opacity .25s;opacity:1}
+.peerptr.gone{opacity:0}
+.peerptr svg{position:relative;z-index:2;display:block;width:22px;height:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.peerptr .who{position:absolute;z-index:3;left:16px;top:18px;padding:1px 7px;border-radius:999px;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.peerptr .pcard{position:absolute;z-index:1;left:-20px;top:-30px;width:var(--pw2,64px);aspect-ratio:63/88;border-radius:5px;background:#1a1208 url(card-back.jpg) center/cover;box-shadow:0 12px 26px rgba(0,0,0,.6);rotate:-4deg;opacity:.92}
+body.nomotion :is(main#play.lt::after,header .tlogo .c1,header .tlogo .c2,.opp.turn .oframe,#me.turn #myFrame){animation:none}
 header .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 header .grp.mid{flex:1;justify-content:center;gap:10px}
 /* The Turn, Table and Game menus in the top bar */
@@ -967,7 +1005,8 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
     <!-- One row: menus on the left (Turn, Table, Game), whose turn it is in the middle (with the clocks and Next turn),
          your mic and the log on the right -->
     <div class="topbar">
-      <span class="grp"><span class="title">Kitchen Table</span>
+      <span class="grp"><span class="title"><svg class="tlogo" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="45" fill="#6b4526" stroke="#ffcf5a" stroke-width="5"/>
+        <g class="fan"><rect class="c1" x="37" y="28" width="22" height="31" rx="3" fill="#2a1a4a" stroke="#e8dcb5" stroke-width="3"/><rect class="c2" x="37" y="28" width="22" height="31" rx="3" fill="#2a1a4a" stroke="#e8dcb5" stroke-width="3"/><rect x="37" y="28" width="22" height="31" rx="3" fill="#2a1a4a" stroke="#ffcf5a" stroke-width="3"/></g></svg>Kitchen Table</span>
         <details class="tmenu playonly"><summary class="btn small">Table</summary><div class="tmenu-pop" role="menu" aria-label="Table">
           <button role="menuitem" class="btn small mitem playonly" id="drawBtn" title="Draw a card from your library">Draw a card</button>
           <button role="menuitem" class="btn small mitem" id="untapAllBtn" data-key="U" title="Untap everything you control (U)">Untap everything</button>
@@ -1013,6 +1052,9 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
   </header>
   <main id="play">
     <div id="opps"></div>
+    <!-- (gold sparks coming off the border of the playmat of the player whose turn it is, out onto the wood; behind
+         the mats, so they never cover a card) -->
+    <div id="turnSparks" aria-hidden="true"><div class="ring"></div></div>
     <div id="hub" aria-label="Turn order"></div>
     <div id="combatBar" class="hidden"><span id="combatNote" class="chip"></span></div>
     <div id="netBar" class="hidden" role="alert"></div>
@@ -1045,6 +1087,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
 </section>
 
 <nav id="dock" aria-label="Table tools and game settings"></nav>
+
 <button type="button" class="sidetab" id="dockTab" aria-controls="dock" aria-expanded="false">Tools</button>
 <button type="button" class="sidetab" id="logTab" aria-controls="panel" aria-expanded="false">Log &amp; chat</button>
 <ul id="feed" aria-hidden="true"></ul>
@@ -1699,7 +1742,7 @@ function pub(){
   return { name:me.name, life:me.life, poison:me.poison, energy:me.energy, exp:me.exp, cmd:me.cmd, mana:me.mana, lands:me.lands,
            lib:z.lib.length, hand:z.hand.length, handShown:me.revealHand ? z.hand.map(c => pubCard(c)) : null,
            bf:z.bf.map(c => pubCard(c, true)), gy:z.gy.map(c => pubCard(c)), ex:z.ex.map(c => pubCard(c)), cz:z.cz.map(c => pubCard(c)), st:(z.st || []).map(c => pubCard(c)), gameId:me.gameId, arrows:me.arrows || [], deck:deckName, out:!!me.out,
-           dungeon:{ room:me.dungeon?.room || "", done:me.dungeon?.done || 0 }, libTop:me.topRevealed && z.lib[0] ? pubCard(z.lib[0]) : null, turns:me.turns || 0, picking:!!me.picking, shuffles:me.shuffles || 0, atkN:me.atkN || 0 };
+           dungeon:{ room:me.dungeon?.room || "", done:me.dungeon?.done || 0 }, libTop:me.topRevealed && z.lib[0] ? pubCard(z.lib[0]) : null, turns:me.turns || 0, picking:!!me.picking, searching:!!me.searching, shuffles:me.shuffles || 0, atkN:me.atkN || 0 };
 }
 let pushTimer = null;
 /* Undo: each change to your side of the table is remembered (the last 30), and Undo puts the one before back.
@@ -2021,7 +2064,7 @@ function cleanPub(st){
            mana:Object.fromEntries(COLORS.map(k => [k, num(st.mana?.[k], 0, 999)])),
            dungeon:{ room:UNDERCITY[st.dungeon?.room] ? st.dungeon.room : "", done:num(st.dungeon?.done, 0, 99) }, libTop:st.libTop ? cl([st.libTop])[0] || null : null, turns:num(st.turns, 0, 9999),
            lib:num(st.lib, 0, 999), hand:num(st.hand, 0, 999), handShown:st.handShown ? cl(st.handShown) : null, lands:num(st.lands, 0, 99),
-           bf:cl(st.bf), gy:cl(st.gy), ex:cl(st.ex), cz:cl(st.cz), st:cl(st.st), deck:String(st.deck || "").slice(0, 40), picking:!!st.picking, gameId:String(st.gameId || "").slice(0, 30), out:!!st.out, shuffles:num(st.shuffles, 0, 1e6), atkN:num(st.atkN, 0, 1e6),
+           bf:cl(st.bf), gy:cl(st.gy), ex:cl(st.ex), cz:cl(st.cz), st:cl(st.st), deck:String(st.deck || "").slice(0, 40), picking:!!st.picking, searching:!!st.searching, gameId:String(st.gameId || "").slice(0, 30), out:!!st.out, shuffles:num(st.shuffles, 0, 1e6), atkN:num(st.atkN, 0, 1e6),
            cassign:st.cassign && typeof st.cassign === "object" ? { key:String(st.cassign.key || "").slice(0, 600), as:Object.fromEntries(Object.entries(st.cassign.as || {}).slice(0, 30).map(([a, m]) => [String(a).slice(0, 20),
              Object.fromEntries(Object.entries(m && typeof m === "object" ? m : {}).slice(0, 10).map(([b, n]) => [String(b).slice(0, 20), num(n, 0, 999)]))])) } : null, cpause:String(st.cpause || "").slice(0, 600), cgo:String(st.cgo || "").slice(0, 600),
            cresp:st.cresp && typeof st.cresp === "object" ? { key:String(st.cresp.key || "").slice(0, 600), blocks:Object.fromEntries(Object.entries(st.cresp.blocks || {}).slice(0, 30).map(([a, b]) => [String(a).slice(0, 20), [].concat(b || []).slice(0, 10).map(x => String(x).slice(0, 20)).filter(Boolean)])) } : null,
@@ -2063,6 +2106,7 @@ function onMessage(s, msg){
     case "record": saveRecord(cleanRecord(msg.rec)); break;
     case "records": { const n = mergeRecords(msg.recs, true); if (n) log(`Added ${n} of your past games from ${players[s]?.name || "another player"}'s records.`); break; }
     case "log": if (typeof msg.text === "string") log(msg.text.slice(0, 300), s); break;
+    case "ptr": if (players[s] && !watchers[s]) showPointer(s, msg); break;
     case "dice": {
       const kind = ["coin", "planar", ...DICE].includes(msg.kind) ? msg.kind : "";
       const values = (Array.isArray(msg.values) ? msg.values : []).slice(0, 10).map(v => clamp(Math.round(+v || 1), 1, sidesOf(kind)));
@@ -2351,6 +2395,41 @@ function chime(){
 /* Sound cues (Help to turn off): your turn, being attacked, being targeted, and chat */
 const CUES = { turn:[[660, 0], [880, 0.16]], attack:[[392, 0], [330, 0.15], [392, 0.3]], target:[[988, 0], [740, 0.12]], chat:[[1046, 0]] };
 const cues = [];  // (for tests)
+/* The table's sounds, all made on the spot (no sound files), soft and short: a card drawn (a swish), played (a slap
+   on the felt), tapped (a click), sent to a graveyard (a thud) or elsewhere (a swish), passed to another player (a
+   whoosh), life going down or up (two notes, falling or rising), and dice (a rattle). Each kind plays at most every
+   so often, so moving many cards at once doesn't make a din. Help › Sounds turns them all off. */
+const sfxLast = {};
+function sfx(kind){
+  if (!settings.sounds || me?.watch) return;
+  const now = performance.now(); if (now - (sfxLast[kind] || 0) < 110) return; sfxLast[kind] = now;
+  cues.push(kind);
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const A = audioCtx, t = A.currentTime + 0.01, sr = A.sampleRate;
+    const noise = (dur, type, f0, f1, vol, at = 0, q = 0.9) => {
+      const b = A.createBuffer(1, Math.max(1, Math.floor(sr * dur)), sr), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); src.buffer = b; f.type = type; f.Q.value = q;
+      f.frequency.setValueAtTime(f0, t + at); f.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+      g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + Math.min(0.02, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      src.connect(f); f.connect(g); g.connect(A.destination); src.start(t + at); src.stop(t + at + dur + 0.02);
+    };
+    const tone = (f0, f1, dur, vol, at = 0, type = "sine") => {
+      const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+      g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(g); g.connect(A.destination); o.start(t + at); o.stop(t + at + dur + 0.02);
+    };
+    if (kind === "draw") noise(0.16, "bandpass", 1400, 4200, 0.22);
+    else if (kind === "play") { noise(0.09, "lowpass", 1800, 500, 0.32); tone(190, 120, 0.09, 0.12); }
+    else if (kind === "tap") { noise(0.035, "highpass", 3500, 2500, 0.16); tone(1100, 900, 0.04, 0.05, 0, "triangle"); }
+    else if (kind === "grave") { tone(120, 70, 0.2, 0.16); noise(0.12, "lowpass", 900, 300, 0.18); }
+    else if (kind === "move") noise(0.14, "bandpass", 2600, 1200, 0.14);
+    else if (kind === "give") noise(0.38, "bandpass", 500, 2600, 0.2, 0, 1.4);
+    else if (kind === "lifeDown") { tone(523, 520, 0.12, 0.09, 0, "triangle"); tone(392, 390, 0.18, 0.09, 0.1, "triangle"); }
+    else if (kind === "lifeUp") { tone(523, 520, 0.12, 0.09, 0, "triangle"); tone(698, 696, 0.18, 0.09, 0.1, "triangle"); }
+    else if (kind === "dice") for (let k = 0; k < 7; k++) noise(0.03, "bandpass", 1600 + Math.random() * 1400, 1500, 0.2, k * 0.06 + Math.random() * 0.03, 2);
+  } catch {}
+}
 /* The sound of a riffle shuffle, made on the spot: two quick runs of soft card flicks (filtered noise, a few dozen
    ticks that speed up), then the bridge as the halves square up */
 function shuffleSound(){
@@ -2521,7 +2600,9 @@ function showPing(from, m){
   const mine = seat === mySeat || (iid && findCard(iid));
   if (mine && from !== mySeat) cue("target");
 }
-function say(text){ log(`You ${text}`); broadcast({ type:"log", text:`${me.name} ${text}` }); }
+// (what you did, in the log: "Luke shuffled their library." for everyone else, "You shuffled your library." for you)
+const toYou = t => t.replace(/^is\b/, "are").replace(/^has\b/, "have").replace(/^was\b/, "were").replace(/\btheir\b/g, "your").replace(/\bthemselves\b/g, "yourself").replace(/\bthey\b/g, "you");
+function say(text){ log(`You ${toYou(text)}`); broadcast({ type:"log", text:`${me.name} ${text}` }); }
 function draw(n = 1, quiet = false){
   let k = 0;
   for (; k < n && me.zones.lib.length; k++) { const c = me.zones.lib.shift(); c.fd = false; c.tapped = false; me.zones.hand.push(c); }
@@ -2606,22 +2687,23 @@ const wireCard = c => ({ iid:c.iid, id:c.id, face:c.face || 0, tapped:!!c.tapped
 function cleanWire(c){
   if (!c || typeof c !== "object" || typeof c.id !== "string" || !/^[0-9a-f-]{36}$/.test(c.id)) return null;
   return { iid:String(c.iid || uid()).slice(0, 20), id:c.id, face:c.face ? 1 : 0, tapped:!!c.tapped, fd:!!c.fd, tok:!!c.tok, cmdr:!!c.cmdr, tax:clamp(+c.tax || 0, 0, 99),
-           owner:clamp(+c.owner || 0, 0, MAX), x:0, y:0, mana:Array.isArray(c.mana) ? COLORS.filter(k => c.mana.includes(k)) : [], kw:cleanKw(c.kw),
+           owner:clamp(+c.owner || 0, 0, MAX), x:0, y:0, ...(Number.isFinite(+c.at?.[0]) && Number.isFinite(+c.at?.[1]) ? { spot:[clamp(+c.at[0], 0, 0.95), clamp(+c.at[1], 0, 0.9)] } : {}), mana:Array.isArray(c.mana) ? COLORS.filter(k => c.mana.includes(k)) : [], kw:cleanKw(c.kw),
            ctr:c.ctr && typeof c.ctr === "object" ? Object.fromEntries(Object.entries(c.ctr).slice(0, 8).map(([k, v]) => [String(k).slice(0, 20), clamp(+v || 0, 0, 999)])) : {} };
 }
 /* Control: give one of your battlefield cards to another player (stealing, "gain control"), and take cards given to you */
-function giveCard(iid, seat){
+function giveCard(iid, seat, at){
   const f = findCard(iid); if (!f || f.z !== "bf") return;
   if (!conns[seat]?.open) { toast(`${nm(seat)} isn't connected.`); return; }
   const c = f.c; me.zones.bf.splice(f.i, 1); detachFrom(c);
-  send(conns[seat], { type:"give", card:wireCard(c) });
+  send(conns[seat], { type:"give", card:{ ...wireCard(c), ...(at ? { at } : {}) } });
   withoutUndo(changed); undoStack = [];  // (the card is theirs now: undo can't bring it back)
   return c;
 }
 async function takeCard(from, raw){
   const c = cleanWire(raw); if (!c) return;
   if (!c.owner || c.owner === mySeat) delete c.owner;  // your own card, back under your control
-  Object.assign(c, freeSpot(c));
+  // (where it was dropped on your mat, if it was dragged over; otherwise the next free spot)
+  if (c.spot) { Object.assign(c, clearOfPiles(c.spot[0], c.spot[1])); delete c.spot; } else Object.assign(c, freeSpot(c));
   me.zones.bf.push(c); withoutUndo(changed);
   if (!cards.has(c.id)) { await cardById(c.id); render(); }
 }
@@ -2964,13 +3046,41 @@ function riffle(seat, n, pileEl){
   const left = (riffleUntil[seat] || 0) - Date.now();
   if (left > 0) { pileEl.classList.add("riffling"); pileEl.style.setProperty("--rd", `${(1500 - left) / -1000}s`); setTimeout(() => pileEl.classList.remove("riffling"), left); }
 }
+/* Another player draws: a face-down card flies off their library to their name plate (their hand is on their side of
+   the table), on every screen, with the draw sound; one card for each drawn, up to a few */
+const seenDraw = {};
+function otherDraws(){
+  for (const o of document.querySelectorAll(".opp[data-seat]")) {
+    const s = +o.dataset.seat, p = players[s]; if (!p) continue;
+    const was = seenDraw[s]; seenDraw[s] = { hand:p.hand, lib:p.lib, game:p.gameId };
+    if (!was || was.game !== p.gameId) continue;
+    // (cards the other way, from their hand into their library: shuffled in, or put on top or the bottom)
+    const back = Math.min(p.lib - was.lib, was.hand - p.hand), n = back > 0 ? back : Math.min(was.lib - p.lib, p.hand - was.hand); if (n <= 0) continue;
+    sfx(back > 0 ? "move" : "draw");
+    if (!motionOK()) continue;
+    const from = o.querySelector(back > 0 ? ".ohead" : ".p-lib"), to = o.querySelector(back > 0 ? ".p-lib" : ".ohead"), fr = from?.getBoundingClientRect(), tr = to?.getBoundingClientRect(); if (!fr?.width || !tr?.width) continue;
+    for (let k = 0; k < Math.min(n, 4); k++) {
+      const g = el("div", { className:"hitfly" }), w = Math.min(fr.width, 70), h = w * 88 / 63;
+      g.style.cssText = `left:${fr.left + fr.width / 2 - w / 2}px;top:${fr.top + fr.height / 2 - h / 2}px;width:${w}px;height:${h}px`;
+      document.body.append(g);
+      const dx = tr.left + tr.width / 2 - (fr.left + fr.width / 2), dy = tr.top + tr.height / 2 - (fr.top + fr.height / 2);
+      g.animate([{ transform:"none", opacity:0 }, { transform:`translate(${dx * .45}px,${dy * .45 - 30}px) rotate(${k % 2 ? 8 : -8}deg) scale(1.1)`, opacity:1, offset:.45 },
+        { transform:`translate(${dx}px,${dy}px) scale(.5)`, opacity:0 }], { duration:640, delay:k * 140, easing:"cubic-bezier(.4,0,.4,1)", fill:"both" }).onfinish = () => g.remove();
+    }
+  }
+}
 function render(){
   if (!me) return;
   const before = motionOK() ? snapCards() : null, lifeWas = lifeNow(), numsWas = before && snapNums();
   if (!me.watch) players[mySeat] = { ...pub(), seat:mySeat };
   renderOpps(); if (!me.watch) { renderMine(); riffle(mySeat, me.shuffles || 0, $("#libPile")); }
   for (const o of document.querySelectorAll(".opp")) riffle(+o.dataset.seat, players[+o.dataset.seat]?.shuffles || 0, o.querySelector(".p-lib"));
-  renderCombat(); renderTurn(); relinkLog(); applyMats(); sizeBoards();
+  otherDraws();
+  // (a library being searched carries a magnifying glass, on every screen, until its player shuffles)
+  if (me.searching && $("#modal").classList.contains("hidden")) { me.searching = false; setTimeout(changed); }  // (no search open: a reload mid-search, say)
+  $("#libPile")?.classList.toggle("searching", !me.watch && !!me.searching);
+  for (const o of document.querySelectorAll(".opp")) o.querySelector(".p-lib")?.classList.toggle("searching", !!players[+o.dataset.seat]?.searching);
+  renderCombat(); renderTurn(); relinkLog(); applyMats(); sizeBoards(); requestAnimationFrame(placeSparks);
   const w = Object.values(watchers); $("#watchers").textContent = w.length ? `Watching: ${w.join(", ")}` : "";
   requestAnimationFrame(drawArrows);
   if (before) { glide(before); bumpNums(numsWas); setTimeout(() => requestAnimationFrame(drawArrows), 560); } bumpLife(lifeWas);  // (arrows again once the cards have settled)
@@ -2986,7 +3096,7 @@ function snapCards(){
     if (m.has(e.dataset.iid) || !e.isConnected) continue;
     const r = e.getBoundingClientRect(); if (!r.width) continue;
     m.set(e.dataset.iid, { x:r.left + r.width / 2, y:r.top + r.height / 2, w:e.offsetWidth, h:e.offsetHeight, img:getComputedStyle(e).backgroundImage, seat:+(e.closest(".opp")?.dataset.seat || mySeat),
-      zone:e.closest("#bf, .obf") ? "bf" : "", ctr:e.querySelector(".ctrs")?.textContent || "", pt:e.querySelector(".pt")?.textContent || "" });
+      zone:e.closest("#bf, .obf") ? "bf" : "", hand:!!e.closest("#hand"), tap:e.classList.contains("tapped"), ctr:e.querySelector(".ctrs")?.textContent || "", pt:e.querySelector(".pt")?.textContent || "" });
   }
   return m;
 }
@@ -3002,7 +3112,11 @@ function glide(before){
     if (!b && before.size) {
       // (a card that wasn't showing: a draw comes off your library, another player's play comes out of their hand,
       // by their name plate; anything else (a token, say) fades in. Pile tops just appear.)
+      // (another player's card landing on their graveyard or exile from somewhere no one could see, their hand: it comes
+      // out from their name plate, on every screen)
+      if (e.closest(".opile")) { const from = e.closest(".opp")?.querySelector(".ohead")?.getBoundingClientRect(); if (from?.width && ++fresh < 12) { flyIn(e, a, { x:from.left + from.width / 2, y:from.top + from.height / 2, w:a.w * .6 }); sfx(e.closest(".p-gy") ? "grave" : "move"); } continue; }
       if (e.closest(".pile, .opile, #czone")) continue;
+      sfx(e.closest("#hand") ? "draw" : e.closest("#bf, .obf") ? "play" : "move");
       const seat = +(e.closest(".opp")?.dataset.seat || mySeat), gi = e.closest("#bf, .obf") ? gone.findIndex(([, g]) => g.seat === seat && !g.zone) : -1;
       if (gi >= 0) { const [[, g]] = gone.splice(gi, 1); g.used = true; flyIn(e, a, g); ++fresh; continue; }
       const from = e.closest("#hand") ? $("#libPile") : e.closest(".obf") ? e.closest(".opp")?.querySelector(".ohead") : null, fr = from?.getBoundingClientRect();
@@ -3011,6 +3125,9 @@ function glide(before){
       continue;
     }
     if (!b) continue;
+    if (a.zone === "bf" && b.zone === "bf" && a.tap !== b.tap) sfx("tap");
+    else if (a.zone === "bf" && b.zone !== "bf") sfx(b.seat !== a.seat ? "give" : "play");
+    else if (a.zone === "bf" && b.zone === "bf" && b.seat !== a.seat) sfx("give");
     // (turned face up or down, or to its other face: it flips; counters or power/toughness changed: they pop)
     if (b.img && a.img !== b.img && b.zone === "bf" && a.zone === "bf") e.animate([{ rotate:"y 90deg" }, { rotate:"y 0deg" }], { duration:300, easing:"ease-out" });
     if (b.ctr !== undefined && a.ctr && a.ctr !== b.ctr) bumpEl(e.querySelector(".ctrs"));
@@ -3024,6 +3141,8 @@ function glide(before){
   for (const [iid, b] of before) {
     if (after.has(iid) || b.used) continue;
     const to = whereWent(iid, b.seat); if (!to) continue;
+    const inGy = b.seat === mySeat ? to.id === "gyPile" : (players[b.seat]?.gy || []).some(c => c.iid === iid);
+    sfx(inGy ? "grave" : "move");
     const t = to.getBoundingClientRect(); if (!t.width) continue;
     const g = el("div", { className:"hitfly" });
     g.style.cssText = `left:${b.x - b.w / 2}px;top:${b.y - b.h / 2}px;width:${b.w}px;height:${b.h}px;background-image:${b.img}`;
@@ -3068,6 +3187,7 @@ function lifeNow(){
   return m;
 }
 function bumpLife(was){
+  for (const [s, v] of lifeNow()) { const w = was.get(s); if (w != null && w !== v) { sfx(v < w ? "lifeDown" : "lifeUp"); break; } }  // (one sound for the lot)
   if (!motionOK()) return;
   for (const [s, v] of lifeNow()) {
     const w = was.get(s); if (w == null || w === v) continue;
@@ -3490,12 +3610,29 @@ document.addEventListener("pointerup", e => {
   clearTimeout(longPress);
   if (!drag) return;
   const d = drag; drag = null;
+  if (d.moved) { ptrWas = ""; sendPointer(e.clientX, e.clientY, true); }  // (the card leaves everyone's pointer as it lands)
   document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
   if (d.ghost && d.moved) { const r = d.ghost.getBoundingClientRect(); if (r.width) dropFrom.set(d.iid, { x:r.left + r.width / 2, y:r.top + r.height / 2, w:r.width, h:r.height }); }
   d.ghost?.remove(); d.el.classList.remove("dragging");
   const tag = !d.moved && d.zone === "bf" && e.target.closest?.(".mtag");
   if (tag) { const f = findCard(d.iid); if (f) manaFromTag(f.c, tag.dataset.mana); return; }
   if (!d.moved) { if (d.el.dataset.stack && d.zone === "bf") { if (d.el.dataset.pile === "tapped") untapFromStack(d.el.dataset.stack, 1); else tapFromStack(d.el.dataset.stack, 1); } else clickCard(d.iid, d.zone, e); return; }
+  // (your card dropped on another player's mat: they take control of it, where you dropped it, once you say so)
+  const onOpp = !atkPlan && (d.zone === "bf" || d.zone === "hand") && document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest?.(".opp[data-seat]")).find(Boolean);
+  if (onOpp) {
+    const seat = +onOpp.dataset.seat, obf = onOpp.querySelector(".obf"), f = findCard(d.iid); if (!f || !obf) return;
+    // (where on their battlefield, their way up: the card's top left corner, as a share of it)
+    const m = new DOMMatrix(getComputedStyle(onOpp.querySelector(".oframe")).transform), a = Math.atan2(m.b, m.a), r = obf.getBoundingClientRect(), w = obf.offsetWidth, h = obf.offsetHeight;
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), lx = dx * Math.cos(-a) - dy * Math.sin(-a), ly = dx * Math.sin(-a) + dy * Math.cos(-a), cw = cardW(obf);
+    const at = [+((lx + w / 2 - cw / 2) / w).toFixed(3), +((ly + h / 2 - cw * 0.7) / h).toFixed(3)];
+    const name = f.c.fd ? "this face-down card" : nameOf(f.c);
+    openModal(`Give ${name} to ${nm(seat)}?`, el("p", { textContent:`${nm(seat)} takes control of it, where you dropped it. You can't undo this; they can give it back.` }),
+      [{ label:"Cancel" }, { label:`Give it to ${nm(seat)}`, primary:true, fn:() => {
+        if (f.z === "hand") move(d.iid, "bf", { quiet:true });
+        if (giveCard(d.iid, seat, at)) say(`gave control of ${name} to ${nm(seat)}.`);
+      } }]);
+    return;
+  }
   // (planning an attack: a creature dropped anywhere on a player's mat attacks that player)
   if (atkPlan && d.zone === "bf" && !document.elementsFromPoint(e.clientX, e.clientY).some(x => x.dataset?.drop?.startsWith("atk:"))) {
     const under = document.elementsFromPoint(e.clientX, e.clientY), o = under.map(x => x.closest?.(".opp[data-seat]")).find(Boolean);
@@ -3982,7 +4119,7 @@ function setCommanders(list){
   if (list.length && FORMATS[table.fmt].cmdr) {
     const ci = new Set(cmdrIds.flatMap(id => cards.get(id)?.color_identity || [])), cols = ["W", "U", "B", "R", "G"].filter(x => ci.has(x)).map(x => MANA_NAME[x]);
     const br = deckBracket([...deckIds, ...cmdrIds]);
-    say(`is playing ${list.map(c => c.name).join(" and ")} (Bracket ${br.b}, ${cols.length ? cols.join(", ") : "colorless"}).`);
+    say(`sat down with ${list.map(c => c.name).join(" and ")} (Bracket ${br.b}, ${cols.length ? cols.join(", ") : "colorless"}).`);
   } else if (list.length) say(`chose ${list.map(c => c.name).join(" and ")} as their commander.`);
   changed();
   checkMyDeck();
@@ -4168,7 +4305,7 @@ function searchLib(){
     list.append(cardGrid(shown, () => [["Hand", c => take(c, "hand")], ["Battlefield", c => take(c, "bf")], ["Top", c => take(c, "lib")], ["Graveyard", c => take(c, "gy")]]));
   };
   function take(c, zone){
-    closeModal();
+    closeModal(); me.searching = false;
     if (zone === "lib") { const i = me.zones.lib.indexOf(c); me.zones.lib.splice(i, 1); shuffle(me.zones.lib); me.zones.lib.unshift(c); say("searched their library, shuffled, and put a card on top."); changed(); return; }
     move(c.iid, zone, { quiet:true }); shuffle(me.zones.lib);
     say(`searched their library for ${zone === "hand" ? "a card" : nameOf(c)}${zone === "hand" ? " and put it in their hand" : zone === "bf" ? " and put it onto the battlefield" : " and put it into their graveyard"}, then shuffled.`);
@@ -4176,7 +4313,8 @@ function searchLib(){
   }
   input.oninput = draw_;
   draw_();
-  openModal("Search your library", el("div", {}, input, el("div", { style:"height:8px" }), list), [{ label:"Stop searching (shuffle)", fn:() => { shuffle(me.zones.lib); say("searched their library and shuffled."); changed(); } }], { closable:false });  // (a search always ends in a shuffle)
+  openModal("Search your library", el("div", {}, input, el("div", { style:"height:8px" }), list), [{ label:"Stop searching (shuffle)", fn:() => { me.searching = false; shuffle(me.zones.lib); say("searched their library and shuffled."); changed(); } }], { closable:false });
+  me.searching = true; say("is searching their library."); changed();  // (a search always ends in a shuffle)
 }
 /* Changing power/toughness: "until end of turn" (Giant Growth: gone when the turn ends) or lasting (an anthem, an
    Aura). d = { eot:[power, toughness], mod:[power, toughness] }, the change to make. */
@@ -4470,7 +4608,78 @@ $("#logTab").onclick = () => { $("#logBtn").click(); sideTabs(); };
 $("#dock").addEventListener("click", e => { if (document.body.classList.contains("slide") && e.target.closest(".mitem")) { document.body.classList.remove("dock-open"); sideTabs(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("slide")) { document.body.classList.remove("dock-open", "panel-open"); sideTabs(); } });
 fullMq.addEventListener("change", () => requestAnimationFrame(sizeBoards)); document.addEventListener("fullscreenchange", () => requestAnimationFrame(sizeBoards));
-function placeSides(){ placeRails(); placeAtkBar(); placeDefend(); }
+/* Everyone's pointer, live, and the card they're dragging: a point over a playmat is sent as that mat's seat and where
+   on it (0 to 1 across and down, the mat's own way up), so it lands on the same spot of the same mat on every screen,
+   however each screen has the table turned. Off the mats (the middle, the hand) it isn't shown. */
+function matAt(x, y){
+  const f = document.elementsFromPoint(x, y).map(e => e.closest?.("#myFrame, .opp[data-seat] .oframe")).find(Boolean); if (!f) return null;
+  const seat = f.id === "myFrame" ? mySeat : +f.closest(".opp").dataset.seat, m = new DOMMatrix(getComputedStyle(f).transform), a = Math.atan2(m.b, m.a);
+  const r = f.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), w = f.offsetWidth, h = f.offsetHeight;
+  const lx = dx * Math.cos(-a) - dy * Math.sin(-a), ly = dx * Math.sin(-a) + dy * Math.cos(-a);
+  return { f:seat, x:+((lx + w / 2) / w).toFixed(4), y:+((ly + h / 2) / h).toFixed(4) };
+}
+function matPoint(seat, nx, ny){
+  const f = seat === mySeat ? (me.watch ? null : $("#myFrame")) : document.querySelector(`.opp[data-seat="${seat}"] .oframe`); if (!f) return null;
+  const m = new DOMMatrix(getComputedStyle(f).transform), a = Math.atan2(m.b, m.a), r = f.getBoundingClientRect(), w = f.offsetWidth, h = f.offsetHeight;
+  const lx = (nx - 0.5) * w, ly = (ny - 0.5) * h;
+  return { x:r.left + r.width / 2 + lx * Math.cos(a) - ly * Math.sin(a), y:r.top + r.height / 2 + lx * Math.sin(a) + ly * Math.cos(a), w:f.querySelector(".card:not(.back)")?.offsetWidth || 0 };
+}
+let ptrSent = 0, ptrWas = "", ptrTimer = 0;
+function sendPointer(x, y, force){
+  if (!me || me.watch || !table || !$("#table") || $("#table").classList.contains("hidden")) return;
+  const at = matAt(x, y), d = drag?.moved ? { i:drag.iid, z:drag.zone } : null;
+  const msg = at ? { type:"ptr", ...at, ...(d ? { d } : {}) } : { type:"ptr", f:0 }, key = JSON.stringify(msg);
+  if (key === ptrWas) return;
+  const now = Date.now();
+  if (!force && now - ptrSent < 50) { clearTimeout(ptrTimer); ptrTimer = setTimeout(() => sendPointer(x, y, true), 50 - (now - ptrSent)); return; }
+  ptrSent = now; ptrWas = key; broadcast(msg);
+}
+document.addEventListener("pointermove", e => { if (e.pointerType !== "touch") sendPointer(e.clientX, e.clientY); });
+document.addEventListener("pointerleave", () => sendPointer(-1, -1, true));
+addEventListener("blur", () => sendPointer(-1, -1, true));
+const peerPtrs = {};
+function showPointer(s, msg){
+  let p = peerPtrs[s];
+  if (!p) {
+    const col = SEAT_HEX[s - 1] || "#efe9ff";
+    p = peerPtrs[s] = { el:el("div", { className:"peerptr gone", ariaHidden:"true", innerHTML:`<svg viewBox="0 0 28 28"><path d="M3 2v21l5.6-5.2 4.2 9.2 3.6-1.6-4.1-9H20z" fill="${col}" stroke="#120b22" stroke-width="1.8" stroke-linejoin="round"/></svg>` }) };
+    p.el.append(p.card = el("span", { className:"pcard hidden" }), p.who = el("span", { className:"who" })); p.who.style.background = col; document.body.append(p.el);
+  }
+  clearTimeout(p.t);
+  const f = clamp(Math.round(+msg.f || 0), 0, MAX), pt = f && Number.isFinite(+msg.x) && Number.isFinite(+msg.y) ? matPoint(f, clamp(+msg.x, -0.2, 1.2), clamp(+msg.y, -0.2, 1.2)) : null;
+  if (!pt || players[s]?.away) { p.el.classList.add("gone"); p.card.classList.add("hidden"); return; }
+  p.who.textContent = nm(s);
+  p.el.style.translate = `${Math.round(pt.x)}px ${Math.round(pt.y)}px`; p.el.classList.remove("gone");
+  // (the card being dragged: its face if it's on the battlefield, where everyone can see it; a card back from a hand)
+  const d = msg.d && typeof msg.d === "object" ? msg.d : null, c = d && String(d.z) === "bf" ? (players[s]?.bf || []).find(x => x.iid === String(d.i).slice(0, 20)) : null;
+  p.card.classList.toggle("hidden", !d);
+  if (d) { p.card.style.backgroundImage = c?.img && !c.fd ? `url("${c.img}")` : ""; p.card.style.setProperty("--pw2", `${pt.w || 64}px`); }
+  p.t = setTimeout(() => { p.el.classList.add("gone"); p.card.classList.add("hidden"); }, 4000);  // (gone quiet: hide it)
+}
+function placeSides(){ placeRails(); placeAtkBar(); placeDefend(); placeSparks(); }
+// The sparks: around the border of the mat of the player whose turn it is, each flying off its edge, out onto the wood
+function makeSparks(ring, wide){
+  const out = [], n = 84, long = wide ? "tb" : "lr";
+  for (let k = 0; k < n; k++) {
+    // (more along the long edges: about two thirds of them)
+    const side = Math.random() < 0.66 ? long[k % 2] : (wide ? "lr" : "tb")[k % 2], at = (Math.random() * 100).toFixed(1), far = 16 + Math.random() * 30, drift = (Math.random() - 0.5) * 18;
+    const pos = side === "t" ? `left:${at}%;top:0` : side === "b" ? `left:${at}%;top:100%` : side === "l" ? `left:0;top:${at}%` : `left:100%;top:${at}%`;
+    const [ox, oy] = side === "t" ? [drift, -far] : side === "b" ? [drift, far] : side === "l" ? [-far, drift] : [far, drift];
+    out.push(`<i style="${pos};--s:${(3.5 + Math.random() * 5.5).toFixed(1)}px;--d:${(1.4 + Math.random() * 1.8).toFixed(2)}s;--t:-${(Math.random() * 3.2).toFixed(2)}s;--ox:${ox.toFixed(0)}px;--oy:${oy.toFixed(0)}px"></i>`);
+  }
+  ring.innerHTML = out.join("");
+}
+function placeSparks(){
+  const box = $("#turnSparks"); if (!box) return;
+  const s = table.started && table.turnSeat, lt = $("#play").classList.contains("lt") && !$("#play").closest(".hidden");
+  const frame = !s ? null : s === mySeat ? (me.watch ? null : $("#myFrame")) : document.querySelector(`.opp[data-seat="${s}"] .oframe`);
+  const r = frame?.getBoundingClientRect();
+  if (!lt || !r?.width || !motionOK()) { box.classList.remove("on"); return; }
+  box.classList.add("on");
+  const o = (box.offsetParent || document.body).getBoundingClientRect(), wide = r.width >= r.height;
+  Object.assign(box.style, { left:`${r.left - o.left}px`, top:`${r.top - o.top}px`, width:`${r.width}px`, height:`${r.height}px` });
+  if (box.dataset.shape !== String(wide)) { box.dataset.shape = String(wide); makeSparks(box.querySelector(".ring"), wide); }
+}
 /* Being attacked, by hand: a notice in the middle with the attackers, until you put it away. Nothing is worked out
    for you: block by right-clicking an attacker (Block it with...), then everyone changes life, taps, and moves cards
    themselves, as at a real table. */
@@ -4855,6 +5064,7 @@ const DIE_SHAPE = {
   planar:'<rect x="8" y="8" width="84" height="84" rx="14"/>'
 };
 function showRoll(seat, kind, values){
+  sfx("dice");
   if (!DIE_SHAPE[kind] || !values.length) return;
   const area = seat === mySeat ? $("#bf") : $(`.opp[data-seat="${seat}"]`); if (!area) return;
   const r = area.getBoundingClientRect(), who = seat === mySeat ? "You" : players[seat]?.name || "Someone";
@@ -4928,7 +5138,7 @@ $("#helpBtn").onclick = () => {
     s("hoverPop", "Enlarge a card when I point at it"),
     s("logPop", "Pop up new log and chat lines for a few seconds while the log is closed"),
     s("stackLands", "Stack basic lands of the same kind (click a stack to tap one, right-click for more)"),
-    s("sounds", "Sounds: my turn, being attacked, being targeted, shuffles, and chat"),
+    s("sounds", "Sounds: cards drawn, played, tapped and moved, life changes, dice, shuffles, my turn, being attacked or targeted, and chat"),
     s("turnAlert", "Alert me (a chime and a notification) when my turn starts and this tab is in the background")));
 };
 function chatLine(who, text, seat){

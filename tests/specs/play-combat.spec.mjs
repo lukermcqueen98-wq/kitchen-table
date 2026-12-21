@@ -117,7 +117,7 @@ test("digital table: undo, casting, and combat by hand (arrows)", async () => {
   const [handA, handB] = [await a.locator("#hand .card").count(), await b.locator("#hand .card").count()];
   await a.click("#nextTurn");
   await expect(b.locator("#turnInfo")).toContainText("Your turn");
-  await expect(b.locator("#log")).toContainText("You started their turn (turn");
+  await expect(b.locator("#log")).toContainText("You started your turn (turn");
   await expect(opp(b, "Luke").locator(".obf .card.attacking")).toHaveCount(0);
   await expect(a.locator("#arrows > path")).toHaveCount(0);
   await a.waitForTimeout(600);
