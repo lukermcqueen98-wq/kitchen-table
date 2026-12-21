@@ -3798,7 +3798,9 @@ document.addEventListener("pointerup", e => {
   if (to.startsWith("atk:")) { if (d.zone === "bf" && atkPlan) planAttack(d.iid, +to.slice(4)); return; }
   if (to === "bf") {
     const r = t.getBoundingClientRect(), cw = cardW(t);
-    const x = (e.clientX - d.dx + (d.zone === "bf" ? 0 : 0) - r.left) / r.width, y = (e.clientY - d.dy - r.top) / r.height;
+    let x = (e.clientX - d.dx - r.left) / r.width, y = (e.clientY - d.dy - r.top) / r.height;
+    const tapped = d.zone === "bf" ? !!findCard(d.iid)?.c.tapped : false, sn = e.altKey ? { x, y } : snapSpot(t, x, y, cw, tapped, d.iid);
+    ({ x, y } = sn);
     if (d.zone === "bf") { const f = findCard(d.iid), x0 = f.c.x, y0 = f.c.y; Object.assign(f.c, clearOfPiles(clamp(x, 0, 1 - cw / r.width), clamp(y, 0, Math.max(0, 1 - cw * 1.397 / r.height)))); if (f.c.att) { say(`unattached ${nameOf(f.c)}.`); f.c.att = null; }
       // (the other picked cards come along, keeping their places around it)
       if (picked.has(d.iid) && picked.size > 1) { const mx = f.c.x - x0, my = f.c.y - y0; for (const c of pickedCards()) if (c !== f.c) { c.x = clamp(c.x + mx, 0, 0.94); c.y = clamp(c.y + my, 0, 0.86); } }
@@ -3807,6 +3809,30 @@ document.addEventListener("pointerup", e => {
   } else if (d.zone === "bf" && picked.has(d.iid) && picked.size > 1 && ["gy", "ex", "hand", "lib"].includes(to)) movePicked(to, { bottom:e.shiftKey });
   else if (to !== d.zone || to === "lib") move(d.iid, to, { bottom:e.shiftKey });
 });
+/* Snapping: a card dropped close to another of your cards on the battlefield lines up right beside it (to its right
+   or left, tops even; or above or below it, left edges even), with a small gap. Tapped cards count by the space they
+   take up turned sideways. Away from every card, it stays just where you let go; Alt while dropping skips the snap. */
+function snapSpot(bf, x, y, cw, tapped, iid){
+  const r = bf.getBoundingClientRect(), ch = cw * 1.397, gap = Math.max(3, cw * 0.06), reach = cw * 0.45;
+  if (!r.width || !r.height) return { x, y };
+  // (the dropped card's footprint on the mat, in pixels: turned sideways around its middle if it's tapped)
+  const mx = x * r.width + cw / 2, my = y * r.height + ch / 2, [w, h] = tapped ? [ch, cw] : [cw, ch];
+  const box = { l:mx - w / 2, t:my - h / 2, r:mx + w / 2, b:my + h / 2 };
+  let best = null;
+  for (const e of bf.querySelectorAll(".card[data-iid]:not(.ghost):not(.dragging)")) {
+    const id = e.dataset.iid, c = me.zones.bf.find(c => c.iid === id);
+    if (!c || id === iid || c.att || (picked.has(iid) && picked.has(id))) continue;
+    const q = e.getBoundingClientRect(), o = { l:q.left - r.left, t:q.top - r.top, r:q.right - r.left, b:q.bottom - r.top };
+    // (only a card it's dropped close to: their edges within reach of each other)
+    if (box.r < o.l - reach || box.l > o.r + reach || box.b < o.t - reach || box.t > o.b + reach) continue;
+    for (const [cx, cy] of [[o.r + gap + w / 2, o.t + h / 2], [o.l - gap - w / 2, o.t + h / 2], [o.l + w / 2, o.b + gap + h / 2], [o.l + w / 2, o.t - gap - h / 2]]) {
+      const dist = Math.hypot(cx - mx, cy - my);
+      if (dist <= Math.max(w, h) * 0.75 && (!best || dist < best.dist)) best = { dist, cx, cy };
+    }
+  }
+  if (!best) return { x, y };
+  return { x:(best.cx - cw / 2) / r.width, y:(best.cy - ch / 2) / r.height, snapped:true };
+}
 /* Several of your cards at once: drag a box on your battlefield (from an empty spot) or Ctrl- or Shift-click cards
    to pick them. Then a click on one taps them all (or untaps them all, if they're all tapped), right-click has
    moves, counters and control for all of them, and dragging one brings the rest along. Esc, or a click on an empty
