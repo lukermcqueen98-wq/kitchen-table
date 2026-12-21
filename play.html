@@ -213,7 +213,6 @@ body:not(.targeting) :is(input:not([type=checkbox]):not([type=radio]):not([type=
 @keyframes cfxHold{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(1)}}
 @keyframes cfxTrail{from{transform:scale(1);opacity:.9}to{transform:translate(0,8px) scale(.2);opacity:0}}
 body.nomotion #cfx{display:none}
-@media (prefers-reduced-motion:reduce){#cfx{display:none}}
 /* A library being searched: a round gold magnifying-glass badge on the middle of the pile that sways as it looks, and the pile pulses */
 :is(.pile,.opile).searching{position:relative;animation:searchPulse 1.6s ease-in-out infinite}
 :is(.pile,.opile).searching::before{content:"";position:absolute;z-index:7;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #241602;box-sizing:border-box;

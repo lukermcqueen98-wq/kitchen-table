@@ -38,9 +38,11 @@ test("digital table: commander tax in steps of 2 from the command zone's right-c
   await a.getByRole("menuitem", { name:"Reset commander tax (to {0})" }).click();
   expect(await ktp(a, () => ktPlay.me.zones.bf.find(c => c.cmdr).tax || 0)).toBe(0);
   await expect(a.locator("#log")).toContainText("You set the commander tax on Gamma Card to {0}.");
-  // The pointer: a burst where you click, a ring while the button is held, gone when it's let go
+  // The pointer: a burst where you click, a ring while the button is held, gone when it's let go. Game › Animations
+  // decides, not the computer's reduce-motion setting (with it on, the site's other animations still run, so these do too)
+  await a.emulateMedia({ reducedMotion:"reduce" });
   await a.mouse.move(300, 300); await a.mouse.down();
-  await expect(a.locator("#cfx .ring")).not.toHaveCount(0); await expect(a.locator("#cfx .hold")).toHaveCount(1);
+  await expect(a.locator("#cfx .ring").first()).toBeVisible(); await expect(a.locator("#cfx .hold")).toBeVisible();
   await a.mouse.up();
   await expect(a.locator("#cfx .hold")).toHaveCount(0);
   await expect(a.locator("#cfx i")).toHaveCount(0, { timeout:3000 });  // (the burst fades and is cleared away)
