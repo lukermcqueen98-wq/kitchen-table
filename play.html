@@ -180,7 +180,7 @@ header .tlogo .c1{transform:rotate(-24deg);animation:fanL 6s ease-in-out infinit
 header .tlogo .c2{transform:rotate(24deg);animation:fanR 6s ease-in-out infinite}
 /* The table, alive: a soft light drifts slowly across the wood, and the mat of the player whose turn it is breathes
    (all still with Game › Animations off) */
-main#play.lt::after{content:"";grid-row:1 / 4;grid-column:1 / -1;margin:-31px -14px;border-radius:26px;z-index:-1;pointer-events:none;
+main#play.lt::after{content:"";grid-row:1 / 4;grid-column:1 / -1;margin:-19px -7px;border-radius:18px;z-index:-1;pointer-events:none;
   background:radial-gradient(40% 55% at 50% 50%,rgba(255,226,160,.13),transparent 70%) 0 0/250% 250% no-repeat;mix-blend-mode:screen;animation:tableLight 38s ease-in-out infinite alternate}
 @keyframes tableLight{0%{background-position:0% 10%}33%{background-position:90% 30%}66%{background-position:30% 95%}100%{background-position:100% 70%}}
 .opp.turn .oframe,#me.turn #myFrame{animation:turnBreath 4s ease-in-out infinite}
@@ -652,8 +652,16 @@ body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--bra
   main#play.lt4{grid-template-columns:minmax(0,.38fr) repeat(2,minmax(0,.5fr)) minmax(0,.38fr);grid-template-areas:"L T1 T2 R" "L mid mid R" "L me me R" "bar bar bar bar"}
   main#play.lt5{grid-template-columns:minmax(0,.38fr) repeat(2,minmax(0,.5fr)) minmax(0,.38fr);grid-template-areas:"L T1 T2 R" "L mid mid R" "L me BR R" "bar bar bar bar"}
   /* (the wood: under the mats and the middle strip, not the hand) */
-  main#play.lt::before{content:"";grid-row:1 / 4;grid-column:1 / -1;margin:-31px -14px;border-radius:26px;z-index:-1;
-    background:repeating-linear-gradient(2deg,#6b4526 0px,#7a5130 10px,#5e3c20 17px,#714a2b 27px);box-shadow:inset 0 0 0 3px #3a2414,0 24px 60px rgba(0,0,0,.6)}
+  /* (the table: green felt with a fine nap and a pool of light, inside a padded brown leather rail with gold stitching;
+     it reaches a little further out than the mats, never moving them) */
+  main#play.lt::before{content:"";grid-row:1 / 4;grid-column:1 / -1;margin:-31px -19px;border-radius:28px;z-index:-1;border:12px solid transparent;
+    background:radial-gradient(ellipse 55% 50% at 50% 48%,rgba(220,255,210,.13),transparent 75%) padding-box,
+      repeating-radial-gradient(circle at 17% 23%,rgba(255,255,255,.025) 0 1px,transparent 1px 3px) padding-box,
+      repeating-radial-gradient(circle at 71% 64%,rgba(0,0,0,.05) 0 1px,transparent 1px 4px) padding-box,
+      radial-gradient(ellipse at 50% 50%,#2f6e43,#18432a 70%,#0f2e1c) padding-box,
+      radial-gradient(ellipse 80% 60% at 30% 20%,rgba(255,220,180,.16),transparent 60%) border-box,
+      linear-gradient(180deg,#6a3f27,#4a2a18 60%,#5a3520) border-box;
+    outline:2px dashed rgba(255,207,90,.6);outline-offset:-7px;box-shadow:inset 0 8px 22px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45),0 24px 60px rgba(0,0,0,.6)}
   main#play.lt #opps{display:contents}
   main#play.lt [data-slot="L"]{grid-area:L} main#play.lt [data-slot="R"]{grid-area:R} main#play.lt [data-slot="T"]{grid-area:T}
   main#play.lt [data-slot="T1"]{grid-area:T1} main#play.lt [data-slot="T2"]{grid-area:T2} main#play.lt [data-slot="BR"]{grid-area:BR}
