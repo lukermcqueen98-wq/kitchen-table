@@ -143,3 +143,34 @@ test("digital table: Scryfall saying 'too many requests' or not answering doesn'
   expect(a.errors).toEqual([]);
   await browser.close();
 });
+
+test("digital table: a decklist's printings are the ones you get (by set and number, by set alone, and each line its own)", async () => {
+  const browser = await launchBrowser();
+  const a = await newPlayer(browser);
+  await a.goto(`${BASE}/play.html?kt-test`);
+  await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty");
+  await a.fill("#deckIn", [
+    "4 Sol Ring (ALT) 3",        // (set and collector number)
+    "4 Gamma Card (alt)",        // (the set alone)
+    "4 Beta Card",               // (no printing: the usual one)
+    "3 Rhystic Study (ALT) 4", "1 Rhystic Study (TST) 4",  // (two printings of one card, each line its own)
+    "4 Alpha Card (ALT) 9",      // (a number that isn't that card: by name instead)
+    "4 Commander's Sphere (ZZZ) 12",  // (a printing Scryfall doesn't have: by name instead, and it says so)
+    "36 Forest"].join("\n"));
+  await a.click("#loadDeck");
+  await expect(a.locator("#deckInfo")).toContainText("60 cards found.", { timeout:15000 });
+  await expect(a.locator("#deckInfo")).not.toContainText("Not found (left out)");
+  await expect(a.locator("#deckInfo")).toContainText("Your printings: 4 lines matched by set.");
+  await expect(a.locator("#deckInfo")).toContainText("Printing not found, so the usual one is used: Alpha Card (ALT 9), Commander's Sphere (ZZZ 12)");
+  await a.click("#joinBtn");
+  await expect(a.locator("#table")).toBeVisible({ timeout:15000 });
+  const sets = await a.evaluate(() => { const out = {}; for (const id of ktPlay.deckIds) { const k = ktPlay.cards.get(id); (out[k.name] ||= {})[k.set || "?"] = (out[k.name][k.set || "?"] || 0) + 1; } return out; });
+  expect(sets["Sol Ring"]).toEqual({ alt:4 });
+  expect(sets["Gamma Card"]).toEqual({ alt:4 });
+  expect(sets["Beta Card"]).toEqual({ tst:4 });
+  expect(sets["Rhystic Study"]).toEqual({ alt:3, tst:1 });
+  expect(sets["Alpha Card"]).toEqual({ tst:4 });
+  expect(sets["Commander's Sphere"]).toEqual({ tst:4 });
+  expect(a.errors).toEqual([]);
+  await browser.close();
+});

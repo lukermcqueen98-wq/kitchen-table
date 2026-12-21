@@ -50,6 +50,9 @@ export async function newPlayer(browser, { lisp = false, rejectPhrases = false, 
       const ids = JSON.parse(r.request().postData() || "{}").identifiers || [], data = [], not_found = [];
       for (const id of ids) {
         // (by printing: the stand-in set "tst", collector number = the card's place in NAMES)
+        // (a second printing of each stand-in card: set "alt", same collector numbers, its own id; by number, or by name within the set)
+        const alt = k => ({ ...card(k), id:`aaaaaaaa-0000-4000-8000-00000000000${k}`, set:"alt" });
+        if (id.set === "alt") { const k = id.collector_number !== undefined ? (/^\d$/.test(id.collector_number) ? +id.collector_number : -1) : NAMES.findIndex(x => x.toLowerCase() === String(id.name || "").toLowerCase()); if (NAMES[k]) data.push(alt(k)); else not_found.push(id); continue; }
         if (id.collector_number !== undefined) { const k = id.set === "tst" && /^\d$/.test(id.collector_number) ? +id.collector_number : -1; if (NAMES[k]) data.push(card(k)); else not_found.push(id); continue; }
         const n = String(id.name || "").toLowerCase(), i = NAMES.findIndex(x => x.toLowerCase() === n); if (i >= 0) data.push(card(i)); else if (n === "forest") data.push(FOREST); else not_found.push(id); }
       return json(r, { object:"list", data, not_found });
