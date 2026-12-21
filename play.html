@@ -192,13 +192,28 @@ main#play.lt::after{content:"";grid-row:1 / 4;grid-column:1 / -1;margin:-19px -7
   background:radial-gradient(circle,#fffbe8 0,#ffd770 45%,rgba(255,207,90,0) 75%);box-shadow:0 0 10px 2px rgba(255,207,90,.55);animation:spark var(--d) ease-out var(--t) infinite}
 @keyframes spark{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--ox),var(--oy)) scale(1.1);opacity:0}}
 body.nomotion #turnSparks{display:none}
-/* The pointer: a gold arrow (purple with a gold gem over anything you can click or drag); text boxes keep the usual
+/* The pointer: a dark stone arrowhead carved with blue runes (the runes burn gold over anything you can click or drag); text boxes keep the usual
    text cursor, and targeting keeps its crosshair */
-html{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2v21l5.6-5.2 4.2 9.2 3.6-1.6-4.1-9H20z' fill='%23ffcf5a' stroke='%232a1a4a' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M5 6v12l3-2.8' fill='none' stroke='%23fff3c4' stroke-width='1.2' opacity='.8'/%3E%3C/svg%3E") 3 2, auto;--cur-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 2v21l5.6-5.2 4.2 9.2 3.6-1.6-4.1-9H20z' fill='%23b48cff' stroke='%23ffcf5a' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='22' r='3.2' fill='%23ffcf5a' stroke='%232a1a4a' stroke-width='1.2'/%3E%3C/svg%3E") 3 2, pointer}
+html{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='sl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235a5370'/%3E%3Cstop offset='1' stop-color='%231e1a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2L25 10.5L15.2 15.2L10.5 25Z' fill='url(%23sl)' stroke='%231a1030' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2Z' fill='%23fff' opacity='.12'/%3E%3Cg stroke='%237ef0ff' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6'/%3E%3Cpath d='M14 10.6L17.4 11.8L15.4 13.6'/%3E%3Cpath d='M10.6 14.2L11.8 17.6L13.4 15.6'/%3E%3C/g%3E%3Cg stroke='%237ef0ff' stroke-width='3' stroke-linecap='round' fill='none' opacity='.25'%3E%3Cpath d='M7.5 7.5L12.5 12.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, auto;--cur-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='gl'%3E%3Cstop offset='0' stop-color='%23fff6c8' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%23ffcf5a' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23ffcf5a' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='sl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235a5370'/%3E%3Cstop offset='1' stop-color='%231e1a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='11' cy='11' r='10' fill='url(%23gl)'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2L10.5 25Z' fill='url(%23sl)' stroke='%231a1030' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2Z' fill='%23fff' opacity='.12'/%3E%3Cg stroke='%23ffd66b' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6'/%3E%3Cpath d='M14 10.6L17.4 11.8L15.4 13.6'/%3E%3Cpath d='M10.6 14.2L11.8 17.6L13.4 15.6'/%3E%3C/g%3E%3Cg stroke='%23ffd66b' stroke-width='3' stroke-linecap='round' fill='none' opacity='.25'%3E%3Cpath d='M7.5 7.5L12.5 12.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, pointer}
 body:not(.targeting),body:not(.targeting) *{cursor:var(--cur) !important}
 body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],[role=button],.card,.pile,.opile,.chip,.dtile,.artpick,.mitem,.btn,input[type=checkbox],input[type=radio]),
 body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],.card,.pile,.opile,.btn) *{cursor:var(--cur-hand) !important}
 body:not(.targeting) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable]){cursor:text !important}
+/* The pointer's touches: a cyan burst with gold sparks where you click, a turning rune ring while you hold the button,
+   and a gold spark trail while you drag a card. Only on your screen, and not with Game › Animations off */
+#cfx{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
+#cfx i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none}
+#cfx .ring{width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #7ef0ff;box-shadow:0 0 12px #7ef0ff;animation:cfxRing .5s ease-out forwards}
+#cfx .bit{width:6px;height:6px;margin:-3px 0 0 -3px;background:#ffd66b;box-shadow:0 0 8px #ffd66b;animation:cfxBit .55s ease-out forwards}
+#cfx .hold{width:38px;height:38px;margin:-19px 0 0 -19px;border:2px dashed #7ef0ff;box-shadow:0 0 14px #7ef0ff,inset 0 0 10px #7ef0ff;animation:cfxHold 1.2s linear infinite}
+#cfx .hold.dragging{border-color:#ffd66b;box-shadow:0 0 14px #ffd66b,inset 0 0 10px #ffd66b}
+#cfx .trail{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:#ffd66b;box-shadow:0 0 10px #7ef0ff;animation:cfxTrail .6s ease-out forwards}
+@keyframes cfxRing{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+@keyframes cfxBit{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+@keyframes cfxHold{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(1)}}
+@keyframes cfxTrail{from{transform:scale(1);opacity:.9}to{transform:translate(0,8px) scale(.2);opacity:0}}
+body.nomotion #cfx{display:none}
+@media (prefers-reduced-motion:reduce){#cfx{display:none}}
 /* A library being searched: a round gold magnifying-glass badge on the middle of the pile that sways as it looks, and the pile pulses */
 :is(.pile,.opile).searching{position:relative;animation:searchPulse 1.6s ease-in-out infinite}
 :is(.pile,.opile).searching::before{content:"";position:absolute;z-index:7;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #241602;box-sizing:border-box;
@@ -562,6 +577,17 @@ body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--bra
 .grid .card.inspectable{cursor:zoom-in}
 .modal-card{background:var(--felt-deep);border:1px solid var(--felt-edge);border-radius:12px;padding:16px 18px;width:min(100%,860px);max-height:92vh;overflow:auto}
 .modal-card.wide{width:min(100%,1240px)}
+/* Hide: puts a popup away so you can see the table; the gold button at the top of the table brings it back */
+.modal-card{position:relative}
+.modal-card .mhide{position:absolute;top:12px;right:14px;font:600 13px var(--sans);color:var(--parchment);background:rgba(0,0,0,.3);border:1px solid var(--felt-edge);border-radius:999px;padding:5px 14px}
+.modal-card .mhide:hover,.modal-card .mhide:focus-visible{border-color:var(--brass);color:var(--brass)}
+.modal-card .mhide ~ h2,.modal-card h2:has(~ .mhide){padding-right:76px}
+.modal.peek{display:none}
+#peekBtn{position:fixed;z-index:72;left:50%;top:62px;translate:-50% 0;max-width:min(90vw,460px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:700 14px var(--sans);color:#241602;background:var(--brass);border:0;border-radius:999px;padding:10px 20px;box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 3px rgba(255,207,90,.3);animation:peekPulse 2s ease-in-out infinite}
+#peekBtn.hidden{display:none}
+@keyframes peekPulse{50%{box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 7px rgba(255,207,90,.12)}}
+body.nomotion #peekBtn{animation:none}
 .modal-card .good{color:#9fd3a2}
 .frow{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start;border-bottom:1px solid var(--felt-edge);padding:10px 0}
 .fimg{width:120px;border-radius:4.75%/3.5%;aspect-ratio:63/88;object-fit:cover;background:#000}
@@ -1134,6 +1160,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
 <div id="menu" class="hidden" role="menu"></div>
 <div id="pop" class="hidden" aria-hidden="true"><span id="popFace"><img id="popImg" alt=""><i class="sheen"></i></span><img id="popImg2" alt="" class="hidden"><div id="popTerms" class="hidden"></div></div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+<button type="button" id="peekBtn" class="hidden"></button>
 <div id="toast" class="hidden" role="status"></div>
 <div id="audios" class="hidden"></div>
 <svg id="arrows" aria-hidden="true"><defs></defs></svg>
@@ -3862,6 +3889,8 @@ document.addEventListener("contextmenu", e => {
   if (e.target.closest?.("#libPile")) { e.preventDefault(); libMenu(e.clientX, e.clientY); return; }
   if (e.target.closest?.("#gyPile")) { e.preventDefault(); gyMenu(e.clientX, e.clientY); return; }
   if (e.target.closest?.("#exPile")) { e.preventDefault(); exMenu(e.clientX, e.clientY); return; }
+  // (the command zone itself: the tax on each of your commanders, wherever it is now)
+  if (e.target.closest?.("#czone") && !me.watch) { const cs = myCommanders(); if (cs.length) { e.preventDefault(); openMenu(e.clientX, e.clientY, [{ head:"Commander tax" }, ...taxItems(cs)]); return; } }
   const oc = e.target.closest?.(".opp .card");
   if (oc && oc.dataset.iid) { e.preventDefault(); theirCardMenu(+oc.closest(".opp").dataset.seat, oc.dataset.iid, e.clientX, e.clientY); return; }
   if (e.target.closest?.("#bf")) { e.preventDefault(); openMenu(e.clientX, e.clientY, [{ label:"Untap all (U)", fn:untapAll }, { label:"Create a token...", fn:tokenDialog }]); }
@@ -3872,6 +3901,29 @@ $("#libPile").onclick = e => { if (!e.target.closest(".card")) libHint(); };
 $("#libPile").ondblclick = () => { if (me.zones.lib.length) draw(1); };
 $("#gyPile").onclick = e => { if (!e.target.closest(".card")) viewZone("Your graveyard", me.zones.gy, "gy"); };
 $("#exPile").onclick = e => { if (!e.target.closest(".card")) viewZone("Your exile", me.zones.ex, "ex"); };
+// The pointer's touches (see #cfx): a burst on a click, a ring while held, a spark trail while dragging a card
+{
+  const fx = el("div", { id:"cfx", ariaHidden:"true" }); document.body.append(fx);
+  let hold = null, last = 0, dragged = false;
+  const put = (cls, x, y, css = "") => { const d = el("i", { className:cls }); d.style.cssText = `left:${x}px;top:${y}px;${css}`; fx.append(d); return d; };
+  const gone = d => d.addEventListener("animationend", () => d.remove());
+  const typing = t => t.closest?.("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select, [contenteditable]");
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || !motionOK() || typing(e.target)) return;
+    gone(put("ring", e.clientX, e.clientY));
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .3; gone(put("bit", e.clientX, e.clientY, `--dx:${(Math.cos(a) * 30).toFixed(1)}px;--dy:${(Math.sin(a) * 30).toFixed(1)}px`)); }
+    hold?.remove(); hold = put("hold", e.clientX, e.clientY); dragged = false;
+  }, true);
+  document.addEventListener("pointermove", e => {
+    if (!hold) return;
+    hold.style.left = `${e.clientX}px`; hold.style.top = `${e.clientY}px`;
+    if (!drag?.moved) return;
+    if (!dragged) { dragged = true; hold.classList.add("dragging"); }
+    const now = performance.now(); if (now - last > 28) { last = now; gone(put("trail", e.clientX, e.clientY)); }
+  }, { passive:true });
+  const up = e => { if (!hold) return; hold.remove(); hold = null; if (dragged && e?.clientX !== undefined) gone(put("ring", e.clientX, e.clientY, "width:30px;height:30px;margin:-15px 0 0 -15px")); dragged = false; };
+  document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true); addEventListener("blur", () => up());
+}
 // A foil card you point at tilts to the light: its band and glare follow the pointer (and the large copy beside it)
 let litFoil = null;
 document.addEventListener("pointermove", e => {
@@ -4123,7 +4175,7 @@ function cardMenu(iid, x, y){
     items.push(isPermanent(k) ? { label:"Play", fn:() => castSpell(iid) } : { label:"Cast it (then to the graveyard)", fn:() => castSpell(iid) }, ...(isPermanent(k) ? [] : [to("Put it on the battlefield", "bf")]), to("Play face down", "bf", { fd:true }), to("Discard", "gy"), to("Exile", "ex"), to("To top of library", "lib"), to("To bottom of library", "lib", { bottom:true }));
     items.push("-", { label:"Reveal this card", fn:() => reveal([c], "") }, { label:me.revealHand ? "Stop showing my hand" : "Show my whole hand to the table", fn:() => { me.revealHand = !me.revealHand; say(me.revealHand ? "revealed their hand." : "hid their hand again."); changed(); } });
   } else if (z === "cz") {
-    items.push({ label:isPermanent(k) ? "Cast (to the battlefield)" : "Cast it", fn:() => castSpell(iid) }, to("To hand", "hand"), { label:"Reset commander tax", fn:() => { c.tax = 0; changed(); } });
+    items.push({ label:isPermanent(k) ? "Cast (to the battlefield)" : "Cast it", fn:() => castSpell(iid) }, to("To hand", "hand"), ...(c.cmdr ? ["-", ...taxItems([c])] : []));
     if (!table.started) items.push({ label:"Change commander...", fn:askCommander });
   } else {
     items.push(to("To hand", "hand"), to("To battlefield", "bf"), to("To graveyard", "gy"), to("To exile", "ex"), to("To top of library", "lib"));
@@ -4132,6 +4184,20 @@ function cardMenu(iid, x, y){
   if (fx.length) items.push("-", { head:"What it does to other players" }, ...fx);
   openMenu(x, y, items);
 }
+/* Commander tax, by hand, in steps of 2: what the next cast from the command zone costs extra. (It's kept as how many
+   times the commander has been cast, each cast adding 2, so +2 and −2 move that by one cast.) Each change is in the log. */
+function taxItems(list){
+  const two = list.length > 1, items = [];
+  for (const c of list) {
+    const t = c.tax || 0, who = two ? ` for ${nameOf(c).split(",")[0]}` : "";
+    const set = n => { c.tax = clamp(n, 0, 99); say(`set the commander tax on ${nameOf(c)} to {${c.tax * 2}}.`); changed(); };
+    if (two) items.push({ head:`${nameOf(c)}: tax {${t * 2}}` });
+    items.push({ label:`Commander tax +2${who} (to {${t * 2 + 2}})`, fn:() => set(t + 1) });
+    if (t > 0) items.push({ label:`Commander tax −2${who} (to {${t * 2 - 2}})`, fn:() => set(t - 1) }, { label:`Reset commander tax${who} (to {0})`, fn:() => set(0) });
+  }
+  return items;
+}
+const myCommanders = () => Object.values(me.zones).flat().filter(c => c.cmdr && !c.tok && (!c.owner || c.owner === mySeat));
 // Another player's card: tap it, put counters on it, destroy, exile, bounce, or take control of it
 function theirCardMenu(seat, iid, x, y){
   if (me.watch) { const any = findPub(iid); if (any && !any.fd) viewCard(any); return; }
@@ -4244,13 +4310,22 @@ function openModal(title, body, buttons = [{ label:"Close" }], { closable = true
   modalClosable = closable; hidePop();
   const m = $("#modal"); m.innerHTML = "";
   const card = el("div", { className:"modal-card" + (wide ? " wide" : "") }, el("h2", { textContent:title }), body);
+  // (at the table: Hide puts it away to look at the board, and the button at the top of the table brings it back)
+  unpeek();
+  if (!$("#table").classList.contains("hidden")) {
+    const hide = el("button", { type:"button", className:"mhide", textContent:"Hide", title:"Hide this to see the table (the button at the top of the table brings it back)" });
+    hide.onclick = () => { m.classList.add("peek"); const pb = $("#peekBtn"); pb.textContent = `Show: ${title}`; pb.title = `Bring back "${title}"`; pb.classList.remove("hidden"); pb.focus(); };
+    card.append(hide);
+  }
   const foot = el("div", { className:"mfoot" });
   for (const b of buttons) { const x = el("button", { className:"btn" + (b.primary ? " primary" : ""), textContent:b.label }); x.onclick = () => { if (!b.keep) closeModal(); b.fn?.(); }; foot.append(x); }
   card.append(foot); m.append(card); m.classList.remove("hidden");
   m.onclick = e => { if (e.target === m && closable) closeModal(); };
   (card.querySelector("input") || foot.querySelector(".primary") || foot.querySelector("button"))?.focus();
 }
-function closeModal(){ $("#modal").classList.add("hidden"); $("#modal").innerHTML = ""; }
+function closeModal(){ $("#modal").classList.add("hidden"); $("#modal").innerHTML = ""; unpeek(); }
+function unpeek(){ $("#modal").classList.remove("peek"); $("#peekBtn").classList.add("hidden"); }
+$("#peekBtn").onclick = () => { unpeek(); ($("#modal input") || $("#modal .mfoot .primary") || $("#modal .mfoot button"))?.focus(); };
 function toast(text){ const t = $("#toast"); t.textContent = text; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 3500); }
 function askNumber(q, def, fn){
   const i = el("input", { type:"number", min:1, max:99, value:def });
