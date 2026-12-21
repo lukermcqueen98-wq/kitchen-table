@@ -21,14 +21,16 @@ test("Commander on the digital table: everyone sees the commander damage each pl
   // (once the table has settled after everyone sat down)
   let before = ""; await expect.poll(async () => { const now = JSON.stringify(await boards(luke)); const same = now === before; before = now; return same; }, { timeout:15000, intervals:[700] }).toBe(true);
   before = JSON.parse(before);
-  // (a grid in the middle: a row for each player, a column for each commander)
+  // (nobody has taken commander damage yet: no grid, only the way to add your own)
   const cell = (page, label) => page.locator(`#cmdGrid [title^="${label}"]`);
-  await expect(luke.locator("#cmdGrid .cg-name")).toHaveText(["You", "Rick", "Sam"]);
-  await expect(cell(luke, "Rick took 0 from your Gamma Card")).toHaveCount(1);
+  await expect(luke.locator("#cmdGrid .cg-name")).toHaveCount(0); await expect(luke.locator("#cmdGrid .cg-head")).toHaveCount(0);
+  await expect(luke.locator("#cmdGrid .cg-add")).toHaveText("+ Commander damage");
   // Rick has taken 5 from Sam's commander and 18 from Luke's (his own counters)
   await rick.evaluate(() => { const cz = s => ktPlay.players[s].cz[0].iid; ktPlay.me.cmd[`3:${cz(3)}`] = 5; ktPlay.me.cmd[`1:${cz(1)}`] = 18; ktPlay.changed(); });
-  // Luke sees it in Rick's row: 5 under Sam's commander, 18 under his own, red as it's close to 21
+  // Luke sees it: a row for Rick only (the one player who has taken any), with a column for each commander that hit him:
+  // 5 under Sam's commander, 18 under his own, red as it's close to 21
   await expect(cell(luke, "Rick took 5 from Sam's Gamma Card")).toHaveText("5", { timeout:15000 });
+  await expect(luke.locator("#cmdGrid .cg-name")).toHaveText(["Rick"]); await expect(luke.locator("#cmdGrid .cg-head")).toHaveText(["Yours", "Sam"]);
   await expect(cell(luke, "Rick took 18 from your Gamma Card")).toHaveClass(/danger/);
   // ...and so does Sam
   await expect(cell(sam, "Rick took 18 from Luke's Gamma Card")).toHaveText("18", { timeout:15000 });
@@ -37,12 +39,22 @@ test("Commander on the digital table: everyone sees the commander damage each pl
   expect(await boards(luke)).toEqual(before);
   await expect(luke.locator(".opp .ocmd")).toHaveCount(0);  // (not on the mats at the long table)
   // Luke changes his own (a number in his row): it changes his life too, and everyone sees it
-  await cell(luke, "You took 0 from Sam's Gamma Card").click();
+  await luke.locator("#cmdGrid .cg-add").click();
+  await expect(luke.locator(".modal-card h2")).toHaveText("Whose commander hit you?");
+  await luke.locator(".modal").getByRole("button", { name:"Sam's Gamma Card", exact:true }).click();
   await luke.locator(".modal").getByRole("button", { name:"One more" }).click();
   await luke.locator(".modal").getByRole("button", { name:"One more" }).click();
   await luke.locator(".modal").getByRole("button", { name:"Done" }).click();
   await expect(luke.locator("#lifeOut")).toHaveText("38");
   await expect(cell(rick, "Luke took 2 from Sam's Gamma Card")).toHaveText("2", { timeout:15000 });
+  // (now Luke has a row too, on every screen; and his own number is a click away from changing)
+  await expect(rick.locator("#cmdGrid .cg-name")).toHaveText(["You", "Luke"]);
+  await expect(luke.locator("#cmdGrid .cg-name")).toHaveText(["You", "Rick"]);
+  await cell(luke, "You took 2 from Sam's Gamma Card").click();
+  await luke.locator(".modal").getByRole("button", { name:"One less" }).click(); await luke.locator(".modal").getByRole("button", { name:"One less" }).click();
+  await luke.locator(".modal").getByRole("button", { name:"Done" }).click();
+  await expect(luke.locator("#lifeOut")).toHaveText("40");
+  await expect(rick.locator("#cmdGrid .cg-name")).toHaveText(["You"], { timeout:15000 });  // (back to none: his row goes)
   await luke.screenshot({ path:`${process.env.SHOT_DIR || "test-results"}/commander-damage.png` }).catch(() => {});
   for (const p of ps) expect(p.errors).toEqual([]);
   await browser.close();

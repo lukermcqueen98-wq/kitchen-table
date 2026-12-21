@@ -298,23 +298,31 @@ main#play.lt [data-slot="R"] .ocmd{top:auto;bottom:6px}
 /* The middle of the long table, the same two lines whatever is in them (so the boards never move): your life over
    your counters; the steps of the turn over the one thing to do next; then, in Commander, the damage grid */
 main#play.lt #side{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"life acts row" "ctrl acts row";grid-template-rows:46px 44px;row-gap:6px;align-content:start;column-gap:10px;align-items:center;justify-items:start;container-type:inline-size}
-main#play.lt.cmdgrid #side{grid-template-columns:auto minmax(0,1fr) auto minmax(0,38%);grid-template-areas:"life acts row grid" "ctrl acts row grid"}
+main#play.lt.cmdgrid #side{grid-template-columns:auto minmax(0,1fr) auto minmax(0,34%);grid-template-areas:"life acts row grid" "ctrl acts row grid"}
 main#play.lt #side .lifebox{grid-area:life} main#play.lt #actsRow{grid-area:acts}
 main#play.lt #side .row{grid-area:row;justify-self:end} main#play.lt #ctrlBox{grid-area:ctrl;justify-content:flex-start;max-width:190px}
 main#play.lt #myBadges,main#play.lt #dungeonBox{grid-column:1 / -1}
 main#play.lt #handCount{display:none}  /* (your hand is right there) */
 #actsRow{display:none}
-main#play.lt #side #actsRow{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;height:48px;padding:0;border:0;background:none;border-radius:0;overflow:hidden;justify-self:stretch}
-#actsRow .btn{flex:none;height:44px;padding:0 22px;font-size:15px;border-radius:999px;white-space:nowrap}
+main#play.lt #side #actsRow{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:6px 10px;box-sizing:border-box;align-self:stretch;padding:0;border:0;background:none;border-radius:0;overflow:hidden;justify-self:stretch}  /* (the two buttons go one over the other when there isn't room side by side) */
+main#play.lt #side .row{flex-direction:column;align-items:flex-end;gap:4px;padding:0;border:0;background:none;border-radius:0}
+main#play.lt #side .row #combatNote{white-space:nowrap}
+main#play.lt #side .row #combatNote:empty{display:none}
+#actsRow .btn{flex:none;height:40px;padding:0 20px;font-size:15px;border-radius:999px;white-space:nowrap}
 #actsRow .btn.primary{font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #actsRow #combatNote{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #actsRow #combatNote:empty{display:none}
-@container (max-width:700px){ main#play.lt #side .row{display:none} }
+@container (max-width:700px){ main#play.lt #side #landChip{display:none} }
 @container (max-width:520px){ #actsRow #endTurnBtn{display:none} }
 /* (its height is the two lines', never more: it never pushes the boards) */
 #cmdGrid{grid-area:grid;justify-self:stretch;align-self:stretch;height:0;min-height:100%;box-sizing:border-box;display:grid;column-gap:4px;row-gap:1px;align-items:center;
   padding:3px 10px !important;border-radius:12px !important;font-size:11px;line-height:1;overflow:hidden}
 #cmdGrid.hidden{display:none}
+main#play.lt #side #cmdGrid.empty{display:flex;align-items:center;justify-content:flex-end;background:none;border-color:transparent;padding:0 !important}
+#cmdGrid{align-content:start}  /* (nobody has taken any yet: just the way to add yours) */
+#cmdGrid .cg-add{justify-self:start;border:1px dashed var(--felt-edge);background:rgba(15,9,30,.9);color:var(--muted);font:inherit;font-size:10px;font-weight:700;padding:1px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#cmdGrid.empty .cg-add{font-size:12px;padding:6px 12px;color:var(--parchment)}
+#cmdGrid .cg-add:hover,#cmdGrid .cg-add:focus-visible{border-color:var(--brass);color:var(--parchment)}
 #cmdGrid .cg-corner{color:var(--muted);font-size:10px;white-space:nowrap}
 #cmdGrid .cg-head{text-align:center;border-bottom:3px solid var(--pc,#888);padding-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
 #cmdGrid .cg-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px}
@@ -627,7 +635,7 @@ body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--bra
   main#play.lt #side{grid-area:mid;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;padding:0;border:0;background:none;overflow:visible;min-height:0}
   main#play.lt #side>*{flex-shrink:1;min-width:0;max-width:100%;background:rgba(15,9,30,.9);border:1px solid rgba(0,0,0,.5);border-radius:999px;padding:3px 12px}
   main#play.lt #side>:empty{display:none}
-  main#play.lt #turnToken{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:44px;border-radius:999px;background:var(--brass);color:#241602;font-weight:800;font-size:15px;padding:0 26px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  main#play.lt #turnToken{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;border-radius:999px;background:var(--brass);color:#241602;font-weight:800;font-size:15px;padding:0 24px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5)}
   main#play.lt #side .lifebox{order:1;gap:8px}
   main#play.lt #side .lifebox output{font-size:24px}
   main#play.lt #side .row{order:3;gap:10px}
@@ -2914,24 +2922,39 @@ function cmdHits(p){
    lines high), so the boards never move. */
 function renderCmdGrid(on){
   const g = $("#cmdGrid"); g.classList.toggle("hidden", !on); if (!on) { g.innerHTML = ""; return; }
-  const seats = [mySeat, ...seatsAfter(mySeat, presentSeats()).filter(s => s !== mySeat)];
+  const all = [mySeat, ...seatsAfter(mySeat, presentSeats()).filter(s => s !== mySeat)];
   const cz = s => s === mySeat ? [...me.zones.cz, ...me.zones.bf] : [...(players[s]?.cz || []), ...(players[s]?.bf || [])];
-  const cols = seats.flatMap(s => cz(s).filter(c => c.cmdr).map(c => ({ s, iid:c.iid, name:String(c.name || nameOf(c)).split(",")[0] })));
-  const two = s => cols.filter(c => c.s === s).length > 1, lethal = ruleNum("cmdrDmg");
+  const tookOf = s => s === mySeat ? me.cmd : players[s]?.cmd || {};
+  const cmdrs = all.flatMap(s => cz(s).filter(c => c.cmdr).map(c => ({ s, iid:c.iid, name:String(c.name || nameOf(c)).split(",")[0] })));
+  // (only what has happened: a row for each player who has taken commander damage, a column for each commander that has dealt some)
+  const seats = all.filter(s => cmdrs.some(c => c.s !== s && tookOf(s)[`${c.s}:${c.iid}`] > 0));
+  const cols = cmdrs.filter(c => all.some(s => s !== c.s && tookOf(s)[`${c.s}:${c.iid}`] > 0));
+  const two = s => cmdrs.filter(c => c.s === s).length > 1, lethal = ruleNum("cmdrDmg");
   const who = s => s === mySeat ? "You" : players[s]?.name || `Seat ${s}`;
-  g.style.gridTemplateColumns = `auto repeat(${Math.max(1, cols.length)}, minmax(0, 1fr))`;
-  g.style.gridTemplateRows = `auto repeat(${seats.length}, minmax(0, 1fr))`;
-  const kids = [el("span", { className:"cg-corner", role:"columnheader", textContent:"took / from" })];
+  // (your own: pick the commander that hit you, then how much)
+  const add = el("button", { type:"button", className:"cg-add", textContent:seats.length ? "+ Add" : "+ Commander damage", title:"Add commander damage you took", ariaLabel:"Add commander damage you took" });
+  add.onclick = () => {
+    const foes = cmdrs.filter(c => c.s !== mySeat);
+    if (!foes.length) { toast("No other player has a commander out."); return; }
+    if (foes.length === 1) { editCmdDamage(foes[0], `${foes[0].s}:${foes[0].iid}`); return; }
+    openModal("Whose commander hit you?", el("div", { className:"row", style:"flex-wrap:wrap;gap:8px" }, ...foes.map(c => { const b = el("button", { type:"button", className:"btn", textContent:`${who(c.s)}'s ${c.name}` });
+      b.style.borderColor = SEAT_HEX[c.s - 1]; b.onclick = () => { closeModal(); setTimeout(() => editCmdDamage(c, `${c.s}:${c.iid}`)); }; return b; })), [{ label:"Cancel" }]);
+  };
+  g.classList.toggle("empty", !seats.length || me.watch);
+  if (!seats.length) { g.style.gridTemplateColumns = g.style.gridTemplateRows = ""; g.replaceChildren(...(me.watch ? [] : [add])); return; }
+  g.style.gridTemplateColumns = `auto repeat(${cols.length}, minmax(0, 1fr))`;
+  g.style.gridTemplateRows = `auto repeat(${seats.length}, minmax(0, 20px))`;
+  const kids = [me.watch ? el("span", { className:"cg-corner", role:"columnheader", textContent:"took / from" }) : add];
   for (const c of cols) { const h = el("span", { className:"cg-head", role:"columnheader", title:`${who(c.s) === "You" ? "Your" : who(c.s) + "'s"} commander: ${c.name}`, textContent:two(c.s) ? c.name.slice(0, 9) : (c.s === mySeat ? "Yours" : who(c.s)) }); h.style.setProperty("--pc", SEAT_HEX[c.s - 1]); kids.push(h); }
   for (const s of seats) {
-    const took = s === mySeat ? me.cmd : players[s]?.cmd || {};
+    const took = tookOf(s);
     kids.push(el("b", { className:"cg-name", role:"rowheader", textContent:who(s) }));
     for (const c of cols) {
       if (c.s === s) { kids.push(el("span", { className:"cg-self", ariaHidden:"true", textContent:"·" })); continue; }
       const key = `${c.s}:${c.iid}`, v = took[key] || 0, cls = "cg-n" + (v ? "" : " zero") + (v >= lethal - 5 ? " danger" : "");
       const label = `${who(s)} took ${v} from ${who(c.s) === "You" ? "your" : who(c.s) + "'s"} ${c.name}`;
-      if (s === mySeat) { const b = el("button", { type:"button", className:cls + " mine", title:`${label}: click to change`, ariaLabel:`${label}: change`, textContent:v }); b.onclick = () => editCmdDamage(c, key); kids.push(b); }
-      else kids.push(el("span", { className:cls, role:"cell", title:label, textContent:v }));
+      if (s === mySeat) { const b = el("button", { type:"button", className:cls + " mine", title:`${label}: click to change`, ariaLabel:`${label}: change`, textContent:v || "" }); b.onclick = () => editCmdDamage(c, key); kids.push(b); }
+      else kids.push(el("span", { className:cls, role:"cell", title:label, textContent:v || "" }));
     }
   }
   g.replaceChildren(...kids);
@@ -2965,7 +2988,7 @@ function renderOpps(){
     // (the one thing to do next: go to combat and end your turn, or whose turn it is)
     const endC = el("button", { type:"button", id:"endCombatBtn", className:"btn small primary hidden", textContent:"End combat", title:"Your attackers leave combat and their arrows go" }); endC.onclick = endCombat;
     const end = el("button", { type:"button", id:"endTurnBtn", className:"btn small", textContent:"End my turn", title:"Pass the turn to the next player" }); end.onclick = () => $("#nextTurn").click();
-    side.append(el("div", { id:"actsRow" }, el("span", { id:"turnToken", role:"status" }), $("#attackBtn"), endC, end, $("#combatNote")));
+    side.append(el("div", { id:"actsRow" }, el("span", { id:"turnToken", role:"status" }), $("#attackBtn"), endC, end)); side.querySelector(".row").append($("#combatNote"));
   }
   if (!lt && side.parentElement !== $("#me")) {
     $("#me").prepend($("#bf")); $("#me").append(side); side.querySelector(".lifebox").after($("#myPiles")); $("#myPiles").append($("#libPile"), $("#gyPile"), $("#exPile")); $("#ctrlBox").before($("#czone"));
@@ -3014,7 +3037,7 @@ function renderOpps(){
       el("span", { className:"ocount", textContent:`Library ${p.lib}` }),
       table.started ? el("span", { className:"ocount", title:"Turns they've taken this game", textContent:`Turns ${p.turns || 0}` }) : null,
       p.poison ? el("span", { className:"ocount", textContent:`Poison ${p.poison}` }) : null,
-      cmdTaken ? el("span", { className:"badge cmd" + (cmdTaken >= ruleNum("cmdrDmg") - 5 ? " danger" : ""), title:`Commander damage you've taken from ${p.name}'s commander (${ruleNum("cmdrDmg")} knocks you out)`, textContent:`Cmdr hit you: ${cmdTaken}` }) : null,
+      cmdTaken ? el("span", { className:"badge cmd" + (cmdTaken >= ruleNum("cmdrDmg") - 5 ? " danger" : ""), title:`Commander damage you've taken from ${p.name}'s commander (${ruleNum("cmdrDmg")} knocks you out)`, textContent:`Cmdr ${cmdTaken}` }) : null,
       p.away ? el("span", { className:"badge away", title:"Their connection dropped or they left: their cards stay, and they come back to this seat when they rejoin", textContent:"Reconnecting..." }) : null,
       p.picking ? el("span", { className:"badge", textContent:"Choosing a deck..." }) : null,
       p.out ? el("span", { className:"badge out", textContent:"Out" }) : null,
