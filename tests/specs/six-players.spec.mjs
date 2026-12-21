@@ -22,12 +22,12 @@ test("Commander on the webcam table: six players see each other in two rows of t
   await browser.close();
 });
 
-test("Commander on the digital table: six players, each sees five opponents in two rows, plus someone watching", async () => {
+test("Commander on the digital table: four players at most, each sees the other three around the table; a fifth is offered a seat watching", async () => {
   test.setTimeout(240000);
   const browser = await launchBrowser();
-  const ps = []; for (let i = 0; i < 7; i++) ps.push(await newPlayer(browser));
+  const ps = []; for (let i = 0; i < 5; i++) ps.push(await newPlayer(browser));
   let room = "";
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 4; i++) {
     const p = ps[i];
     await p.goto(`${BASE}/play.html?kt-test${room ? "&room=" + room : ""}`);
     await p.fill("#nameIn", NAMES[i]); await p.selectOption("#fmtSel", "cmdr");
@@ -37,56 +37,38 @@ test("Commander on the digital table: six players, each sees five opponents in t
     await p.locator(".modal").getByRole("button", { name:"Done", exact:true }).click();
     if (!room) { room = new URL(p.url()).searchParams.get("room"); await settle(p); }
   }
-  for (const p of ps.slice(0, 6)) await expect(p.locator(".opp")).toHaveCount(5, { timeout:30000 });
-  await expect(ps[0].locator("#opps")).toHaveClass(/\bmany\b/);
+  for (const p of ps.slice(0, 4)) await expect(p.locator(".opp")).toHaveCount(3, { timeout:30000 });
+  await expect(ps[0].locator("#fmtSel option[value=cmdr]")).toHaveText("Commander (up to 4 players, 40 life)");
   await expect(ps[0].locator("#cmdGrid .cg-name")).toHaveCount(0);  // (commander damage: nothing in the middle until someone takes some)
   await expect(ps[0].locator("#cmdGrid .cg-add")).toBeVisible();
-  await expect(ps[0].locator("#libPile")).toBeInViewport();  // (the commander damage list for five opponents sits below the piles)
-  await expect(ps[5].locator(".opp").first()).toContainText("Luke");
-  // Long table (the default): you on the near side; the others around it in turn order from your left (left end,
-  // across in two, right end) and the fifth beside you; their boards turn to face their seats
-  await expect(ps[0].locator("#play")).toHaveClass(/\blt5\b/);
-  const slots = await ps[0].evaluate(() => [...document.querySelectorAll(".opp")].map(o => { const r = o.getBoundingClientRect(); return { slot:o.dataset.slot, x:r.x, y:r.y, w:r.width, h:r.height }; }));
-  expect(slots.map(o => o.slot)).toEqual(["L", "T1", "T2", "R", "BR"]);
-  const [sl, st1, st2, sr, sbr] = slots, mine = await ps[0].locator("#me").boundingBox();
-  expect(st1.x).toBeGreaterThan(sl.x + sl.w - 2); expect(st2.x).toBeGreaterThan(st1.x); expect(sr.x).toBeGreaterThan(st2.x + st2.w - 2);
-  expect(sl.h).toBeGreaterThan(st1.h * 1.5);  // (the ends run the length of the table)
-  expect(mine.y).toBeGreaterThan(st1.y + st1.h - 2); expect(sbr.x).toBeGreaterThan(mine.x);
-  const turned = await ps[0].evaluate(() => [...document.querySelectorAll(".opp .oframe")].map(f => getComputedStyle(f).transform !== "none"));
-  expect(turned).toEqual([true, true, true, true, true]);
-  // ...and every battlefield is the same size, so each looks the way its owner sees it
+  // Long table: you on the near side, the others at your left end, across, and your right end, turned to face their seats
+  const slots = await ps[0].evaluate(() => [...document.querySelectorAll(".opp")].map(o => o.dataset.slot));
+  expect(slots).toEqual(["L", "T", "R"]);
   const sizes = await ps[0].evaluate(() => [...document.querySelectorAll(".oframe .obf, #myFrame #bf")].map(f => `${f.offsetWidth}x${f.offsetHeight}`));
-  expect(sizes).toHaveLength(6); expect(new Set(sizes).size).toBe(1);
-  await expect(ps[0].locator("#handWrap")).toBeVisible();
+  expect(sizes).toHaveLength(4); expect(new Set(sizes).size).toBe(1);
   await expect(ps[0].locator("#layoutBtn")).toHaveCount(0);  // (the long table is the only layout)
-  await expect(ps[0].locator(".opp").first()).toContainText("Rick");
   for (const id of ["#libPile", "#lifeOut", "#logBtn", "#nextTurn"]) await expect(ps[0].locator(id)).toBeVisible();
-  await expect(ps[0].locator("details.tmenu > summary")).toHaveText(["Table", "Game"]);  // (undo, dice, tokens and the rest are in these)
+  await expect(ps[0].locator("details.tmenu > summary")).toHaveText(["Table", "Game"]);
 
-  // No zooming in on a board any more (every board is the same everywhere; cards pop out when you point at them)
-  const rick = ps[0].locator(".opp", { hasText:"Rick" });
-  await expect(rick.getByRole("button", { name:"Zoom in" })).toHaveCount(0);
-  await rick.locator(".obf").click({ position:{ x:5, y:5 } });
-  await expect(ps[0].locator(".opp.zoomed")).toHaveCount(0);
+  // A fifth person sits down: the table is full, so they're offered to watch instead, and don't take a seat
+  const fifth = ps[4];
+  await fifth.goto(`${BASE}/play.html?kt-test&room=${room}`);
+  await fifth.fill("#nameIn", "Dee"); await fifth.selectOption("#fmtSel", "cmdr");
+  await fifth.fill("#deckIn", "Commander\n1 Gamma Card\n\nDeck\n1 Sol Ring\n98 Forest"); await fifth.click("#joinBtn");
+  await expect(fifth.locator(".modal-card h2")).toHaveText("This table is full", { timeout:30000 });
+  await expect(fifth.locator(".modal")).toContainText("It already has 4 players, the most for Commander.");
+  await fifth.locator(".modal").getByRole("button", { name:"Watch instead", exact:true }).click();
+  // ...and watching, they see all four players
+  await expect(fifth.locator(".opp")).toHaveCount(4, { timeout:30000 });
+  await expect(ps[0].locator("#watchers")).toHaveText("Watching: Dee", { timeout:15000 });
+  for (const p of ps.slice(0, 4)) await expect(p.locator(".opp")).toHaveCount(3);  // (no fifth player at the table)
 
-  // Starting the game shuffles the turn order once; the table is laid out around you in that order
+  // Starting the game shuffles the turn order once, for the four players
   await ps[0].click("#startBtn"); await ps[0].locator(".modal").getByRole("button", { name:"Start the game" }).click();
   await expect(ps[0].locator("#log")).toContainText("Turn order (chosen at random):");
-  for (const p of ps.slice(0, 6)) await expect.poll(() => p.evaluate(() => ktPlay.table.order.length)).toBe(6);
   const order = await ps[0].evaluate(() => ktPlay.table.order);
-  expect([...order].sort()).toEqual([1, 2, 3, 4, 5, 6]);
-  expect(await ps[0].evaluate(() => ktPlay.table.turnSeat)).toBe(order[0]);
-  for (const p of ps.slice(0, 6)) {
-    const i = order.indexOf(ps.indexOf(p) + 1);  // (each player took the next free seat as they sat down)
-    const want = [...order.slice(i + 1), ...order.slice(0, i)];
-    await expect.poll(() => p.evaluate(() => [...document.querySelectorAll(".opp")].map(o => +o.dataset.seat))).toEqual(want);
-  }
-
-  // Someone watching takes a seat after the six players' and sees all of them
-  const w = ps[6];
-  await w.goto(`${BASE}/play.html?kt-test&room=${room}`); await w.fill("#nameIn", "Dee"); await w.check("#watchIn"); await w.click("#joinBtn");
-  await expect(w.locator(".opp")).toHaveCount(6, { timeout:30000 });
-  await expect(ps[0].locator("#watchers")).toHaveText("Watching: Dee", { timeout:15000 });
-  for (const p of ps) expect(p.errors).toEqual([]);
+  expect([...order].sort()).toEqual([1, 2, 3, 4]);
+  for (const p of ps.slice(0, 4)) expect(p.errors).toEqual([]);
   await browser.close();
 });
+

@@ -107,12 +107,16 @@ test("digital table: the initiative's Undercity card for everyone, and day and n
   await expect(a.locator(".modal-card h2")).toHaveText("Secret Entrance");
   await expect(a.locator(".modal")).toContainText("Search your library for a basic land card");
   await button(a, "I'll do it myself");
-  await expect(a.locator("#dungeonBox .dungeon .droom.here")).toHaveText("Secret Entrance");
-  await expect(a.locator("#dungeonBox .dungeon")).toContainText("🗝 Initiative");
+  await expect(a.locator("#myFrame .dungeon .droom.here")).toHaveText("Secret Entrance");
+  // (the real Undercity card, on his own mat, with the room he's in framed in gold)
+  await expect(a.locator("#myFrame .dungeon .ucimg")).toHaveAttribute("src", /cards\.scryfall\.io\/normal\/front\/2\/c\/2c65185b/);
+  await expect(a.locator("#side .dungeon")).toHaveCount(0);
+  if (process.env.SHOT) await a.screenshot({ path:process.env.SHOT });
+  await expect(a.locator("#myFrame .dungeon")).toContainText("🗝 Initiative");
   const hisCard = opp(b, "Luke").locator(".dungeon");
   await expect(hisCard.locator(".droom.here")).toHaveText("Secret Entrance");
   await expect(hisCard).toContainText("🗝 Initiative");
-  expect(await a.evaluate(() => { const l = document.querySelector("#landChip").getBoundingClientRect(), d = document.querySelector("#dungeonBox .dungeon").getBoundingClientRect(); return d.top >= l.bottom || d.bottom <= l.top || d.left >= l.right || d.right <= l.left; })).toBe(true);  // (not covering it)
+  expect(await a.evaluate(() => { const l = document.querySelector("#landChip").getBoundingClientRect(), d = document.querySelector("#myFrame .dungeon").getBoundingClientRect(); return d.top >= l.bottom || d.bottom <= l.top || d.left >= l.right || d.right <= l.left; })).toBe(true);  // (not covering it)
 
   // Day and night are by hand: it's day, and it stays day as turns pass until someone changes it
   await tool(a, "#desigBtn"); await a.getByRole("menuitem", { name:"It becomes day", exact:true }).click();
@@ -137,7 +141,7 @@ test("digital table: the initiative's Undercity card for everyone, and day and n
   await tool(b, "#desigBtn"); await b.getByRole("menuitem", { name:"Take the initiative", exact:true }).click();
   await expect(b.locator(".modal-card h2")).toHaveText("Secret Entrance");
   await button(b, "I'll do it myself");
-  await expect(b.locator("#dungeonBox .dungeon")).toContainText("🗝 Initiative");
+  await expect(b.locator("#myFrame .dungeon")).toContainText("🗝 Initiative");
   await expect(opp(a, "Rick").locator(".dungeon .droom.here")).toHaveText("Secret Entrance");
   // A daybound card turns to its nightbound side at night (and back by day)
   await ktp(a, () => {
@@ -151,8 +155,8 @@ test("digital table: the initiative's Undercity card for everyone, and day and n
   await tool(a, "#desigBtn"); await a.getByRole("menuitem", { name:"It becomes day", exact:true }).click();
   await expect.poll(() => ktp(a, () => ktPlay.me.zones.bf.find(c => c.iid === "daybcard").face)).toBe(0);
   // (Luke keeps his place in his own Undercity, without the initiative)
-  await expect(a.locator("#dungeonBox .dungeon .droom.here")).toHaveText("Lost Well");
-  await expect(a.locator("#dungeonBox .dungeon")).not.toContainText("Initiative");
+  await expect(a.locator("#myFrame .dungeon .droom.here")).toHaveText("Lost Well");
+  await expect(a.locator("#myFrame .dungeon")).not.toContainText("Initiative");
   expect([...a.errors, ...b.errors]).toEqual([]);
   await browser.close();
 });

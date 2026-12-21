@@ -26,7 +26,7 @@ test("digital table: the next thing to do in the middle, and the tools, log and 
   await a.setViewportSize({ width:1920, height:910 });
   await expect(a.locator("#dock #rollBtn")).toBeVisible();
   await expect(a.locator("#dock .mitem:visible")).not.toHaveCount(0);
-  for (const id of ["#drawBtn", "#untapAllBtn", "#undoBtn", "#orderBtn", "#copyLink", "#termsBtn", "#leaveBtn"]) await expect(a.locator(`#dock ${id}`)).toBeVisible();
+  for (const id of ["#drawBtn", "#untapAllBtn", "#orderBtn", "#copyLink", "#termsBtn", "#leaveBtn"]) await expect(a.locator(`#dock ${id}`)).toBeVisible();
   await expect(a.locator("details.tmenu").first()).toBeHidden(); await expect(a.locator("#logBtn")).toBeHidden();
   await expect(a.locator("aside#panel #log")).toBeVisible(); await expect(a.locator("#chatIn")).toBeVisible();
   // (neither panel touches the table)

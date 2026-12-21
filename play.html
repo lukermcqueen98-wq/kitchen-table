@@ -322,15 +322,18 @@ main#play{display:flex;flex-direction:column;min-height:0;min-width:0}
 .card.landstack.tapped .stackup{left:50%;right:auto;top:50%;bottom:auto;margin:0;padding:1px 6px;white-space:nowrap;transform:translate(-50%,-50%) rotate(-90deg)}
 .opile .ph{width:60px;aspect-ratio:63/88;border:1px dashed var(--felt-edge);border-radius:4px}
 .opilelbl{font-size:12px;font-weight:600;white-space:nowrap}
-.dungeon{border:1px solid var(--brass);border-radius:10px;background:linear-gradient(180deg,rgba(60,40,20,.55),rgba(0,0,0,.35));padding:6px;display:flex;flex-direction:column;gap:4px;min-width:150px}
-.dungeon .dhead{display:flex;justify-content:space-between;align-items:center;font:700 13px/1.2 var(--serif);color:var(--brass);gap:6px}
-.dungeon .dinit{font:600 11px/1 var(--sans);color:var(--parchment);white-space:nowrap}
-.dungeon .drow{display:flex;gap:3px;justify-content:center}
-.dungeon .droom{flex:1;text-align:center;font-size:10px;line-height:1.15;padding:3px 2px;border:1px solid var(--felt-edge);border-radius:5px;background:rgba(0,0,0,.3);color:var(--muted);cursor:help}
-.dungeon .droom.here{border-color:var(--brass);background:var(--brass);color:#241602;font-weight:700}
-.dungeon .dfoot{font-size:11px;color:var(--parchment);text-align:center}
-.dungeon .btn{align-self:center}
-.opiles .dungeon{width:170px}
+/* The Undercity: the real card, a gold frame on the room you're in; pointing at it shows it bigger */
+.dungeon.uc{position:relative;width:170px;aspect-ratio:672/936;border-radius:4.75%/3.4%;overflow:visible;box-shadow:0 6px 18px rgba(0,0,0,.6);transition:scale .18s ease-out;transform-origin:100% 100%;z-index:4}
+.dungeon.uc:hover{scale:1.9;z-index:30}
+.dungeon .ucimg{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover;background:#2a2540}
+.dungeon .droom{position:absolute;box-sizing:border-box;border-radius:3px;font-size:0;color:transparent;cursor:help}
+.dungeon .droom.here{border:2px solid #ffcf5a;background:rgba(255,207,90,.22);box-shadow:0 0 10px 2px rgba(255,207,90,.75);animation:ucHere 2s ease-in-out infinite}
+@keyframes ucHere{50%{box-shadow:0 0 4px 1px rgba(255,207,90,.45)}}
+body.nomotion .dungeon .droom.here{animation:none}
+.dungeon .dinit{position:absolute;left:50%;top:2%;translate:-50% 0;padding:0 6px;border-radius:999px;background:#ffcf5a;color:#241602;font:800 9px/15px var(--sans);white-space:nowrap}
+.dungeon .dfoot{position:absolute;left:4%;right:4%;bottom:1.5%;text-align:center;font:700 9px/14px var(--sans);color:#efe9ff;background:rgba(15,9,30,.82);border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dungeon .btn{position:absolute;right:-4px;bottom:-12px;padding:2px 10px;font-size:11px}
+.opiles .dungeon{width:min(170px,calc((var(--fw,400px) / var(--ba,2) - 10px) * .718))}
 .ocz .card{--w:52px;position:relative}
 /* Your area: battlefield over your hand, and your side panel (life, piles, command zone...) down the whole right edge */
 #me{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"bf side" "hand side";min-height:0;margin:8px;border:1px solid var(--felt-edge);border-radius:10px;background:rgba(0,0,0,.12);overflow:hidden}
@@ -713,6 +716,8 @@ body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--bra
   main#play.lt .p-ex,main#play.lt #myFrame #exPile{right:4px;bottom:0}
   main#play.lt .p-gy,main#play.lt #myFrame #gyPile{right:calc(var(--pw) + 18px);bottom:0}
   main#play.lt .p-dun{right:calc(var(--pw) * 2 + 32px);bottom:0}
+  main#play.lt #myFrame .dungeon.p-dun{position:absolute;z-index:4;width:min(170px,calc((var(--fw,400px) / var(--ba,2) - 10px) * .718))}
+  main#play.lt .opiles .dungeon.p-dun{position:absolute;z-index:4}
   main#play.lt .oframe .opile,main#play.lt #myFrame .pile{background:rgba(15,9,30,.75);padding:3px;width:auto}
   main#play.lt .opile .card,main#play.lt .opile .ph,main#play.lt .pile .card,main#play.lt .pile .ph{--w:var(--pw);width:var(--pw);margin:0}
   /* (a pile's name and count sit on the card) */
@@ -1021,7 +1026,6 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
         <details class="tmenu playonly"><summary class="btn small">Table</summary><div class="tmenu-pop" role="menu" aria-label="Table">
           <button role="menuitem" class="btn small mitem playonly" id="drawBtn" title="Draw a card from your library">Draw a card</button>
           <button role="menuitem" class="btn small mitem" id="untapAllBtn" data-key="U" title="Untap everything you control (U)">Untap everything</button>
-          <button role="menuitem" class="btn small mitem playonly" id="undoBtn" data-key="Ctrl Z" title="Undo your last move (Ctrl+Z)">Undo</button>
           <button role="menuitem" class="btn small mitem playonly" id="rollBtn" title="Roll any die, several dice, the planar die, or flip a coin" aria-haspopup="menu">Roll dice</button>
           <button role="menuitem" class="btn small mitem playonly" id="tokenBtn">Tokens</button>
           <button role="menuitem" class="btn small mitem playonly" id="fxBtn" title="Make other players draw, discard, lose life and so on">Group effects</button>
@@ -1119,7 +1123,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
 const PREFIX = "kt-dig-v1", MAX = 6;
 const SEAT_HEX = ["#e8dcb5", "#4a86c5", "#c65a3f", "#5a9a52", "#9a6fcf", "#3fa7a3"];
 const FORMATS = {
-  cmdr:{ label:"Commander (up to 6 players, 40 life)", short:"Commander", life:40, max:6, cmdr:true },
+  cmdr:{ label:"Commander (up to 4 players, 40 life)", short:"Commander", life:40, max:4, cmdr:true },
   duel:{ label:"1v1 Commander (2 players, 30 life)", short:"1v1 Commander", life:30, max:2, cmdr:true },
   sixty:{ label:"60-card formats (up to 4 players, 20 life)", short:"60-card", life:20, max:4, cmdr:false }
 };
@@ -1471,6 +1475,8 @@ $("#roomIn").addEventListener("input", () => {
   renderReady();
 });
 $("#watchIn").addEventListener("change", () => { watchLabel(); renderReady(); });
+// (sent here from a full table: watching it is ready to go)
+if (params.get("watch") === "1" && params.get("room")) { setJoin(true); $("#watchIn").checked = true; $("#roomIn").value = params.get("room"); watchLabel(); if ($("#nameIn").value.trim()) setTimeout(() => $("#joinBtn").click(), 300); }
 $("#toDeck").onclick = () => { if ($("#watchIn").checked) $("#joinBtn").click(); else goStep(3); };
 for (const id of ["#nameIn", "#deckIn", "#deckName"]) $(id).addEventListener("input", () => renderReady());
 for (const id of ["#micSel", "#fmtSel"]) $(id).addEventListener("change", () => renderReady());
@@ -2141,6 +2147,18 @@ function onMessage(s, msg){
 /* =====================================================================
    The shared table: format, turns, phases
    ===================================================================== */
+/* A table holds as many players as its format allows (Commander: 4). Someone who sits down after that (in a seat past
+   the limit, as seats fill from the first) is told it's full and can watch instead; they don't play. */
+let fullAsked = false;
+function checkFull(){
+  const f = FORMATS[table.fmt]; if (!f || !me || me.watch || fullAsked || mySeat <= f.max) return;
+  fullAsked = true;
+  try { peer?.destroy(); } catch {}
+  const u = new URL(location.href); u.search = ""; for (const [k, v] of new URLSearchParams(location.search)) if (k !== "rejoin") u.searchParams.set(k, v);
+  u.searchParams.set("room", roomCode); u.searchParams.set("watch", "1");
+  openModal("This table is full", el("p", { textContent:`It already has ${f.max} players, the most for ${f.short}. You can watch the game instead.` }),
+    [{ label:"Leave", fn:() => { location.href = location.pathname; } }, { label:"Watch instead", primary:true, fn:() => { location.href = u.toString(); } }], { closable:false });
+}
 function takeTable(t){
   if (!t || typeof t !== "object") return;
   if (!(t.tv > table.tv || (t.tv === table.tv && (t.at || 0) > (table.at || 0)))) return;
@@ -2175,7 +2193,9 @@ function afterTable(before){
   else if (table.turnSeat === mySeat && (before.turnSeat !== mySeat || before.turnNum !== table.turnNum) && table.turnNum > 0) startMyTurn();
   render(); save();
 }
-function presentSeats(){ return Object.keys(players).map(Number).filter(s => s === mySeat || (players[s] && !players[s].away)).sort((a, b) => a - b); }
+// (a seat past the format's limit isn't at the table: whoever took it is told it's full; see checkFull)
+const seatOk = s => s <= (FORMATS[table.fmt]?.max || MAX);
+function presentSeats(){ return Object.keys(players).map(Number).filter(s => seatOk(s) && (s === mySeat || (players[s] && !players[s].away))).sort((a, b) => a - b); }
 const isOut = s => s === mySeat ? !!me?.out : !!players[s]?.out;
 // Turn order: shuffled once when a game starts (table.order); anyone who sat down after that comes after, by seat
 const orderRank = s => { const i = (table.order || []).indexOf(s); return i >= 0 ? i : MAX + s; };
@@ -2772,7 +2792,6 @@ function clearArrows(){
   say("cleared their arrows."); changed();
 }
 $("#clearArrowsBtn").onclick = clearArrows;
-$("#undoBtn").onclick = undo;
 $("#logBtn").onclick = () => {
   document.body.classList.toggle("panel-open"); $("#logWrap").scrollTop = $("#logWrap").scrollHeight;
   unread = 0; $("#logNew").classList.add("hidden"); $("#feed").replaceChildren();
@@ -3082,6 +3101,7 @@ function otherDraws(){
 }
 function render(){
   if (!me) return;
+  if (table.started !== undefined && Object.keys(players).some(s => +s !== mySeat)) checkFull();  // (once the table is known: too many players?)
   const before = motionOK() ? snapCards() : null, lifeWas = lifeNow(), numsWas = before && snapNums();
   if (!me.watch) players[mySeat] = { ...pub(), seat:mySeat };
   renderOpps(); if (!me.watch) { renderMine(); showPicked(); riffle(mySeat, me.shuffles || 0, $("#libPile")); }
@@ -3313,7 +3333,7 @@ function editCmdDamage(c, key){
     el("div", { className:"row", style:"gap:10px;align-items:center" }, b("−", "One less", -1), out, b("+", "One more", 1))), [{ label:"Done", primary:true }]);
 }
 function renderOpps(){
-  const box = $("#opps"), seats = Object.keys(players).map(Number).sort((a, b) => a - b);
+  const box = $("#opps"), seats = Object.keys(players).map(Number).filter(seatOk).sort((a, b) => a - b);
   const order = seatsAfter(mySeat, seats).filter(s => s !== mySeat);
   const lt = !me.watch && matchMedia("(min-width:901px)").matches;  // (the long table, even before anyone joins)
   box.innerHTML = ""; box.classList.toggle("hidden", !order.length && !lt); box.classList.toggle("many", order.length > 3);
@@ -3461,8 +3481,12 @@ function renderMine(){
     }, ruleNum("cmdrDmg"), `Commander damage from ${c.name} (${players[s]?.name}). Also changes your life.`);
     r.classList.add("cmdc"); r.style.setProperty("--pc", SEAT_HEX[s - 1]);
   }
-  const db = $("#dungeonBox"); db.innerHTML = "";
-  const dc = dungeonCard(mySeat, me.dungeon, true); if (dc) db.append(dc);
+  // (your Undercity card: at the long table on your own mat, beside your graveyard, where everyone else's sits on
+  // theirs; elsewhere in your panel)
+  const db = $("#dungeonBox"); db.innerHTML = ""; $("#myFrame .dungeon")?.remove();
+  const dc = dungeonCard(mySeat, me.dungeon, true);
+  if (dc && $("#play").classList.contains("lt") && $("#myFrame")) { dc.classList.add("p-dun"); $("#myFrame").append(dc); }
+  else if (dc) db.append(dc);
 }
 let lastAtMe = 0;
 // The combat bar, while creatures are attacking: who's attacking whom (the arrows show which creature)
@@ -5131,14 +5155,22 @@ function roomEffect(room){
                  trap:["Pick the player", () => pickPlayer("Trap!: who loses 5 life?", livePlayers(), t => groupEffect("lose", 5, [t], "Trap!"))] }[room];
   setTimeout(() => openModal(r.name, el("p", { textContent:r.text }), [{ label:doIt ? "I'll do it myself" : "OK" }, ...(doIt ? [{ label:doIt[0], primary:true, fn:doIt[1] }] : [])]), 60);
 }
+/* The Undercity card itself (Scryfall's picture of the real card), with a gold frame on the room you're in. Each room
+   is also a spot to point at for its text. Where each room sits on the card, as a share of it: left, top, right, bottom */
+const UC_IMG = "https://cards.scryfall.io/normal/front/2/c/2c65185b-6cf0-451d-985e-56aa45d9a57d.jpg";
+const UC_BOX = { entrance:[8.2, 19.8, 93, 30.6], forge:[8.2, 31, 49.9, 41.8], well:[50.6, 31, 93, 41.8], trap:[8.2, 42.2, 39.4, 57.4], arena:[40.2, 42.2, 60.3, 57.4],
+  stash:[61, 42.2, 93, 57.4], archives:[8.2, 57.7, 49.9, 72.8], catacombs:[50.6, 57.7, 93, 72.8], throne:[8.2, 73.2, 93, 91.5] };
 function dungeonCard(seat, d, mine){
   const room = d?.room || "", has = table.initiative === seat;
   if (!room && !has) return null;
-  const box = el("div", { className:"dungeon" + (mine ? " mine" : ""), role:"group", ariaLabel:`${seat === mySeat ? "Your" : nm(seat) + "'s"} Undercity${room ? ": " + UNDERCITY[room].name : ""}` });
-  box.append(el("div", { className:"dhead" }, el("span", { textContent:"Undercity" }), has ? el("span", { className:"dinit", title:"Has the initiative: ventures into the Undercity each upkeep", textContent:"🗝 Initiative" }) : null));
-  for (const row of UC_ROWS) box.append(el("div", { className:"drow" }, ...row.map(k => el("span", {
-    className:"droom" + (k === room ? " here" : ""), title:`${UNDERCITY[k].name}: ${UNDERCITY[k].text}`, textContent:UNDERCITY[k].name.replace("Throne of the Dead Three", "Throne") }))));
-  box.append(el("div", { className:"dfoot", textContent:room === "throne" ? `Completed${d.done > 1 ? ` (${d.done} times)` : ""}` : room ? `In: ${UNDERCITY[room].name}` : "Not in yet" }));
+  const box = el("div", { className:"dungeon uc" + (mine ? " mine" : ""), role:"group", ariaLabel:`${seat === mySeat ? "Your" : nm(seat) + "'s"} Undercity${room ? ": " + UNDERCITY[room].name : ""}` });
+  box.append(el("img", { className:"ucimg", src:UC_IMG, alt:"Undercity", draggable:false }));
+  for (const k of Object.keys(UC_BOX)) {
+    const [l, t, r, b] = UC_BOX[k], sp = el("span", { className:"droom" + (k === room ? " here" : ""), title:`${UNDERCITY[k].name}: ${UNDERCITY[k].text}`, textContent:UNDERCITY[k].name });
+    Object.assign(sp.style, { left:`${l}%`, top:`${t}%`, width:`${r - l}%`, height:`${b - t}%` }); box.append(sp);
+  }
+  if (has) box.append(el("span", { className:"dinit", title:"Has the initiative: ventures into the Undercity each upkeep", textContent:"🗝 Initiative" }));
+  box.append(el("span", { className:"dfoot", textContent:room === "throne" ? `Completed${d.done > 1 ? ` (${d.done} times)` : ""}` : room ? `In: ${UNDERCITY[room].name}` : "Not in yet" }));
   if (mine) { const b = el("button", { className:"btn small", textContent:"Venture", title:"Venture into the Undercity (when a card or the initiative says to)" }); b.onclick = () => venture(""); box.append(b); }
   return box;
 }
@@ -5258,7 +5290,7 @@ $("#helpBtn").onclick = () => {
     el("p", { innerHTML:"<b>Out of the game:</b> at 0 life (or the poison or commander damage limit) you're asked whether you're out, and <b>Concede</b> is always there. Players who are out are skipped in turn order." }),
     el("p", { innerHTML:"<b>House rules</b> (friendly mulligans, starting life, table agreements) are picked before the first game. <b>Monarch...</b> tracks the monarch, the initiative, and day and night. In 60-card games, <b>Sideboard</b> swaps cards between games. The lobby checks your deck against the format." }),
     el("p", { innerHTML:"<b>Combat</b>: everything is by hand, as at a real table. On your turn, <b>Go to combat</b> in the middle of the table outlines every other player's mat; drag each attacker onto the mat of the player it attacks (or onto a planeswalker or battle), then <b>Send the attack</b>: that marks them and draws their arrows for everyone, and nothing else. The player attacked sees who's coming; to block, right-click an attacker and pick <b>Block it with</b>. Tap your creatures, change life totals and move what died yourselves, then <b>End combat</b>. Nothing untaps or draws for you at the start of your turn. Right-click a card for <b>Buffs (not counters)</b>. Creatures fighting each other is up to you. Arrows clear when the turn passes, or with <b>Clear arrows</b>. <b>Roll dice</b> has every die. Right-click your library, graveyard or exile for everything cards do to them. Basic lands of one kind stack: click a stack to tap one, right-click for more. The clocks at the top count the game and the turn; <b>House rules</b> can set a turn time limit." }),
-    el("p", { innerHTML:"<b>Undo</b> (or Ctrl+Z) takes back your last moves. On a wide screen every tool is a button to the left of the table (U untaps everything, Ctrl+Z undoes) and the log and chat stay open on the right; otherwise they're in the <b>Table</b> and <b>Game</b> menus and <b>Log &amp; chat</b> at the top, and new lines pop up for a few seconds at the bottom left. Click an empty part of another player's battlefield (or <b>Zoom in</b>) to see it up close; click again or press Esc to go back. Anyone can watch a table by ticking <b>Just watch</b> in the lobby." }),
+    el("p", { innerHTML:"Ctrl+Z takes back your last moves. On a wide screen every tool is a button to the left of the table (U untaps everything, Ctrl+Z undoes) and the log and chat stay open on the right; otherwise they're in the <b>Table</b> and <b>Game</b> menus and <b>Log &amp; chat</b> at the top, and new lines pop up for a few seconds at the bottom left. Click an empty part of another player's battlefield (or <b>Zoom in</b>) to see it up close; click again or press Esc to go back. Anyone can watch a table by ticking <b>Just watch</b> in the lobby." }),
     el("h3", { textContent:"Settings" }),
     s("hoverPop", "Enlarge a card when I point at it"),
     s("logPop", "Pop up new log and chat lines for a few seconds while the log is closed"),
