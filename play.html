@@ -122,6 +122,12 @@ body.nomotion .lobbybg i{translate:0 -60vh}
 .dtile .txt{display:flex;flex-direction:column;gap:3px;padding:9px 11px}
 .dtile .txt b{font-size:15px}
 .dtile .txt small{font-size:12px;color:var(--muted)}
+.dwrap .bkbadge{position:absolute;left:6px;top:6px;z-index:1;pointer-events:none;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;border:1px solid var(--felt-edge);background:rgba(15,9,30,.86);color:var(--parchment);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.dwrap .bkbadge.b1,.dwrap .bkbadge.b2{border-color:#5a9a52;color:#bfe8b6}
+.dwrap .bkbadge.b3{border-color:var(--brass);color:var(--brass)}
+.dwrap .bkbadge.b4{border-color:#ff9d6b;color:#ffc6a6}
+.dwrap .bkbadge.b5{border-color:var(--danger);color:var(--danger)}
+.dwrap .bkbadge.wait{opacity:.7;font-weight:600}
 .dtile.new .art{display:grid;place-items:center;font-size:30px;color:var(--brass);background:rgba(0,0,0,.2)}
 .editor{margin-top:6px}
 .editor>summary{cursor:pointer;color:var(--muted);font-size:13.5px;margin-bottom:8px}
@@ -1318,8 +1324,21 @@ const artCache = new Map();  // card name -> art url
 // The card whose art each saved deck shows (deck name -> card name); by default its commander, or its first card
 const thumbs = (() => { try { return JSON.parse(store.get("kt-dig-thumbs", "{}")) || {}; } catch { return {}; } })();
 const saveThumbs = () => store.set("kt-dig-thumbs", JSON.stringify(thumbs));
-// (a card's art, in the printing the decklist names if it gives one)
-const artUrl = (name, print) => `${SCRY}/cards/named?exact=${encodeURIComponent(name.split(" // ")[0])}${print?.set ? `&set=${encodeURIComponent(print.set)}` : ""}&format=image&version=art_crop`;
+/* A card's art, in the printing the decklist names: by set and collector number when the line gives both ("(MSH) 401"),
+   since a set can hold several printings of a card (a showcase or borderless one besides the regular one) and a
+   lookup by name within the set gets Scryfall's usual one. artUrls lists the picks best first: the exact printing,
+   then the card by name in that set, then the card by name. */
+const artByName = (name, set) => `${SCRY}/cards/named?exact=${encodeURIComponent(name.split(" // ")[0])}${set ? `&set=${encodeURIComponent(set)}` : ""}&format=image&version=art_crop`;
+const artUrls = (name, print) => [...new Set([
+  ...(print?.set && print.num ? [`${SCRY}/cards/${encodeURIComponent(print.set)}/${encodeURIComponent(print.num)}?format=image&version=art_crop`] : []),
+  ...(print?.set ? [artByName(name, print.set)] : []), artByName(name)])];
+const artUrl = (name, print) => artUrls(name, print)[0];
+// (shows the first of the picks that loads: a collector number Scryfall doesn't have falls back to the next)
+function showArt(urls, set){
+  const [u, ...rest] = urls; set(u);
+  if (!rest.length) return;
+  const probe = new Image(); probe.onerror = () => showArt(rest, set); probe.src = u;
+}
 function pickArt(deckName){
   const d = parseDeck(decks[deckName] || ""), names = [...new Set([...d.cmdrs, ...d.main.map(x => x.name), ...d.side.map(x => x.name)])];
   const grid = el("div", { className:"artgrid" }), filter = el("input", { type:"search", placeholder:"Find a card", ariaLabel:"Find a card", style:"width:100%;margin-bottom:10px" });
@@ -1327,7 +1346,7 @@ function pickArt(deckName){
     const q = norm(filter.value);
     grid.replaceChildren(...names.filter(n => !q || norm(n).includes(q)).map(n => {
       const b = el("button", { type:"button", className:"artpick" + ((thumbs[deckName] || deckSummary(decks[deckName]).lead) === n ? " on" : ""), title:`Use ${n}'s art` },
-        el("img", { src:artUrl(n, d.prints?.[n]), alt:"", loading:"lazy" }), el("span", { textContent:n }));
+        artImg(artUrls(n, d.prints?.[n])), el("span", { textContent:n }));
       b.onclick = () => { thumbs[deckName] = n; saveThumbs(); closeModal(); drawGallery(); toast(`${deckName} shows ${n}'s art.`); };
       return b;
     }));
@@ -1337,6 +1356,50 @@ function pickArt(deckName){
     [{ label:"Back to the commander's art", fn:() => { delete thumbs[deckName]; saveThumbs(); drawGallery(); } }, { label:"Cancel" }]);
   setTimeout(() => filter.focus(), 50);
 }
+function artImg(urls){
+  const img = el("img", { src:urls[0], alt:"", loading:"lazy" }); let k = 0;
+  img.onerror = () => { if (++k < urls.length) img.src = urls[k]; };
+  return img;
+}
+/* Each saved Commander deck's bracket on its tile, so you can see at a glance what each deck is. It's the same estimate
+   the deck check gives (deckBracket), kept in browser storage with a fingerprint of the list, and worked out again
+   (one deck at a time, in the background) only when the list changes. */
+const brackets = (() => { try { return JSON.parse(store.get("kt-dig-brackets", "{}")) || {}; } catch { return {}; } })();
+const listKey = t => { let h = 0; for (const ch of String(t).trim()) h = (h * 31 + ch.codePointAt(0)) | 0; return `${String(t).trim().length}:${h}`; };
+const isCmdrDeck = sm => sm.cmdr || sm.n >= 98;
+const bracketOf = n => { const x = brackets[n]; return x && decks[n] && x.k === listKey(decks[n]) ? x : null; };
+function keepBracket(text, br){
+  let ch = false;
+  for (const [n, t] of Object.entries(decks)) if (t.trim() === String(text).trim()) { brackets[n] = { k:listKey(t), b:br.b, name:br.name, why:br.why }; ch = true; }
+  for (const n of Object.keys(brackets)) if (!decks[n]) { delete brackets[n]; ch = true; }
+  if (ch) { store.set("kt-dig-brackets", JSON.stringify(brackets)); drawBadges(); }
+}
+function badgeFor(n){
+  const sm = deckSummary(decks[n]); if (!isCmdrDeck(sm)) return null;
+  const x = bracketOf(n);
+  return x ? el("span", { className:`bkbadge b${x.b}`, textContent:`Bracket ${x.b}`, title:`Bracket ${x.b}: ${x.name}. Because it has ${x.why}. (An estimate from the list.)` })
+    : el("span", { className:"bkbadge wait", textContent:"Bracket ...", title:"Working out this deck's bracket" });
+}
+function drawBadges(){
+  document.querySelectorAll("#deckGallery .dwrap[data-deck]").forEach(w => { w.querySelector(".bkbadge")?.remove(); const bg = badgeFor(w.dataset.deck); if (bg) w.prepend(bg); });
+}
+let bracketRun = null;
+function fillBrackets(){
+  if (bracketRun) return bracketRun;
+  bracketRun = (async () => {
+    await combosReady;
+    for (let tries = 0; tries < 50; tries++) {
+      const n = Object.keys(decks).sort().find(n => isCmdrDeck(deckSummary(decks[n])) && !bracketOf(n) && !fillBrackets.skip.has(listKey(decks[n])));
+      if (!n) break;
+      const text = decks[n], r = await resolveDeck(parseDeck(text));
+      if (r.unreachable) break;  // (Scryfall busy: tried again next time the gallery shows)
+      if (!r.main.length && !r.cmdrs.length) { fillBrackets.skip.add(listKey(text)); continue; }
+      keepBracket(text, deckBracket([...r.main, ...r.cmdrs]));
+    }
+  })().catch(() => {}).finally(() => { bracketRun = null; drawBadges(); });
+  return bracketRun;
+}
+fillBrackets.skip = new Set();
 function deckSummary(text){
   const d = parseDeck(text), n = d.main.reduce((a, x) => a + x.n, 0) + d.cmdrs.length;
   const lead = d.cmdrs[0] || [...d.main].sort((a, b) => a.n - b.n)[0]?.name || "";
@@ -1348,21 +1411,25 @@ function drawGallery(){
   Object.keys(decks).sort().forEach((n, i) => {
     const sm = deckSummary(decks[n]), art = el("span", { className:"art" }), lead = thumbs[n] || sm.lead;
     if (lead) {
-      const url = artUrl(lead, parseDeck(decks[n]).prints?.[lead]);
-      if (artCache.get(lead) === url) art.style.backgroundImage = `url("${url}")`;
-      else setTimeout(() => { artCache.set(lead, url); art.style.backgroundImage = `url("${url}")`; }, 400 * i);
+      const urls = artUrls(lead, parseDeck(decks[n]).prints?.[lead]), key = `${lead}|${urls[0]}`, set = u => { art.style.backgroundImage = `url("${u}")`; };
+      if (artCache.has(key)) set(artCache.get(key));
+      else setTimeout(() => showArt(urls, u => { artCache.set(key, u); set(u); }), 400 * i);
     }
     const b = el("button", { type:"button", className:"dtile" + ($("#deckName").value === n && $("#deckIn").value === decks[n] ? " on" : ""), title:`Play ${n}` }, art,
-      el("span", { className:"txt" }, el("b", { textContent:n }), el("small", { textContent:sm.cmdr ? `Commander: ${sm.cmdrs.join(" and ")}` : "60-card or other" }), el("small", { textContent:`${sm.n} cards` })));
+      el("span", { className:"txt" }, el("b", { textContent:n }), el("small", { textContent:sm.cmdr ? `Commander: ${sm.cmdrs.join(" and ")}` : isCmdrDeck(sm) ? "Commander deck" : "60-card or other" }), el("small", { textContent:`${sm.n} cards` })));
     b.onclick = () => { $("#savedSel").value = n; $("#deckIn").value = decks[n]; $("#deckName").value = n; loaded = null; checkDeck(); drawGallery(); renderReady(); };
     const ch = el("button", { type:"button", className:"artbtn", textContent:"Change art", title:`Pick which card's art ${n} shows`, ariaLabel:`Change the art for ${n}` });
     ch.onclick = () => pickArt(n);
-    g.append(el("div", { className:"dwrap" }, b, ch));
+    const bg = badgeFor(n);
+    const w = el("div", { className:"dwrap" }, bg, b, ch); w.dataset.deck = n;
+    g.append(w);
   });
   const add = el("button", { type:"button", className:"dtile new", title:"Paste a new decklist" }, el("span", { className:"art", textContent:"+" }),
     el("span", { className:"txt" }, el("b", { textContent:"New deck" }), el("small", { textContent:"Paste a list from Moxfield, Archidekt..." })));
   add.onclick = () => { $("#savedSel").value = ""; $("#deckIn").value = ""; $("#deckName").value = ""; loaded = null; $("#deckInfo").textContent = ""; $("#deckEditor").open = true; $("#deckIn").focus(); drawGallery(); renderReady(); };
   g.append(add);
+  // (after the page has set up, and the tiles' art has had its turn with Scryfall)
+  if (Object.keys(decks).some(n => isCmdrDeck(deckSummary(decks[n])) && !bracketOf(n))) setTimeout(fillBrackets, 1500);
 }
 fillSaved();
 $("#savedSel").onchange = e => { const n = e.target.value; if (!n) return; $("#deckIn").value = decks[n]; $("#deckName").value = n; loaded = null; checkDeck(); drawGallery(); renderReady(); };
@@ -1463,8 +1530,9 @@ function showDeck(){
   if (probs.length) info.append(el("div", { className:"bad", textContent:"Deck check:" }), problemList(probs));
   else info.append(el("div", { className:"good", textContent:`Deck check: no problems found for ${FORMATS[fmt].cmdr ? FORMATS[fmt].short : LEGAL_FMTS[$("#legalSel").value] || "60-card play"}.` }));
   if (FORMATS[fmt].cmdr && !loaded.cmdrs.length) info.append(el("div", { className:"hint", textContent:"Colors are checked once you choose your commander (you're asked when you sit down)." }));
+  const br = deckBracket([...loaded.main, ...loaded.cmdrs]);
+  if (loaded.text) keepBracket(loaded.text, br);  // (a saved deck's tile shows its bracket too)
   if (FORMATS[fmt].cmdr) {
-    const br = deckBracket([...loaded.main, ...loaded.cmdrs]);
     info.append(el("div", { className:"bracket", title:"Commander Brackets (December 2026 update). An estimate from the list: talk it over with your table." },
       el("b", { className:`bk b${br.b}`, textContent:`Bracket ${br.b}: ${br.name}` }), el("span", { textContent:` Because it has ${br.why}.${br.note ? " " + br.note : ""}` })));
   }
