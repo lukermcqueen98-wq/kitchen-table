@@ -29,6 +29,11 @@ test("digital table: everyone sees each other's pointer live, on the same spot o
   const [x, y] = await center(onA); await a.mouse.move(x - 5, y - 5); await a.mouse.move(x, y, { steps:4 });
   const ptr = b.locator(".peerptr:not(.gone)");
   await expect(ptr).toHaveCount(1, { timeout:5000 }); await expect(ptr.locator(".who")).toHaveText("Luke");
+  // (the rune arrowhead, in Luke's seat color: the same color as the name beside it)
+  const [fill, plate] = await ptr.evaluate(e => [e.querySelector("svg path").getAttribute("fill"), getComputedStyle(e.querySelector(".who")).backgroundColor]);
+  expect(fill).toMatch(/^#[0-9a-f]{6}$/i); expect(plate).toBe(`rgb(${[1, 3, 5].map(i => parseInt(fill.slice(i, i + 2), 16)).join(", ")})`);
+  expect(await ptr.evaluate(e => e.querySelector("svg path").getAttribute("d"))).toBe("M2 2L25 10.5L15.2 15.2L10.5 25Z");
+  if (process.env.SHOT) await b.screenshot({ path:`${process.env.SHOT}-ptr.png`, clip:{ ...(await ptr.boundingBox()), x:(await ptr.boundingBox()).x - 30, y:(await ptr.boundingBox()).y - 30, width:180, height:110 } });
   await expect.poll(async () => inside(onB, (await ptr.boundingBox()) ? [(await ptr.boundingBox()).x, (await ptr.boundingBox()).y] : [0, 0])).toBe(true);
   // Off the mats (the middle of the table), his pointer isn't shown
   const [mx, my] = await center(a.locator("#side .lifebox")); await a.mouse.move(mx, my, { steps:3 });
