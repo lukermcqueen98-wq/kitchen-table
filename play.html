@@ -792,13 +792,22 @@ body.attacked #myFrame{outline:3px solid var(--danger);outline-offset:-3px;box-s
 .hitfly.trample{box-shadow:0 0 0 2px #ffb347,0 0 24px rgba(255,140,40,.8),0 10px 26px rgba(0,0,0,.65)}
 .burst{position:fixed;z-index:79;width:110px;height:110px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,220,140,.95),rgba(255,120,40,.6) 40%,transparent 70%)}
 .hitnum{position:fixed;z-index:81;font:800 30px/1 var(--serif);color:var(--danger);text-shadow:0 2px 8px #000;pointer-events:none}
-/* (the shuffle riffle: the deck splits into two halves that fan apart and snap back together) */
-.riffling{position:relative}
-.riffling .card.back{animation:riffleA .9s ease-in-out var(--rd,0s) both}
+/* (the shuffle riffle, about a second and a half: the deck lifts with a glow, splits into two halves that swing well
+   apart, riffles back together in three quick passes, and squares up) */
+.riffling{position:relative;z-index:6;animation:riffleGlow 1.5s ease-in-out var(--rd,0s) both}
+.riffling .card.back{animation:riffleA 1.5s cubic-bezier(.35,.05,.3,1) var(--rd,0s) both}
 .riffling::after{content:"";position:absolute;z-index:3;pointer-events:none;width:var(--pw,54px);aspect-ratio:63/88;left:50%;top:3px;margin-left:calc(var(--pw,54px) / -2);
-  border-radius:4.75%/3.5%;background:#1a1208 url(card-back.jpg) center/100% 100% no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.6);animation:riffleB .9s ease-in-out var(--rd,0s) both}
-@keyframes riffleA{0%,100%{transform:none}20%{transform:translateX(-38%) rotate(-10deg)}45%{transform:translateX(-30%) rotate(-6deg)}70%{transform:translateX(-8%) rotate(-2deg)}}
-@keyframes riffleB{0%{opacity:0;transform:none}10%{opacity:1}20%{transform:translateX(38%) rotate(10deg)}45%{transform:translateX(30%) rotate(6deg)}70%{transform:translateX(8%) rotate(2deg)}90%{opacity:1}100%{opacity:0;transform:none}}
+  border-radius:4.75%/3.5%;background:#1a1208 url(card-back.jpg) center/100% 100% no-repeat;box-shadow:0 4px 12px rgba(0,0,0,.65);animation:riffleB 1.5s cubic-bezier(.35,.05,.3,1) var(--rd,0s) both}
+/* (the library sits at the edge of its mat, so both halves swing inward, onto the mat, where they can be seen: one half
+   out to the left, the other lifted beside it; they riffle together over the gap, and the deck slides home) */
+@keyframes riffleA{0%,100%{transform:none}12%{transform:translate(-10%,-8%) scale(1.08)}28%{transform:translate(-125%,-4%) rotate(-14deg) scale(1.1)}
+  40%{transform:translate(-95%,-6%) rotate(-8deg) scale(1.1)}50%{transform:translate(-118%,-4%) rotate(-12deg) scale(1.1)}60%{transform:translate(-90%,-6%) rotate(-6deg) scale(1.08)}
+  72%{transform:translate(-62%,-4%) rotate(-2deg) scale(1.06)}88%{transform:translate(-8%,-1%) scale(1.02)}}
+@keyframes riffleB{0%{opacity:0;transform:none}10%{opacity:1;transform:translate(-4%,-10%) scale(1.08)}28%{transform:translate(-12%,-12%) rotate(12deg) scale(1.1)}
+  40%{transform:translate(-36%,-8%) rotate(6deg) scale(1.1)}50%{transform:translate(-16%,-10%) rotate(10deg) scale(1.1)}60%{transform:translate(-40%,-8%) rotate(5deg) scale(1.08)}
+  72%{transform:translate(-62%,-4%) rotate(1deg) scale(1.06)}88%{opacity:1;transform:translate(-8%,-1%) scale(1.02)}100%{opacity:0;transform:none}}
+@keyframes riffleGlow{0%,100%{filter:none}20%,80%{filter:drop-shadow(0 0 10px rgba(255,207,90,.75))}}
+body.nomotion .riffling,body.nomotion .riffling .card.back,body.nomotion .riffling::after{animation:none}
 .oframe{display:contents}
 .hubring{position:relative;height:min(100%,210px);aspect-ratio:1;border-radius:50%;border:2px dashed var(--felt-edge);display:flex;align-items:center;justify-content:center}
 .hubmid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;max-width:62%}
@@ -2187,7 +2196,7 @@ function startGame(){
   for (let i = order.length - 1; i > 0; i--) { const j = rnd(i + 1) - 1; [order[i], order[j]] = [order[j], order[i]]; }
   const first = order[0];
   changeTable({ started:true, gameId:uid(), turnSeat:first, firstSeat:first, order, turnNum:1, phase:0, startAt:Date.now(), monarch:0, initiative:0, day:"", spells:0, turnAt:Date.now(), round:1 });
-  const msg = `A new game started. Turn order (chosen at random): ${order.map(nm).join(", ")}. ${nm(first)} goes first. House rules: ${rulesSummary()}.`; log(msg); broadcast({ type:"log", text:msg });
+  const msg = `A new game started. Turn order (chosen at random): ${order.map(nm).join(", ")}. ${nm(first)} goes first. Everyone's library is shuffled and 7 cards are dealt. House rules: ${rulesSummary()}.`; log(msg); broadcast({ type:"log", text:msg });
 }
 /* Game records: kept in each player's browser, and shown under Stats (wins per player, deck and commander, game
    length, and how often the first player wins) */
@@ -2342,6 +2351,26 @@ function chime(){
 /* Sound cues (Help to turn off): your turn, being attacked, being targeted, and chat */
 const CUES = { turn:[[660, 0], [880, 0.16]], attack:[[392, 0], [330, 0.15], [392, 0.3]], target:[[988, 0], [740, 0.12]], chat:[[1046, 0]] };
 const cues = [];  // (for tests)
+/* The sound of a riffle shuffle, made on the spot: two quick runs of soft card flicks (filtered noise, a few dozen
+   ticks that speed up), then the bridge as the halves square up */
+function shuffleSound(){
+  if (!settings.sounds || me?.watch) return;
+  cues.push("shuffle");
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime + 0.02, sr = audioCtx.sampleRate;
+    const buf = audioCtx.createBuffer(1, Math.floor(sr * 0.03), sr), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.004));
+    const out = audioCtx.createBiquadFilter(); out.type = "bandpass"; out.frequency.value = 3200; out.Q.value = 0.8; out.connect(audioCtx.destination);
+    const tick = (t, v) => { const s = audioCtx.createBufferSource(), g = audioCtx.createGain(); s.buffer = buf; s.playbackRate.value = 0.85 + Math.random() * 0.4; g.gain.value = v; s.connect(g); g.connect(out); s.start(t); };
+    for (const [start, n, len] of [[0.12, 26, 0.42], [0.66, 22, 0.34]]) for (let k = 0; k < n; k++) { const f = k / n; tick(t0 + start + len * (1 - Math.pow(1 - f, 1.6)), 0.22 + 0.25 * Math.sin(Math.PI * f)); }
+    // (the bridge: a soft lower whoosh)
+    const nb = audioCtx.createBuffer(1, Math.floor(sr * 0.35), sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const s = audioCtx.createBufferSource(), lp = audioCtx.createBiquadFilter(), g = audioCtx.createGain(); s.buffer = nb; lp.type = "lowpass"; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t0 + 1.08); g.gain.exponentialRampToValueAtTime(0.16, t0 + 1.18); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.42);
+    s.connect(lp); lp.connect(g); g.connect(audioCtx.destination); s.start(t0 + 1.08); s.stop(t0 + 1.45);
+  } catch {}
+}
 function cue(kind){
   if (!settings.sounds || me?.watch) return;
   cues.push(kind);
@@ -2925,15 +2954,15 @@ function sizeBoards(){
   requestAnimationFrame(placeSides);
 }
 addEventListener("resize", () => requestAnimationFrame(sizeBoards));
-/* A shuffle: the player's library pile riffles (its two halves fan apart and snap back) on every screen, when their
-   shuffle count goes up */
+/* A shuffle: the player's library pile riffles (its two halves fan apart and snap back) on every screen, with the
+   sound of a riffle, when their shuffle count goes up */
 const seenShuffles = {}, riffleUntil = {};
 function riffle(seat, n, pileEl){
   if (!pileEl) return;
-  if (seenShuffles[seat] !== undefined && n > seenShuffles[seat]) riffleUntil[seat] = Date.now() + 900;
+  if (seenShuffles[seat] !== undefined && n > seenShuffles[seat]) { riffleUntil[seat] = Date.now() + 1500; shuffleSound(); }
   seenShuffles[seat] = n;
   const left = (riffleUntil[seat] || 0) - Date.now();
-  if (left > 0) { pileEl.classList.add("riffling"); pileEl.style.setProperty("--rd", `${(900 - left) / -1000}s`); setTimeout(() => pileEl.classList.remove("riffling"), left); }
+  if (left > 0) { pileEl.classList.add("riffling"); pileEl.style.setProperty("--rd", `${(1500 - left) / -1000}s`); setTimeout(() => pileEl.classList.remove("riffling"), left); }
 }
 function render(){
   if (!me) return;
@@ -4147,7 +4176,7 @@ function searchLib(){
   }
   input.oninput = draw_;
   draw_();
-  openModal("Search your library", el("div", {}, input, el("div", { style:"height:8px" }), list), [{ label:"Stop searching (shuffle)", fn:() => { shuffle(me.zones.lib); say("searched their library and shuffled."); changed(); } }]);
+  openModal("Search your library", el("div", {}, input, el("div", { style:"height:8px" }), list), [{ label:"Stop searching (shuffle)", fn:() => { shuffle(me.zones.lib); say("searched their library and shuffled."); changed(); } }], { closable:false });  // (a search always ends in a shuffle)
 }
 /* Changing power/toughness: "until end of turn" (Giant Growth: gone when the turn ends) or lasting (an anthem, an
    Aura). d = { eot:[power, toughness], mod:[power, toughness] }, the change to make. */
@@ -4695,13 +4724,13 @@ function mulligan(n){
   if (friendly) body.append(el("p", { className:"good", textContent:`Friendly mulligan: this hand has ${lands} land${lands === 1 ? "" : "s"}, so a mulligan is free.` }));
   body.append(cardGrid(me.zones.hand, null));
   const sb = !FORMATS[table.fmt].cmdr && sideIds.length && n === 0 ? [{ label:"Sideboard first", fn:() => sideboardDialog(() => {
-    me.zones.lib = shuffle([...deckIds, ...cmdrFromDeck].map(id => newCard(id))); me.zones.hand = []; draw(7, true); withoutUndo(changed); mulligan(0);
+    me.zones.lib = shuffle([...deckIds, ...cmdrFromDeck].map(id => newCard(id))); me.zones.hand = []; draw(7, true); say("sideboarded, shuffled their library and drew a new hand."); withoutUndo(changed); mulligan(0);
   }, () => mulligan(0)) }] : [];
   openModal("Keep this hand?", body, [...sb,
     { label:"Mulligan", fn:() => {
       me.zones.lib.push(...me.zones.hand.splice(0)); shuffle(me.zones.lib); draw(7, true);
-      if (friendly) { say(`took a free mulligan (friendly mulligan: ${lands} land${lands === 1 ? "" : "s"}).`); mulligan(n); }
-      else { say(`took a mulligan (${n + 1}).`); mulligan(n + 1); }
+      if (friendly) { say(`shuffled their hand into their library and took a free mulligan (friendly mulligan: ${lands} land${lands === 1 ? "" : "s"}).`); mulligan(n); }
+      else { say(`shuffled their hand into their library and took a mulligan (${n + 1}).`); mulligan(n + 1); }
     } },
     { label:"Keep", primary:true, fn:() => {
       if (!bottomCount) { say(`kept ${me.zones.hand.length} cards.`); afterKeep(); return; }
@@ -4899,7 +4928,7 @@ $("#helpBtn").onclick = () => {
     s("hoverPop", "Enlarge a card when I point at it"),
     s("logPop", "Pop up new log and chat lines for a few seconds while the log is closed"),
     s("stackLands", "Stack basic lands of the same kind (click a stack to tap one, right-click for more)"),
-    s("sounds", "Sounds: my turn, being attacked, being targeted, and chat"),
+    s("sounds", "Sounds: my turn, being attacked, being targeted, shuffles, and chat"),
     s("turnAlert", "Alert me (a chime and a notification) when my turn starts and this tab is in the background")));
 };
 function chatLine(who, text, seat){

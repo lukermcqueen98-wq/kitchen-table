@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { launchBrowser, newPlayer, settle } from "../support/players.mjs";
 import { BASE } from "../support/global-setup.mjs";
 
-test("digital table: shuffling riffles the library, on your screen and on everyone else's", async () => {
+test("digital table: shuffling riffles the library with a sound, on your screen and on everyone else's, and a search always shuffles", async () => {
   test.setTimeout(120000);
   const browser = await launchBrowser(); const [a, b] = [await newPlayer(browser), await newPlayer(browser)];
   let room = "";
@@ -23,6 +23,21 @@ test("digital table: shuffling riffles the library, on your screen and on everyo
   await expect(b.locator(".opp .p-lib")).toHaveClass(/\briffling\b/);
   await expect(a.locator("#libPile")).not.toHaveClass(/\briffling\b/, { timeout:3000 });
   await expect(b.locator(".opp .p-lib")).not.toHaveClass(/\briffling\b/, { timeout:3000 });
+  // ...with the sound of a riffle on both screens, and the log says so
+  expect(await a.evaluate(() => ktPlay.cues.filter(c => c === "shuffle").length)).toBeGreaterThan(0);
+  await expect.poll(() => b.evaluate(() => ktPlay.cues.filter(c => c === "shuffle").length)).toBeGreaterThan(0);
+  await expect(b.locator("#log")).toContainText("Luke shuffled their library.");
+  // Searching the library always ends in a shuffle: Escape and clicking outside don't close the search
+  await a.locator("#libPile").click({ button:"right" });
+  await a.getByRole("menuitem", { name:/^Search/ }).first().click();
+  await expect(a.locator(".modal-card h2")).toHaveText("Search your library");
+  await a.keyboard.press("Escape"); await a.mouse.click(5, 5);
+  await expect(a.locator(".modal-card h2")).toHaveText("Search your library");
+  const n = await b.evaluate(() => ktPlay.players[1]?.shuffles || 0);
+  await a.locator(".modal").getByRole("button", { name:"Stop searching (shuffle)" }).click();
+  await expect(b.locator("#log")).toContainText("Luke searched their library and shuffled.");
+  await expect.poll(() => b.evaluate(() => ktPlay.players[1]?.shuffles || 0)).toBe(n + 1);
+  await expect(b.locator(".opp .p-lib")).toHaveClass(/\briffling\b/);
   expect([...a.errors, ...b.errors]).toEqual([]);
   await browser.close();
 });
