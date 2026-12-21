@@ -228,8 +228,8 @@ body.nomotion :is(.pile,.opile).searching{animation:none}
 /* Everyone else's pointer, live: an arrow in their seat's color with their name; with the card they're dragging */
 .peerptr{position:fixed;left:0;top:0;z-index:85;pointer-events:none;transition:translate .08s linear,opacity .25s;opacity:1}
 .peerptr.gone{opacity:0}
-.peerptr svg{position:relative;z-index:2;display:block;width:22px;height:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
-.peerptr .who{position:absolute;z-index:3;left:16px;top:18px;padding:1px 7px;border-radius:999px;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.peerptr svg{position:relative;z-index:2;display:block;width:26px;height:26px;margin:-2px 0 0 -2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.peerptr .who{position:absolute;z-index:3;left:17px;top:19px;padding:1px 7px;border-radius:999px;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .peerptr .pcard{position:absolute;z-index:1;left:-20px;top:-30px;width:var(--pw2,64px);aspect-ratio:63/88;border-radius:5px;background:#1a1208 url(card-back.jpg) center/cover;box-shadow:0 12px 26px rgba(0,0,0,.6);rotate:-4deg;opacity:.92}
 body.nomotion :is(main#play.lt::after,header .tlogo .c1,header .tlogo .c2,.opp.turn .oframe,#me.turn #myFrame){animation:none}
 header .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -520,7 +520,7 @@ body.nomotion .sheen{animation:none !important}
 /* The back of a card: library piles and face-down cards */
 .card.back,.card.fd{background:#1a1208 url(card-back.jpg) center/100% 100% no-repeat}
 .card.mine{cursor:grab}
-.card.dragging{opacity:.35}
+.card.dragging{visibility:hidden}  /* (a card you've picked up: it's in your hand, under the pointer, not left behind) */
 #bf,.obf{isolation:isolate}  /* (attachments sit behind their card but in front of the battlefield) */
 .pinged{animation:ping 2.5s ease-out}
 @keyframes ping{0%,40%{box-shadow:0 0 0 4px #ff6b4a,0 0 22px 6px rgba(255,107,74,.7)}100%{box-shadow:none}}
@@ -555,7 +555,7 @@ body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--bra
 #arrows path.blockline{stroke-width:3;stroke-dasharray:7 4}  /* (a block: dashed, in the blocker's color) */
 #combatBar{display:flex;align-items:center;gap:10px;margin:8px 8px 0;padding:4px 10px;border:1px solid var(--brass);border-radius:10px;min-height:36px;background:rgba(0,0,0,.15)}  /* (only while creatures are attacking) */
 #combatNote{font-size:13px}
-.ghost{position:fixed;pointer-events:none;z-index:90;opacity:.9;transform:rotate(-3deg)}
+.ghost{position:fixed;pointer-events:none;z-index:90;transition:none;box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,214,107,.35)}
 
 /* Menus, modals, toast */
 #menu{position:fixed;z-index:80;background:var(--felt-deep);border:1px solid var(--brass);border-radius:10px;padding:4px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.6);max-height:80vh;overflow:auto}
@@ -1901,8 +1901,7 @@ function goOut(why = ""){
   // (the monarch and the initiative go to the player whose turn it is, or the next player; and your turn passes)
   const patch = {}, to = table.turnSeat && table.turnSeat !== mySeat ? table.turnSeat : nextSeat(mySeat);
   if (to !== mySeat) { if (table.monarch === mySeat) patch.monarch = to; if (table.initiative === mySeat) patch.initiative = to; }
-  if (table.turnSeat === mySeat && to !== mySeat) Object.assign(patch, { turnSeat:to, turnNum:table.turnNum + 1, phase:0 });
-  if (Object.keys(patch).length) changeTable(patch);
+  if (!(table.turnSeat === mySeat && passTurn(patch)) && Object.keys(patch).length) changeTable(patch);
   announceLast();
 }
 function announceLast(){
@@ -2294,7 +2293,8 @@ const inTurnOrder = seats => [...seats].sort((a, b) => orderRank(a) - orderRank(
 function seatsAfter(s, seats){ const o = inTurnOrder([...new Set([...seats, s])]), i = o.indexOf(s); return [...o.slice(i + 1), ...o.slice(0, i)]; }
 // The next player in turn order, skipping anyone who's out of the game
 function nextSeat(s){
-  const seats = inTurnOrder(presentSeats()), i = seats.indexOf(s);
+  // (s itself counts for where to start, even when they've left the table, so the turn goes to the one after them)
+  const seats = inTurnOrder([...new Set([...presentSeats(), s])]), i = seats.indexOf(s);
   for (let k = 1; k <= seats.length; k++) { const c = seats[(i + k + seats.length) % seats.length]; if (!isOut(c)) return c; }
   return s;
 }
@@ -2450,20 +2450,31 @@ $("#nextTurn").onclick = () => {
   if (table.turnSeat !== mySeat && !confirm(`It's ${nm(table.turnSeat)}'s turn. Pass it for them?`)) return;
   // (day and night: as the next turn begins, day becomes night if this turn's player cast no spells, and night
   // becomes day if they cast two or more)
-  const pass = () => {
-    const day = table.day;  // (day and night change by hand: Monarch...)
-    const to = nextSeat(table.turnSeat);
-    // (a new round starts when the turn comes back around to the first player)
-    const pos = x => (orderRank(x) - orderRank(table.firstSeat || 1) + 99) % 99, round = (table.round || 1) + (pos(to) <= pos(table.turnSeat) ? 1 : 0);
-    changeTable({ turnSeat:to, turnNum:table.turnNum + 1, phase:0, spells:0, day, turnAt:Date.now(), round });
-  };
-  pass();
+  passTurn();
 };
+// The turn passes to the next player in turn order who's still in the game (players who are out are skipped)
+function passTurn(extra = {}){
+  const from = table.turnSeat, to = nextSeat(from); if (isOut(to)) return false;  // (the last one standing passes to themselves)
+  // (a new round starts when the turn comes back around to the first player)
+  const pos = x => (orderRank(x) - orderRank(table.firstSeat || 1) + 99) % 99, round = (table.round || 1) + (pos(to) <= pos(from) ? 1 : 0);
+  changeTable({ turnSeat:to, turnNum:table.turnNum + 1, phase:0, spells:0, day:table.day, turnAt:Date.now(), round, ...extra });
+  return true;
+}
+/* The turn never waits on a player who's out: they pass it on themselves, but if it lands on them after they've left
+   the table (or as they went out), the first player still in the game passes it on for them, after a moment */
+function skipOutTurn(){
+  const s = table.turnSeat, n = table.turnNum, key = `${s}|${n}`;
+  const due = table.started && me && !me.watch && s && s !== mySeat && isOut(s) && inTurnOrder(presentSeats()).filter(x => !isOut(x))[0] === mySeat;
+  if (!due) { clearTimeout(skipOutTurn.t); skipOutTurn.key = ""; return; }
+  if (skipOutTurn.key === key) return;  // (already waiting on this one: redraws don't restart the wait)
+  clearTimeout(skipOutTurn.t); skipOutTurn.key = key;
+  skipOutTurn.t = setTimeout(() => { skipOutTurn.key = ""; if (table.turnSeat === s && table.turnNum === n && isOut(s) && passTurn()) { const msg = `${nm(s)} is out: their turn is skipped.`; log(msg); broadcast({ type:"log", text:msg }); } }, 1500);
+}
 const nm = s => s === mySeat ? me.name : players[s]?.name || `Seat ${s}`;
 // Your turn begins: untap, draw (not on the very first turn of a two-player game), and reset the land count and mana
 function startMyTurn(){ withoutUndo(startMyTurn_); }
 function startMyTurn_(){
-  if (me.out) { const to = nextSeat(mySeat); if (to !== mySeat) changeTable({ turnSeat:to, turnNum:table.turnNum + 1, phase:0 }); return; }  // (out of the game: skipped)
+  if (me.out) { passTurn(); return; }  // (out of the game: skipped)
   me.turns++; me.lands = 0; for (const k of COLORS) me.mana[k] = 0;
   say(`started their turn (turn ${table.turnNum}).`);  // (untapping and drawing are yours to do)
   if (table.initiative === mySeat) setTimeout(() => venture("has the initiative (upkeep)"), 50);
@@ -3041,6 +3052,7 @@ const showPt = c => { const pt = ptOf(c); return pt && (isCreature(c) || pt.dir 
 function cardEl(c, { mine = false, zone = "", small = false, cz = false } = {}){
   const e = el("div", { className:"card" + (c.tapped ? " tapped" : "") + (c.fd ? " fd" : "") + (mine ? " mine" : "") });
   e.dataset.iid = c.iid; if (zone) e.dataset.zone = zone;
+  try { if (mine && drag?.moved && drag.iid === c.iid) e.classList.add("dragging"); } catch {}  // (the table redrew while you hold it: it stays picked up)
   const img = c.fd ? "" : c.img || imgOf(cardOf(c), c.face, small ? "small" : "normal");
   if (img) e.append(el("img", { src:img, alt:c.name || nameOf(c), loading:"lazy", draggable:false }));
   else if (!c.fd) e.append(el("span", { className:"lbl", textContent:c.name || nameOf(c) }));
@@ -3194,6 +3206,7 @@ function otherDraws(){
 function render(){
   if (!me) return;
   if (table.started !== undefined && Object.keys(players).some(s => +s !== mySeat)) checkFull();  // (once the table is known: too many players?)
+  skipOutTurn();
   const before = motionOK() ? snapCards() : null, lifeWas = lifeNow(), numsWas = before && snapNums();
   if (!me.watch) players[mySeat] = { ...pub(), seat:mySeat };
   renderOpps(); if (!me.watch) { renderMine(); showPicked(); riffle(mySeat, me.shuffles || 0, $("#libPile")); }
@@ -3712,10 +3725,10 @@ document.addEventListener("pointermove", e => {
     const r = drag.el.getBoundingClientRect();
     drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add("ghost"); drag.ghost.classList.remove("tapped");
     drag.ghost.style.cssText = `width:${Math.min(r.width, r.height)}px;left:0;top:0`;
-    drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
+    drag.dx = drag.sx - r.left; drag.dy = drag.sy - r.top;  // (held by the spot you pressed, so it doesn't jump when it lifts)
     document.body.append(drag.ghost); drag.el.classList.add("dragging");
   }
-  drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px) rotate(-3deg)`;
+  drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px)`;
   document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
   dropTarget(e)?.classList.add("drop");
 });
@@ -3743,7 +3756,7 @@ document.addEventListener("pointerup", e => {
   if (d.moved) { ptrWas = ""; sendPointer(e.clientX, e.clientY, true); }  // (the card leaves everyone's pointer as it lands)
   document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
   if (d.ghost && d.moved) { const r = d.ghost.getBoundingClientRect(); if (r.width) dropFrom.set(d.iid, { x:r.left + r.width / 2, y:r.top + r.height / 2, w:r.width, h:r.height }); }
-  d.ghost?.remove(); d.el.classList.remove("dragging");
+  d.ghost?.remove(); document.querySelectorAll(".card.dragging").forEach(x => x.classList.remove("dragging"));
   const tag = !d.moved && d.zone === "bf" && e.target.closest?.(".mtag");
   if (tag) { const f = findCard(d.iid); if (f) manaFromTag(f.c, tag.dataset.mana); return; }
   if (!d.moved && d.el.dataset.stack && d.zone === "bf" && (e.shiftKey || e.ctrlKey || e.metaKey)) {
@@ -4947,11 +4960,17 @@ document.addEventListener("pointermove", e => { if (e.pointerType !== "touch") s
 document.addEventListener("pointerleave", () => sendPointer(-1, -1, true));
 addEventListener("blur", () => sendPointer(-1, -1, true));
 const peerPtrs = {};
+// Another player's pointer: the same rune arrowhead as your own, in their seat color (the color of their name plate and mat), its runes cut in dark
+function peerRune(col){
+  return `<svg viewBox="0 0 32 32"><path d="M2 2L25 10.5L15.2 15.2L10.5 25Z" fill="${col}" stroke="#120b22" stroke-width="1.6" stroke-linejoin="round"/>`
+    + `<path d="M2 2L25 10.5L15.2 15.2Z" fill="#fff" opacity=".22"/><g stroke="#120b22" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".85">`
+    + `<path d="M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6"/><path d="M14 10.6L17.4 11.8L15.4 13.6"/><path d="M10.6 14.2L11.8 17.6L13.4 15.6"/></g></svg>`;
+}
 function showPointer(s, msg){
   let p = peerPtrs[s];
   if (!p) {
     const col = SEAT_HEX[s - 1] || "#efe9ff";
-    p = peerPtrs[s] = { el:el("div", { className:"peerptr gone", ariaHidden:"true", innerHTML:`<svg viewBox="0 0 28 28"><path d="M3 2v21l5.6-5.2 4.2 9.2 3.6-1.6-4.1-9H20z" fill="${col}" stroke="#120b22" stroke-width="1.8" stroke-linejoin="round"/></svg>` }) };
+    p = peerPtrs[s] = { el:el("div", { className:"peerptr gone", ariaHidden:"true", innerHTML:peerRune(col) }) };
     p.el.append(p.card = el("span", { className:"pcard hidden" }), p.who = el("span", { className:"who" })); p.who.style.background = col; document.body.append(p.el);
   }
   clearTimeout(p.t);
@@ -5683,7 +5702,7 @@ window.addEventListener("beforeunload", () => { if (!recovering) save(); });
 // For tests: a way to reach the game state
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
 if (params.has("kt-test") && !params.has("dock")) document.body.classList.add("handstrip");
-if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get deckIds(){ return deckIds; }, deckBracket, players, conns, draw, move, changed, cards, alerts, cues };
+if (params.has("kt-test")) window.ktPlay = { get me(){ return me; }, get table(){ return table; }, get deckIds(){ return deckIds; }, deckBracket, players, conns, draw, move, changed, cards, alerts, cues, changeTable };
 })();
 </script>
 </body>

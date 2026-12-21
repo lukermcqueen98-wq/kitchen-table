@@ -67,3 +67,39 @@ test("digital table: players who are out are skipped in turn order (0 life, or c
   expect([...a.errors, ...b.errors, ...c.errors]).toEqual([]);
   await browser.close();
 });
+
+test("digital table: a player who's out and has left never holds up the game, even if the turn lands on them", async () => {
+  test.setTimeout(120000);
+  const browser = await launchBrowser();
+  const [a, b, c] = [await newPlayer(browser), await newPlayer(browser), await newPlayer(browser)];
+  const names = ["Luke", "Rick", "Sam"], pages = [a, b, c];
+  for (const [i, p] of pages.entries()) {
+    const room = i ? new URL(a.url()).searchParams.get("room") : "";
+    await p.goto(`${BASE}/play.html?kt-test${room ? "&room=" + room : ""}`);
+    await p.fill("#nameIn", names[i]); await p.selectOption("#fmtSel", "sixty"); await p.fill("#deckIn", "30 Gamma Card\n30 Forest"); await p.click("#joinBtn");
+    await expect(p.locator("#table")).toBeVisible({ timeout:15000 });
+    if (!i) await settle(a);
+  }
+  await expect(a.locator(".opp")).toHaveCount(2, { timeout:20000 }); await expect(c.locator(".opp")).toHaveCount(2, { timeout:20000 });
+  await a.click("#startBtn"); await button(a, "Start the game");
+  for (const p of pages) await button(p, "Keep");
+  const turn = () => ktp(a, () => ktPlay.table.turnSeat);
+  // Rick concedes and closes the page
+  await tool(b, "#outBtn");
+  await expect(opp(a, "Rick").locator(".badge.out")).toHaveText("Out");
+  await expect(opp(c, "Rick").locator(".badge.out")).toHaveText("Out");
+  await b.close();
+  // The turn lands on him anyway (someone passed it in the same moment): it moves on by itself, to whoever's next
+  const order = await ktp(a, () => ktPlay.table.order), afterRick = order[(order.indexOf(2) + 1) % 3];
+  const n = await ktp(a, () => ktPlay.table.turnNum);
+  await ktp(a, n => ktPlay.changeTable({ turnSeat:2, turnNum:n + 1, phase:0 }), n);
+  await expect.poll(turn, { timeout:10000 }).toBe(afterRick);
+  expect(await ktp(a, () => ktPlay.table.turnNum)).toBe(n + 2);  // (passed on once, not twice)
+  await expect(a.locator("#log")).toContainText("Rick is out: their turn is skipped.");
+  // And passing goes between Luke and Sam from then on
+  const seen = [];
+  for (let k = 0; k < 4; k++) { const s = await turn(), m = await ktp(a, () => ktPlay.table.turnNum); await pages[s - 1].click("#nextTurn"); await keepHand(pages[s - 1]); await expect.poll(() => ktp(a, () => ktPlay.table.turnNum)).toBe(m + 1); seen.push(await turn()); }
+  expect(seen.includes(2)).toBe(false);
+  expect(new Set(seen)).toEqual(new Set([1, 3]));
+  await browser.close();
+});
