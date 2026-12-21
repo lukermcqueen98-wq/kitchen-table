@@ -313,6 +313,7 @@ main#play{display:flex;flex-direction:column;min-height:0;min-width:0}
 .matpick{display:flex;flex-direction:column;gap:4px;align-items:stretch;border:1px solid var(--felt-edge);border-radius:10px;padding:6px;background:rgba(0,0,0,.2);cursor:pointer;font-size:12px}
 .matpick.on,.matpick:hover,.matpick:focus-visible{border-color:var(--brass)}
 .matsw{display:block;height:60px;border-radius:6px}
+.matsw.gif{background:#0f2e1c center/cover no-repeat}
 .obf .card{--w:64px}
 /* 4 or 5 opponents: their boards in two rows of three */
 #opps.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);flex-basis:50%}
@@ -495,6 +496,9 @@ table.stats td.n{text-align:right;font-variant-numeric:tabular-nums}
 #log .clink:hover,#log .clink:focus-visible{text-decoration-style:solid}
 
 /* Cards */
+/* (dragging across the table never paints the mats and labels with the browser's blue selection; the log, chat and text boxes stay selectable) */
+#table{-webkit-user-select:none;user-select:none}
+#table input,#table textarea,#table #log,#table [contenteditable]{-webkit-user-select:text;user-select:text}
 .card{position:absolute;width:var(--w);aspect-ratio:63/88;border-radius:4.75%/3.5%;background:#111 center/cover no-repeat;box-shadow:0 1px 3px rgba(0,0,0,.6);user-select:none;touch-action:none;transition:transform .28s cubic-bezier(.25,.8,.3,1),box-shadow .2s}
 .card img{width:100%;height:100%;border-radius:inherit;display:block;pointer-events:none}
 /* Foil: a rainbow band and a glare over the art that slide with the light. Pointing at the card tilts it to the
@@ -708,6 +712,8 @@ body.nomotion #peekBtn{animation:none}
     background:radial-gradient(ellipse 55% 50% at 50% 48%,rgba(220,255,210,.13),transparent 75%) padding-box,
       repeating-radial-gradient(circle at 17% 23%,rgba(255,255,255,.025) 0 1px,transparent 1px 3px) padding-box,
       repeating-radial-gradient(circle at 71% 64%,rgba(0,0,0,.05) 0 1px,transparent 1px 4px) padding-box,
+      linear-gradient(rgba(0,0,0,var(--feltdim,0)),rgba(0,0,0,var(--feltdim,0))) padding-box,
+      var(--feltpic,none) center/cover no-repeat padding-box,
       radial-gradient(ellipse at 50% 50%,#2f6e43,#18432a 70%,#0f2e1c) padding-box,
       radial-gradient(ellipse 80% 60% at 30% 20%,rgba(255,220,180,.16),transparent 60%) border-box,
       linear-gradient(180deg,#6a3f27,#4a2a18 60%,#5a3520) border-box;
@@ -734,9 +740,6 @@ body.nomotion #peekBtn{animation:none}
   main#play.lt .waitmat{--pw:min(calc(var(--fw,400px) * .095),calc((var(--fw,400px) / var(--ba) - 26px) / 4.2));--colw:calc(var(--pw) * 2 + 30px);
     width:calc(var(--fw,400px) + var(--colw));height:calc(var(--fw,400px) / var(--ba));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
     border:2px dashed rgba(232,220,181,.35);border-radius:12px;background:radial-gradient(ellipse at 50% 45%,rgba(42,31,69,.85),rgba(18,11,34,.85) 125%)}
-  /* (during the game an empty seat is a plain playmat: solid edge, no name plate) */
-  main#play.lt .oppwait.inplay .waitmat{border:1px solid rgba(232,220,181,.22);background:radial-gradient(ellipse at 50% 45%,#2a2046,#150d28 125%);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35)}
-  main#play.lt .oppwait.inplay .hint{opacity:.55;letter-spacing:.06em}
   main#play.lt [data-slot="L"] .waitmat,main#play.lt [data-slot="R"] .waitmat{width:calc(var(--fw,400px) / var(--ba));height:calc(var(--fw,400px) + var(--colw))}
   /* (name plates: a pill on the owner's edge of the mat; the end seats' at the bottom) */
   main#play.lt .ohead{position:absolute;left:50%;top:-28px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;
@@ -1089,6 +1092,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
           <button role="menuitem" class="btn small mitem hidden playonly" id="sideBtn" title="Swap cards between your deck and sideboard (for the next game)">Sideboard</button>
           <button role="menuitem" class="btn small mitem" id="motionBtn" title="Cards gliding, flipping and flying, and the rest of the table's motion">Animations: On</button>
           <button role="menuitem" class="btn small mitem" id="matBtn" title="Pick a playmat for your side of the table (everyone sees it)">Playmat</button>
+          <button role="menuitem" class="btn small mitem" id="feltBtn" title="The table under the mats: green felt, or a looping GIF (silent; only on your screen)">Table felt</button>
           <button role="menuitem" class="btn small mitem" id="termsBtn" title="Magic terms and what they mean">Terms</button>
           <button role="menuitem" class="btn small mitem" id="statsBtn">Stats</button>
           <button role="menuitem" class="btn small mitem playonly" id="outBtn" title="Concede: you're out of this game (the others play on)">Concede</button>
@@ -3474,17 +3478,11 @@ function renderOpps(){
     const fighting = !me.watch && me.zones.bf.some(c => c.atk);  // (your attackers are out: End combat takes them out of it)
     $("#endCombatBtn").classList.toggle("hidden", !fighting); $("#endTurnBtn").classList.toggle("hidden", !myTurn || fighting); $("#attackBtn").classList.toggle("primary", !fighting);
   }
-  // (open seats at the long table keep their playmat, so the table always has all four: before the game a dashed
-  // outline, alone the one across from you asks for players; during it an empty mat)
-  // (only as many as the format seats: 1v1 has just the one across from you)
-  const openN = Math.max(0, (FORMATS[table.fmt]?.max || 4) - 1 - order.length);
-  if (lt && order.length < 4) for (const slot of ["T", "L", "R"].filter(x => !SLOTS.includes(x)).slice(0, openN)) {
-    const o = el("div", { className:"oppwait" + (table.started ? " inplay" : "") }), w = el("div", { className:"waitmat" }); o.dataset.slot = slot; o.append(w);
-    if (table.started) w.append(el("span", { className:"hint", textContent:"Empty seat" }));
-    else if (!order.length && slot === "T") {
-      const copy = el("button", { type:"button", className:"btn primary", textContent:"Copy invite link" }); copy.onclick = () => $("#copyLink").click();
-      w.append(el("b", { textContent:"Waiting for players" }), el("span", { className:"hint", textContent:"Share your invite link: whoever joins sits across from you." }), copy);
-    } else w.append(el("span", { className:"hint", textContent:"Open seat" }));
+  // (only seated players have a playmat; alone before the game, the seat across from you asks for players)
+  if (lt && !order.length && !table.started) {
+    const o = el("div", { className:"oppwait" }), w = el("div", { className:"waitmat" }); o.dataset.slot = "T"; o.append(w);
+    const copy = el("button", { type:"button", className:"btn primary", textContent:"Copy invite link" }); copy.onclick = () => $("#copyLink").click();
+    w.append(el("b", { textContent:"Waiting for players" }), el("span", { className:"hint", textContent:"Share your invite link: whoever joins sits across from you." }), copy);
     box.append(o);
   }
   for (const s of order) {
@@ -5678,6 +5676,63 @@ $("#matBtn").onclick = () => {
   openModal("Your playmat", el("div", {}, el("p", { className:"hint", textContent:"It goes behind your battlefield, and everyone at the table sees it behind your side." }), grid,
     el("h3", { textContent:"Or a picture" }), ...(adjust ? [el("div", { style:"margin-bottom:8px" }, adjust)] : []),
     el("div", { className:"row", style:"flex-wrap:wrap;gap:6px" }, url, useUrl, upload, file)), [{ label:"Close" }], { wide:true });
+};
+
+/* The table felt, under everyone's mats: the green felt, or a looping GIF from the library (they ship with the site),
+   a GIF link, or one from your computer. GIFs never make a sound. It's only on your screen, and remembered. */
+const FELTS = { starfield:"Starfield", aurora:"Aurora", embers:"Embers", ocean:"Ocean", "mana-swirl":"Mana swirl", fireflies:"Fireflies" };
+function cleanFelt(f){
+  if (!f || typeof f !== "object") return null;
+  const dim = Number.isFinite(+f.dim) ? clamp(Math.round(+f.dim), 0, 80) : 20;
+  if (f.kind === "lib" && Object.hasOwn(FELTS, f.v)) return { kind:"lib", v:f.v, dim };
+  if (f.kind === "url" && typeof f.v === "string" && /^https:\/\/[^\s"'()<>\\]{1,800}$/.test(f.v)) return { kind:"url", v:f.v, dim };
+  if (f.kind === "file" && typeof f.v === "string" && /^data:image\/(gif|webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(f.v) && f.v.length < 6000000) return { kind:"file", v:f.v, dim };
+  return null;
+}
+let myFelt = (() => { try { return cleanFelt(JSON.parse(store.get("kt-dig-felt", "null"))); } catch { return null; } })();
+const feltSrc = f => !f ? "" : f.kind === "lib" ? `felts/${f.v}.gif` : f.v;
+function applyFelt(){
+  const play = $("#play"), src = feltSrc(myFelt);
+  play.style.setProperty("--feltpic", src ? `url("${src}")` : "none"); play.style.setProperty("--feltdim", myFelt ? myFelt.dim / 100 : 0);
+  play.classList.toggle("feltpic", !!src);
+}
+function setFelt(f){
+  myFelt = cleanFelt(f);
+  try { store.set("kt-dig-felt", JSON.stringify(myFelt)); } catch { toast("This GIF is too big to remember for next time, but it's on your table now."); }
+  applyFelt();
+}
+applyFelt();
+$("#feltBtn").onclick = () => {
+  const grid = el("div", { className:"matgrid" }), now = myFelt?.kind === "lib" ? myFelt.v : myFelt ? "" : "felt";
+  const pick = (k, name, bgv) => {
+    const b = el("button", { type:"button", className:"matpick" + (now === k ? " on" : ""), title:name, ariaLabel:`Table felt: ${name}` }, el("span", { className:"matsw gif" }), el("span", { textContent:name }));
+    b.firstChild.style.backgroundImage = bgv; b.dataset.felt = k;
+    b.onclick = () => { closeModal(); setFelt(k === "felt" ? null : { kind:"lib", v:k, dim:dim.value }); };
+    grid.append(b);
+  };
+  const dim = el("input", { type:"range", min:0, max:80, value:myFelt?.dim ?? 20, ariaLabel:"Darken" });
+  dim.oninput = () => { if (myFelt) setFelt({ ...myFelt, dim:+dim.value }); };
+  pick("felt", "Green felt", "radial-gradient(ellipse at 50% 50%,#2f6e43,#18432a 70%,#0f2e1c)");
+  for (const [k, name] of Object.entries(FELTS)) pick(k, name, `url("felts/${k}.gif")`);
+  const url = el("input", { type:"url", placeholder:"https://... a GIF link (ends in .gif)", ariaLabel:"GIF link", style:"flex:1;min-width:200px" });
+  const useUrl = el("button", { className:"btn small", textContent:"Use this GIF" });
+  useUrl.onclick = async () => {
+    const f = cleanFelt({ kind:"url", v:url.value.trim(), dim:dim.value }); if (!f) { toast("That needs to be an https:// link straight to a GIF or picture."); return; }
+    useUrl.disabled = true; useUrl.textContent = "Checking...";
+    const ok = await tryPicture(f.v); useUrl.disabled = false; useUrl.textContent = "Use this GIF";
+    if (!ok) { toast("That GIF didn't load. Use the link to the GIF itself (right-click it, Copy image address), or save it and use GIF from my computer."); return; }
+    closeModal(); setFelt(f);
+  };
+  const file = el("input", { type:"file", accept:"image/gif,image/webp,image/png,image/jpeg", className:"hidden" });
+  const upload = el("button", { className:"btn small", textContent:"GIF from my computer..." }); upload.onclick = () => file.click();
+  file.onchange = () => {
+    const f = file.files[0]; if (!f) return;
+    if (f.size > 4200000) { toast("That GIF is over 4 MB. Try a smaller one."); return; }
+    const rd = new FileReader(); rd.onload = () => { const v = cleanFelt({ kind:"file", v:String(rd.result), dim:dim.value }); if (!v) { toast("That file couldn't be used."); return; } closeModal(); setFelt(v); }; rd.readAsDataURL(f);
+  };
+  openModal("Table felt", el("div", {}, el("p", { className:"hint", textContent:"The table under everyone's mats. GIFs loop silently. Only you see your choice." }), grid,
+    el("div", { className:"matctl" }, el("label", {}, el("span", { textContent:"Darken" }), dim)),
+    el("h3", { textContent:"Or your own GIF" }), el("div", { className:"row", style:"flex-wrap:wrap;gap:6px" }, url, useUrl, upload, file)), [{ label:"Close" }], { wide:true });
 };
 
 /* Card names in the log and chat are links: point at one to see it (large, and in the card view above the log), click
