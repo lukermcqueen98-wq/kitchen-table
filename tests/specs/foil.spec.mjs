@@ -33,7 +33,10 @@ test("digital table: foil (*F*) and etched (*E*) copies in a decklist shine, on 
   await expect(b.locator(`.opp .obf .card[data-iid="${eid}"]`)).toHaveClass(/\betched\b/);
   await expect(a.locator("#bf .card:not(.foil)")).toHaveCount(0);
   // Pointing at it: the light follows the pointer
-  const card = a.locator(`#bf .card[data-iid="${iid}"]`), r = await card.boundingBox();
+  // (once it has stopped gliding into place, so the pointer lands on it)
+  const card = a.locator(`#bf .card[data-iid="${iid}"]`);
+  let prev = ""; await expect.poll(async () => { const b = JSON.stringify(await card.boundingBox()); const same = b === prev; prev = b; return same; }, { intervals:[150], timeout:10000 }).toBe(true);
+  const r = await card.boundingBox();
   await a.mouse.move(r.x + r.width * 0.2, r.y + r.height * 0.2); await a.mouse.move(r.x + r.width * 0.25, r.y + r.height * 0.25);
   await expect(card).toHaveClass(/\blit\b/);
   const gx1 = await card.evaluate(e => parseFloat(e.style.getPropertyValue("--gx")));
