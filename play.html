@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kitchen Table: digital Magic</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ccircle cx='48' cy='48' r='45' fill='%236b4526' stroke='%23ffcf5a' stroke-width='5'/%3E%3Crect x='37' y='20' width='22' height='31' rx='3' fill='%232a1a4a' stroke='%23e8dcb5' stroke-width='3' transform='rotate(-24 48 62)'/%3E%3Crect x='37' y='20' width='22' height='31' rx='3' fill='%232a1a4a' stroke='%23e8dcb5' stroke-width='3' transform='rotate(24 48 62)'/%3E%3Crect x='37' y='20' width='22' height='31' rx='3' fill='%232a1a4a' stroke='%23ffcf5a' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -37,7 +38,31 @@ button{cursor:pointer}
 
 /* Lobby */
 #lobby{height:100%;overflow:auto;padding:clamp(16px,4vh,40px) 20px;display:flex;justify-content:center;align-items:flex-start}
-.lobby-card{width:min(100%,1120px)}
+.lobby-card{width:min(100%,1120px);position:relative;z-index:1}
+/* The logo: a table seen from above with a hand of cards on it; the cards fan out and back, slowly */
+.lhead .logo{display:block;width:clamp(64px,9vw,92px);height:auto;margin:0 auto 6px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(255,207,90,.18));animation:logoBob 6s ease-in-out infinite}
+.lhead .logo .fan rect,.lhead .logo .fan circle{transform-box:view-box;transform-origin:48px 70px}
+.lhead .logo .c1{transform:rotate(-24deg);animation:fanL 6s ease-in-out infinite}
+.lhead .logo .c2{transform:rotate(24deg);animation:fanR 6s ease-in-out infinite}
+@keyframes fanL{50%{transform:rotate(-30deg)}}
+@keyframes fanR{50%{transform:rotate(30deg)}}
+@keyframes logoBob{50%{translate:0 -5px}}
+.lobby-card h1{background:linear-gradient(100deg,var(--parchment) 0 40%,#ffe7a6 50%,var(--parchment) 60% 100%) 0 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleShine 9s ease-in-out infinite}
+@keyframes titleShine{0%,55%{background-position:100% 0}85%,100%{background-position:0 0}}
+/* The lobby's background: card backs drifting up past the forms, and two soft glows moving about */
+#lobby{position:relative}
+.lobbybg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#lobby.hidden .lobbybg{display:none}
+.lobbybg i{position:absolute;left:var(--x);bottom:-30%;width:var(--s);aspect-ratio:63/88;border-radius:calc(var(--s) * .06);background:#1a1208 url(card-back.jpg) center/cover;opacity:.13;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);rotate:var(--r);animation:drift var(--d) linear var(--t) infinite}
+@keyframes drift{0%{translate:0 0;rotate:var(--r)}50%{translate:28px -70vh}100%{translate:0 -150vh;rotate:calc(var(--r) + 40deg)}}
+.lobbybg .glow{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(40px);opacity:.35}
+.lobbybg .g1{left:-15vmax;top:-20vmax;background:radial-gradient(circle,#5a2f9e,transparent 65%);animation:glowA 26s ease-in-out infinite alternate}
+.lobbybg .g2{right:-20vmax;bottom:-25vmax;background:radial-gradient(circle,#7a4a1c,transparent 65%);animation:glowB 32s ease-in-out infinite alternate}
+@keyframes glowA{to{translate:22vmax 14vmax}}
+@keyframes glowB{to{translate:-18vmax -16vmax}}
+body.nomotion :is(.lobbybg i,.lobbybg .glow,.lhead .logo,.lhead .logo .c1,.lhead .logo .c2,.lobby-card h1){animation:none}
+body.nomotion .lobbybg i{translate:0 -60vh}
 .lhead{text-align:center;margin-bottom:16px}
 .lobby-card h1{font:700 clamp(32px,5vw,50px)/1.05 var(--serif);margin:0 0 6px;letter-spacing:.02em}
 .lede{color:var(--muted);margin:0 auto 6px;max-width:72ch}
@@ -82,6 +107,17 @@ button{cursor:pointer}
 .dtile{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:14px;border:1px solid rgba(176,140,255,.25);background:rgba(176,140,255,.07);color:var(--parchment);text-align:left;transition:transform .15s,box-shadow .15s}
 .dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.4)}
 .dtile.on{border:2px solid var(--brass);box-shadow:0 0 24px rgba(255,207,90,.25)}
+.dwrap{position:relative;display:flex}
+.dwrap .dtile{flex:1}
+.dwrap .artbtn{position:absolute;right:6px;top:6px;z-index:1;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(15,9,30,.82);color:var(--parchment);opacity:0;transition:opacity .15s}
+.dwrap:hover .artbtn,.dwrap .artbtn:focus-visible{opacity:1}
+@media (hover:none){.dwrap .artbtn{opacity:1}}
+.artgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:min(60vh,560px);overflow:auto;padding:2px}
+.artpick{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:10px;border:1px solid var(--felt-edge);background:rgba(255,255,255,.04);color:var(--parchment);text-align:left}
+.artpick img{width:100%;aspect-ratio:626/457;object-fit:cover;background:linear-gradient(135deg,#3a2463,#120b22)}
+.artpick span{font-size:12px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artpick:hover,.artpick:focus-visible{border-color:var(--brass)}
+.artpick.on{border:2px solid var(--brass)}
 .dtile .art{height:96px;background:linear-gradient(135deg,#3a2463,#120b22) center/cover no-repeat}
 .dtile .txt{display:flex;flex-direction:column;gap:3px;padding:9px 11px}
 .dtile .txt b{font-size:15px}
@@ -823,8 +859,27 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
 </head>
 <body>
 <section id="lobby">
+  <!-- (behind the lobby: card backs drifting slowly up and a glow that shifts; still with Game › Animations off) -->
+  <div class="lobbybg" aria-hidden="true"><span class="glow g1"></span><span class="glow g2"></span>
+    <i style="--x:6%;--s:92px;--d:46s;--t:-4s;--r:-14deg"></i><i style="--x:19%;--s:70px;--d:38s;--t:-22s;--r:9deg"></i>
+    <i style="--x:31%;--s:110px;--d:54s;--t:-35s;--r:-6deg"></i><i style="--x:45%;--s:64px;--d:34s;--t:-12s;--r:16deg"></i>
+    <i style="--x:58%;--s:98px;--d:50s;--t:-41s;--r:-18deg"></i><i style="--x:70%;--s:76px;--d:40s;--t:-27s;--r:7deg"></i>
+    <i style="--x:82%;--s:104px;--d:56s;--t:-9s;--r:-10deg"></i><i style="--x:93%;--s:68px;--d:36s;--t:-30s;--r:13deg"></i>
+  </div>
   <div class="lobby-card">
     <header class="lhead">
+      <svg class="logo" viewBox="0 0 96 96" role="img" aria-label="Kitchen Table">
+        <defs><linearGradient id="lgWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5e3c20"/></linearGradient>
+          <linearGradient id="lgCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2463"/><stop offset="1" stop-color="#1a1030"/></linearGradient></defs>
+        <circle cx="48" cy="48" r="45" fill="url(#lgWood)" stroke="#ffcf5a" stroke-width="3"/>
+        <circle cx="48" cy="48" r="37" fill="none" stroke="#3a2414" stroke-width="2" opacity=".6"/>
+        <g class="fan">
+          <rect class="c1" x="37" y="28" width="22" height="31" rx="3" fill="url(#lgCard)" stroke="#e8dcb5" stroke-width="2"/>
+          <rect class="c2" x="37" y="28" width="22" height="31" rx="3" fill="url(#lgCard)" stroke="#e8dcb5" stroke-width="2"/>
+          <rect class="c3" x="37" y="28" width="22" height="31" rx="3" fill="url(#lgCard)" stroke="#ffcf5a" stroke-width="2"/>
+          <circle class="c3" cx="48" cy="43.5" r="5" fill="none" stroke="#ffcf5a" stroke-width="2"/>
+        </g>
+      </svg>
       <h1>Kitchen Table</h1>
       <p class="lede">Digital Magic: decklists instead of real cards, a shared table, and voice chat. <a href="index.html?webcam" id="webcamLink">Playing with real cards? Use the webcam table</a> · <a href="index.html" id="homeLink">Back to the main screen</a></p>
     </header>
@@ -1260,6 +1315,28 @@ function fillSaved(){
 /* The deck gallery: each saved deck as a tile with its commander's art (or its first card's), its size and kind.
    Picking one loads it (and checks it); the last tile starts a new list. Art comes from Scryfall, a few at a time. */
 const artCache = new Map();  // card name -> art url
+// The card whose art each saved deck shows (deck name -> card name); by default its commander, or its first card
+const thumbs = (() => { try { return JSON.parse(store.get("kt-dig-thumbs", "{}")) || {}; } catch { return {}; } })();
+const saveThumbs = () => store.set("kt-dig-thumbs", JSON.stringify(thumbs));
+// (a card's art, in the printing the decklist names if it gives one)
+const artUrl = (name, print) => `${SCRY}/cards/named?exact=${encodeURIComponent(name.split(" // ")[0])}${print?.set ? `&set=${encodeURIComponent(print.set)}` : ""}&format=image&version=art_crop`;
+function pickArt(deckName){
+  const d = parseDeck(decks[deckName] || ""), names = [...new Set([...d.cmdrs, ...d.main.map(x => x.name), ...d.side.map(x => x.name)])];
+  const grid = el("div", { className:"artgrid" }), filter = el("input", { type:"search", placeholder:"Find a card", ariaLabel:"Find a card", style:"width:100%;margin-bottom:10px" });
+  const draw_ = () => {
+    const q = norm(filter.value);
+    grid.replaceChildren(...names.filter(n => !q || norm(n).includes(q)).map(n => {
+      const b = el("button", { type:"button", className:"artpick" + ((thumbs[deckName] || deckSummary(decks[deckName]).lead) === n ? " on" : ""), title:`Use ${n}'s art` },
+        el("img", { src:artUrl(n, d.prints?.[n]), alt:"", loading:"lazy" }), el("span", { textContent:n }));
+      b.onclick = () => { thumbs[deckName] = n; saveThumbs(); closeModal(); drawGallery(); toast(`${deckName} shows ${n}'s art.`); };
+      return b;
+    }));
+  };
+  filter.oninput = draw_; draw_();
+  openModal(`Art for ${deckName}`, el("div", {}, el("p", { className:"hint", textContent:"Pick the card whose art this deck shows." }), filter, grid),
+    [{ label:"Back to the commander's art", fn:() => { delete thumbs[deckName]; saveThumbs(); drawGallery(); } }, { label:"Cancel" }]);
+  setTimeout(() => filter.focus(), 50);
+}
 function deckSummary(text){
   const d = parseDeck(text), n = d.main.reduce((a, x) => a + x.n, 0) + d.cmdrs.length;
   const lead = d.cmdrs[0] || [...d.main].sort((a, b) => a.n - b.n)[0]?.name || "";
@@ -1269,16 +1346,18 @@ function drawGallery(){
   const g = $("#deckGallery"); if (!g) return;
   g.replaceChildren();
   Object.keys(decks).sort().forEach((n, i) => {
-    const sm = deckSummary(decks[n]), art = el("span", { className:"art" });
-    if (sm.lead) {
-      const url = `${SCRY}/cards/named?exact=${encodeURIComponent(sm.lead.split(" // ")[0])}&format=image&version=art_crop`;
-      if (artCache.has(sm.lead)) art.style.backgroundImage = `url("${artCache.get(sm.lead)}")`;
-      else setTimeout(() => { artCache.set(sm.lead, url); art.style.backgroundImage = `url("${url}")`; }, 400 * i);
+    const sm = deckSummary(decks[n]), art = el("span", { className:"art" }), lead = thumbs[n] || sm.lead;
+    if (lead) {
+      const url = artUrl(lead, parseDeck(decks[n]).prints?.[lead]);
+      if (artCache.get(lead) === url) art.style.backgroundImage = `url("${url}")`;
+      else setTimeout(() => { artCache.set(lead, url); art.style.backgroundImage = `url("${url}")`; }, 400 * i);
     }
     const b = el("button", { type:"button", className:"dtile" + ($("#deckName").value === n && $("#deckIn").value === decks[n] ? " on" : ""), title:`Play ${n}` }, art,
       el("span", { className:"txt" }, el("b", { textContent:n }), el("small", { textContent:sm.cmdr ? `Commander: ${sm.cmdrs.join(" and ")}` : "60-card or other" }), el("small", { textContent:`${sm.n} cards` })));
     b.onclick = () => { $("#savedSel").value = n; $("#deckIn").value = decks[n]; $("#deckName").value = n; loaded = null; checkDeck(); drawGallery(); renderReady(); };
-    g.append(b);
+    const ch = el("button", { type:"button", className:"artbtn", textContent:"Change art", title:`Pick which card's art ${n} shows`, ariaLabel:`Change the art for ${n}` });
+    ch.onclick = () => pickArt(n);
+    g.append(el("div", { className:"dwrap" }, b, ch));
   });
   const add = el("button", { type:"button", className:"dtile new", title:"Paste a new decklist" }, el("span", { className:"art", textContent:"+" }),
     el("span", { className:"txt" }, el("b", { textContent:"New deck" }), el("small", { textContent:"Paste a list from Moxfield, Archidekt..." })));
@@ -1294,7 +1373,7 @@ $("#saveDeck").onclick = () => {
 };
 $("#delDeck").onclick = () => {
   const n = $("#savedSel").value; if (!n || !confirm(`Delete the saved deck "${n}"?`)) return;
-  delete decks[n]; store.set("kt-dig-decks", JSON.stringify(decks)); fillSaved(); renderReady();
+  delete decks[n]; delete thumbs[n]; saveThumbs(); store.set("kt-dig-decks", JSON.stringify(decks)); fillSaved(); renderReady();
 };
 /* The lobby's steps: 1 who's playing, 2 which table (host a new one, or join a friend's by its link or code), 3 your
    deck; with a ready check of all of it beside them and Sit down there */

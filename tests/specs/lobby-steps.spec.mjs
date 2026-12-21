@@ -24,6 +24,17 @@ test("digital table: the lobby one step at a time (name, host or join, a deck fr
   await a.click("#toDeck");
   await expect(step(a, 3)).toBeVisible();
   await expect(a.locator("#deckGallery .dtile")).toHaveCount(2);  // (Elves, and New deck)
+  // The lobby has its logo, and each saved deck's art can be any card in it: pick Forest for Elves, and it's kept
+  await expect(a.locator(".lhead .logo")).toBeVisible();
+  const elvesArt = () => a.locator("#deckGallery .dwrap", { hasText:"Elves" }).locator(".art").evaluate(e => decodeURIComponent(e.style.backgroundImage));
+  await expect.poll(elvesArt).toContain("exact=Gamma Card");
+  await a.locator("#deckGallery .dwrap", { hasText:"Elves" }).hover();
+  await a.getByRole("button", { name:"Change the art for Elves" }).click();
+  await expect(a.locator(".modal-card h2")).toHaveText("Art for Elves");
+  await expect(a.locator(".modal .artpick span")).toHaveText(["Gamma Card", "Forest"]);
+  await a.locator(".modal .artpick", { hasText:"Forest" }).click();
+  await expect.poll(elvesArt).toContain("exact=Forest");
+  expect(await a.evaluate(() => JSON.parse(localStorage.getItem("kt-dig-thumbs")))).toEqual({ Elves:"Forest" });
   await a.locator("#deckGallery .dtile", { hasText:"Elves" }).click();
   await expect(a.locator("#deckGallery .dtile.on")).toContainText("60 cards");
   await expect(a.locator("#readyList")).toContainText("Luke");
