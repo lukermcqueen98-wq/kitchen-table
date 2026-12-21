@@ -17,6 +17,8 @@ test("Commander on the digital table: everyone sees the commander damage each pl
     if (!room) { room = new URL(p.url()).searchParams.get("room"); await settle(p); }
   }
   const [luke, rick, sam] = ps;
+  // (each player's first line at the table says their commander, the deck's bracket and its colors; Gamma Card is green and blue)
+  await expect(luke.locator("#log")).toContainText("Rick is playing Gamma Card (Bracket 2, blue, green).", { timeout:15000 });
   for (const p of ps) await expect(p.locator(".opp")).toHaveCount(2, { timeout:30000 });
   // (once the table has settled after everyone sat down)
   let before = ""; await expect.poll(async () => { const now = JSON.stringify(await boards(luke)); const same = now === before; before = now; return same; }, { timeout:15000, intervals:[700] }).toBe(true);

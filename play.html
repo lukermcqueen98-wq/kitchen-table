@@ -3855,7 +3855,12 @@ function setCommanders(list){
     else cmdrIds.push(c.id);
   }
   if (!table.started || me.gameId !== table.gameId) me.zones.cz = FORMATS[table.fmt].cmdr ? cmdrIds.map(id => newCard(id, { cmdr:true, tax:0 })) : [];
-  if (list.length) say(`chose ${list.map(c => c.name).join(" and ")} as their commander.`);
+  // (one line for the table: the commander, the deck's bracket and its colors)
+  if (list.length && FORMATS[table.fmt].cmdr) {
+    const ci = new Set(cmdrIds.flatMap(id => cards.get(id)?.color_identity || [])), cols = ["W", "U", "B", "R", "G"].filter(x => ci.has(x)).map(x => MANA_NAME[x]);
+    const br = deckBracket([...deckIds, ...cmdrIds]);
+    say(`is playing ${list.map(c => c.name).join(" and ")} (Bracket ${br.b}, ${cols.length ? cols.join(", ") : "colorless"}).`);
+  } else if (list.length) say(`chose ${list.map(c => c.name).join(" and ")} as their commander.`);
   changed();
   checkMyDeck();
 }
