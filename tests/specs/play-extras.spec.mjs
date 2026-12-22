@@ -54,7 +54,7 @@ test("digital table: deck check, house rules, sideboarding, pop-out cards, power
 
   // Luke's hand has no lands, so a mulligan is free; his hand's cards pop out when he points at them
   await expect(a.locator(".modal-card h2")).toHaveText("Keep this hand?");
-  await expect(a.locator(".modal")).toContainText("Friendly mulligan: this hand has 0 lands, so a mulligan is free.");
+  await expect(a.locator(".modal")).toContainText("Friendly mulligan: this hand has 0 lands, so a mulligan is free (once a game).");
   await a.locator(".modal .gcard .card").first().hover();
   await expect(a.locator("#pop")).toBeVisible();
   const popW = await a.locator("#pop").evaluate(e => e.getBoundingClientRect().width);
@@ -69,8 +69,18 @@ test("digital table: deck check, house rules, sideboarding, pop-out cards, power
   expect(await ktp(a, () => ktPlay.me.zones.lib.length + ktPlay.me.zones.hand.length)).toBe(33);
   await button(a, "Mulligan");
   await expect(a.locator("#log")).toContainText("You shuffled your hand into your library and took a free mulligan (friendly mulligan: 0 lands).");
+  // (only once a game: the new hand has no lands either, but the next mulligan counts)
+  await expect(a.locator(".modal")).toContainText("You've used your free friendly mulligan this game.");
+  await expect(a.locator(".modal")).not.toContainText("so a mulligan is free");
+  await expect(a.locator(".modal")).toContainText("Your hand after a free mulligan.");
+  await expect(a.locator(".modal").getByRole("button", { name:"Sideboard first" })).toHaveCount(0);  // (a new deal would give the free one back)
+  await button(a, "Mulligan");
+  await expect(a.locator("#log")).toContainText("You shuffled your hand into your library and took a mulligan (1).");
+  await expect(a.locator(".modal")).toContainText("Mulligans so far: 1");
+  await expect(a.locator(".modal")).toContainText("You've used your free friendly mulligan this game.");
   await button(a, "Keep");
-  await expect(a.locator("#hand .card")).toHaveCount(7);  // (nothing to put on the bottom)
+  await a.locator(".modal .gcard").first().getByRole("button", { name:"To bottom" }).click(); await button(a, "Done");
+  await expect(a.locator("#hand .card")).toHaveCount(6);  // (one on the bottom for the counted mulligan)
   await button(b, "Keep");
   await expect(a.locator("#lifeOut")).toHaveText("25");
 
