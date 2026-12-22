@@ -1,0 +1,52 @@
+1-lobby | Luke | 1920x1080 | ok
+1-lobby | Rick | 1920x1080 | ok
+1-lobby | Luke | 1920x910 | ok
+1-lobby | Rick | 1920x910 | ok
+1-lobby | Luke | 1400x900 | ok
+1-lobby | Rick | 1400x900 | ok
+1-lobby | Luke | 1366x768 | ok
+1-lobby | Rick | 1366x768 | ok
+2-myturn | Luke | 1920x1080 | ok
+2-myturn | Luke | 1920x910 | ok
+2-myturn | Luke | 1400x900 | ok
+2-myturn | Luke | 1366x768 | text cut off: ohead "RickHand 7Lands 0Drawn 0"; text cut off: ohead "AnaHand 7Lands 0Drawn 0L"
+2-theirturn | Rick | 1920x1080 | ok
+2-theirturn | Sam | 1920x1080 | ok
+2-theirturn | Ana | 1920x1080 | ok
+2-theirturn | Rick | 1920x910 | ok
+2-theirturn | Sam | 1920x910 | ok
+2-theirturn | Ana | 1920x910 | ok
+2-theirturn | Rick | 1400x900 | ok
+2-theirturn | Sam | 1400x900 | ok
+2-theirturn | Ana | 1400x900 | ok
+2-theirturn | Rick | 1366x768 | text cut off: ohead "SamHand 7Lands 0Drawn 0L"; text cut off: ohead "LukeHand 7Lands 0Drawn 0"
+2-theirturn | Sam | 1366x768 | text cut off: ohead "AnaHand 7Lands 0Drawn 0L"; text cut off: ohead "RickHand 7Lands 0Drawn 0"
+2-theirturn | Ana | 1366x768 | text cut off: ohead "LukeHand 7Lands 0Drawn 0"; text cut off: ohead "SamHand 7Lands 0Drawn 0L"
+3-attack-panel | Luke | 1920x1080 | ok
+3-attack-panel | Luke | 1920x910 | ok
+3-attack-panel | Luke | 1400x900 | ok
+3-attack-panel | Luke | 1366x768 | text cut off: ohead "RickHand 7Lands 0Drawn 0"; text cut off: ohead "AnaHand 7Lands 0Drawn 0L"
+4-attacked | Rick | 1920x1080 | ok
+4-attacked | Rick | 1920x910 | ok
+4-attacked | Rick | 1400x900 | ok
+4-attacked | Rick | 1366x768 | text cut off: ohead "SamHand 7Lands 0Drawn 0L"; text cut off: ohead "LukeHand 7Lands 0Drawn 0"
+4-attacker | Luke | 1920x1080 | ok
+4-attacker | Luke | 1920x910 | ok
+4-attacker | Luke | 1400x900 | ok
+4-attacker | Luke | 1366x768 | text cut off: ohead "RickHand 7Lands 0Drawn 0"; text cut off: ohead "AnaHand 7Lands 0Drawn 0L"
+4-bystander | Sam | 1920x1080 | ok
+4-bystander | Sam | 1920x910 | ok
+4-bystander | Sam | 1400x900 | ok
+4-bystander | Sam | 1366x768 | text cut off: ohead "AnaHand 7Lands 0Drawn 0L"; text cut off: ohead "RickHand 7Lands 0Drawn 0"
+5-blocked | Rick | 1920x1080 | ok
+5-blocked | Luke | 1920x1080 | ok
+5-blocked | Rick | 1920x910 | ok
+5-blocked | Luke | 1920x910 | ok
+5-blocked | Rick | 1400x900 | ok
+5-blocked | Luke | 1400x900 | ok
+5-blocked | Rick | 1366x768 | text cut off: ohead "SamHand 7Lands 0Drawn 0L"; text cut off: ohead "LukeHand 7Lands 0Drawn 0"
+5-blocked | Luke | 1366x768 | text cut off: ohead "RickHand 7Lands 0Drawn 0"; text cut off: ohead "AnaHand 7Lands 0Drawn 0L"
+7-after-combat | Luke | 1920x1080 | ok
+7-after-combat | Luke | 1920x910 | ok
+7-after-combat | Luke | 1400x900 | ok
+7-after-combat | Luke | 1366x768 | text cut off: ohead "RickHand 7Lands 0Drawn 0"; text cut off: ohead "AnaHand 7Lands 0Drawn 0L"

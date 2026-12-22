@@ -14,7 +14,7 @@
   --parchment:#efe9ff; --muted:#b3a6d6; --brass:#ffcf5a; --danger:#ff7d9c;
   --serif:"Cinzel", Georgia, "Times New Roman", serif;
   --sans:"Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --cw:108px;  /* a card on your battlefield */
+  --cw:94px;  /* a card on your battlefield */
   box-sizing:border-box;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -322,7 +322,7 @@ main#play{display:flex;flex-direction:column;min-height:0;min-width:0}
 .gifgrid button:hover,.gifgrid button:focus-visible{border-color:var(--brass)}
 .gifgrid img{width:100%;height:100%;object-fit:cover;display:block}
 .giphymark{font-size:11px;letter-spacing:.08em;font-weight:800;color:var(--muted)}
-.obf .card{--w:64px}
+.obf .card{--w:56px}
 /* 4 or 5 opponents: their boards in two rows of three */
 #opps.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);flex-basis:50%}
 #opps.many .obf .card{--w:48px}
@@ -685,7 +685,7 @@ body.nomotion #peekBtn{animation:none}
    bottom; with 4 or 5 opponents the middle of the table shows whose turn it is and the turn order */
 #hub{display:none}
 @media (min-width:901px){
-  main#play.round{display:grid;gap:8px;padding:8px;--cw:92px}  /* (a little smaller: your hand shares your area) */
+  main#play.round{display:grid;gap:8px;padding:8px;--cw:80px}  /* (a little smaller: your hand shares your area) */
   main#play.round #hand .card{--w:100px;margin-right:-22px}
   main#play.round #hand{min-height:118px}
   main#play.round #opps{display:contents}
@@ -769,7 +769,7 @@ body.nomotion #peekBtn{animation:none}
      the graveyard beside exile; --pw is a pile's width, small enough that three stack in a board's depth) */
   main#play.lt .oframe,main#play.lt #myFrame{--pw:min(calc(var(--fw,400px) * .095),calc((var(--fw,400px) / var(--ba) - 26px) / 4.2));--ph:calc(var(--pw) * 1.397 + 8px);--colw:calc(var(--pw) * 2 + 30px)}
   main#play.lt .oframe .obf,main#play.lt #myFrame #bf{position:absolute;top:0;bottom:0;left:0;width:calc(var(--fw,400px) + var(--colw));container-type:inline-size;border-radius:8px}
-  main#play.lt #bf .card,main#play.lt .obf .card{--w:10.5cqw}
+  main#play.lt #bf .card,main#play.lt .obf .card{--w:9cqw}  /* (a little smaller than they were, so more fit on a mat) */
   main#play.lt .oframe .opiles{display:contents}
   main#play.lt .p-cz,main#play.lt .p-lib,main#play.lt .p-gy,main#play.lt .p-ex,main#play.lt .p-dun,
   main#play.lt #myFrame #czone,main#play.lt #myFrame #libPile,main#play.lt #myFrame #gyPile,main#play.lt #myFrame #exPile{position:absolute;z-index:3;margin:0}
@@ -934,7 +934,7 @@ body.nomotion .riffling,body.nomotion .riffling .card.back,body.nomotion .riffli
 .hubdot.out{opacity:.4}
 /* Tablets and phones: other players scroll sideways; smaller cards */
 @media (max-width:900px){
-  :root{--cw:62px}
+  :root{--cw:54px}
   #table{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
   header .topbar{flex-wrap:nowrap;overflow-x:auto;padding:5px 8px;gap:6px;min-width:0}
   .tmenu-pop{position:fixed;left:8px;right:8px;top:52px}
@@ -1854,7 +1854,7 @@ function pubCard(c, onBf = false){
   if (c.fd) return { ...ptInfo, iid:c.iid, fd:true, x:c.x, y:c.y, tapped:c.tapped, ctr:c.ctr, own:c.owner || 0, att:c.att || "", atk:c.atk || 0, aw:c.atk ? c.aw || "" : "", blk:c.blk || "", at:c.at || 0, };
   const k = cardOf(c);
   return { ...ptInfo, iid:c.iid, id:c.id, name:nameOf(c), img:imgOf(k, c.face), x:c.x, y:c.y, tapped:c.tapped, ctr:c.ctr, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0, ...(c.fin ? { fin:c.fin } : {}),
-           own:c.owner || 0, att:c.att || "", atk:c.atk || 0, aw:c.atk ? c.aw || "" : "", blk:c.blk || "", at:c.at || 0, ...(c.mana?.length ? { mana:c.mana } : {}), ...(c.kw?.length ? { kw:c.kw.map(x => ({ n:x.n, eot:!!x.eot })) } : {}),
+           own:c.owner || 0, att:c.att || "", atk:c.atk || 0, aw:c.atk ? c.aw || "" : "", blk:c.blk || "", at:c.at || 0, ...(c.mana?.length ? { mana:c.mana } : {}), ...((c.kw?.length || (onBf && kwGrants(c).length)) ? { kw:[...(c.kw || []).map(x => ({ n:x.n, eot:!!x.eot })), ...(onBf ? kwGrants(c) : [])] } : {}),
            ...(onBf ? { bu:buffList(c) } : {}) };
 }
 function pub(){
@@ -2140,7 +2140,7 @@ function recoverSeat(old, p){
   const conv = c => {
     if (!c.id) return null;
     if (!c.tok && !c.cmdr) { const i = lib.indexOf(c.id); if (i >= 0) lib.splice(i, 1); }
-    return newCard(c.id, { x:c.x, y:c.y, tapped:!!c.tapped, ctr:{ ...(c.ctr || {}) }, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0, ...(c.kw?.length ? { kw:c.kw } : {}), ...(c.fin ? { fin:c.fin } : {}) });
+    return newCard(c.id, { x:c.x, y:c.y, tapped:!!c.tapped, ctr:{ ...(c.ctr || {}) }, tok:!!c.tok, cmdr:!!c.cmdr, tax:c.tax || 0, ...(c.kw?.some(x => !x.g) ? { kw:c.kw.filter(x => !x.g) } : {}), ...(c.fin ? { fin:c.fin } : {}) });
   };
   const zones = { bf:p.bf.map(conv).filter(Boolean), gy:p.gy.map(conv).filter(Boolean), ex:p.ex.map(conv).filter(Boolean), cz:p.cz.map(conv).filter(Boolean), st:[], hand:[], lib:[] };
   const deck = shuffle(dealFoils(lib.map(id => newCard(id)))); zones.hand = deck.splice(0, p.hand); zones.lib = deck;
@@ -2795,7 +2795,7 @@ function move(iid, to, opt = {}){
   }
   me.zones[from].splice(f.i, 1);
   if (from === "bf" && to !== "bf") { c.att = null; detachFrom(c); if (c.gave) removeGiven(c, true); }
-  if (to !== "bf") { c.tapped = false; c.ctr = {}; delete c.mana; delete c.kw; delete c.etb; c.atk = 0; c.blk = ""; delete c.eot; delete c.mod; delete c.base; delete c.aura; delete c.renowned; if (to !== "lib") c.fd = false; }
+  if (to !== "bf") { c.tapped = false; c.ctr = {}; delete c.mana; delete c.kw; delete c.etb; c.atk = 0; c.blk = ""; delete c.eot; delete c.mod; delete c.base; delete c.aura; delete c.kwa; delete c.renowned; if (to !== "lib") c.fd = false; }
   if (to === "st") c.at = Date.now();
   if (c.tok && to !== "bf") {  // tokens stop existing when they leave the battlefield
     say(`removed the token ${nameOf(c)}.`); changed(); return;
@@ -2952,7 +2952,7 @@ const KW_COMMON = ["Flying", "Haste", "Vigilance", "Trample", "Lifelink", "Death
   "Protection from black", "Protection from red", "Protection from green"];
 function cleanKw(list){
   return (Array.isArray(list) ? list : []).slice(0, 12).map(x => typeof x === "string" ? { n:x } : x)
-    .filter(x => x && typeof x.n === "string" && x.n.trim()).map(x => ({ n:x.n.trim().slice(0, 40), eot:!!x.eot }));
+    .filter(x => x && typeof x.n === "string" && x.n.trim()).map(x => ({ n:x.n.trim().slice(0, 40), eot:!!x.eot, ...(typeof x.g === "string" && x.g ? { g:x.g.slice(0, 60) } : {}) }));
 }
 // mine: your own card (changed here); send: for another player's card, how to ask them (name, until end of turn, add)
 function kwDialog(c, send){
@@ -3037,13 +3037,23 @@ function ptCounters(c){
 /* A buff a card gives your creatures for as long as it's on the battlefield (Patchwork Banner, a lord): not counters,
    and gone the moment the card leaves. aura = { p, t, who:"all"|"type"|"pick", type, ids, self } on the card giving it. */
 const sgn = v => (v < 0 ? "" : "+") + v;
-function auraHits(src, c){
-  const a = src.aura; if (!a || (src === c && !a.self) || !isCreature(c)) return false;
+function auraHits(src, c, a = src.aura){
+  if (!a || (src === c && !a.self) || !isCreature(c)) return false;
   if (a.who === "pick") return src === c || (a.ids || []).includes(c.iid);
   if (a.who === "type") return !c.fd && !!a.type && new RegExp(`\\b${a.type.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i").test(typeOf(cardOf(c), c.face || 0));
   return true;
 }
 const aurasOn = c => me && me.zones.bf.includes(c) ? me.zones.bf.filter(s => auraHits(s, c)) : [];
+/* Key terms a card gives your creatures for as long as it's out (a lord giving flying, an anthem giving vigilance):
+   kwa = { kws:[names], who, type, ids, self } on the card giving them, like aura. They show on each creature it reaches
+   (for everyone), marked with where they come from, and are gone the moment it leaves. */
+function kwGrants(c){
+  if (!me || !me.zones.bf.includes(c)) return [];
+  const own = new Set((c.kw || []).map(x => x.n)), out = [];
+  for (const s of me.zones.bf) if (s.kwa && auraHits(s, c, s.kwa)) for (const n of s.kwa.kws || []) if (!own.has(n) && !out.some(x => x.n === n)) out.push({ n, g:nameOf(s) });
+  return out;
+}
+const kwaWho = c => { const a = c.kwa; return a.who === "type" ? `your ${a.type} creatures` : a.who === "pick" ? `${(a.ids || []).filter(id => me.zones.bf.some(x => x.iid === id)).length} chosen creature(s)` : "your other creatures"; };
 // What's changing a card's power/toughness that isn't a counter, to show on it (separate from its counters)
 function buffList(c){
   const out = aurasOn(c).map(s => `${sgn(s.aura.p)}/${sgn(s.aura.t)} ${nameOf(s)}`);
@@ -3081,10 +3091,10 @@ function cardEl(c, { mine = false, zone = "", small = false, cz = false } = {}){
   const bu = Array.isArray(c.bu) ? c.bu : zone === "bf" && mine ? buffList(c) : [];
   if (bu.length) e.append(el("div", { className:"buffs", title:`Not counters:\n${bu.join("\n")}` }, ...bu.slice(0, 3).map(t => el("span", { textContent:t }))));
   if (c.tok) e.append(el("span", { className:"tok", textContent:"token" }));
-  const kwl = cleanKw(c.kw);
+  const kwl = [...cleanKw(c.kw), ...(zone === "bf" && mine && !c.kw?.some(x => x.g) ? kwGrants(c) : [])];
   // (each key term shows what it means when you point at it)
   if (kwl.length) e.append(el("div", { className:"kwtags" },
-    ...kwl.slice(0, 4).map(x => el("span", { className:x.eot ? "eot" : "", textContent:x.n, title:`${x.n}${x.eot ? " (until end of turn)" : ""}: ${termDef(x.n) || "a key term given on the table."}` })),
+    ...kwl.slice(0, 4).map(x => el("span", { className:x.eot ? "eot" : "", textContent:x.n, title:`${x.n}${x.eot ? " (until end of turn)" : ""}${x.g ? ` (from ${x.g})` : ""}: ${termDef(x.n) || "a key term given on the table."}` })),
     ...(kwl.length > 4 ? [el("span", { textContent:`+${kwl.length - 4}`, title:kwl.slice(4).map(x => `${x.n}: ${termDef(x.n) || ""}`).join("\n") })] : [])));
   const mt = (c.mana || []).filter(k => COLORS.includes(k));
   if (mt.length && !c.fd) e.append(el("div", { className:"manatags", title:`Can make ${mt.map(k => MANA_NAME[k]).join(", ")} mana${mine ? " (click to tap it)" : ""}` },
@@ -4163,8 +4173,13 @@ function cardPanel(iid){
       if (openDef === n) show();
       return b;
     };
-    kws.append(...printed.map(n => chip(n, null)), ...(c.kw || []).map(x => chip(x.n, x)), btn("+ Add a key term", act(() => kwDialog(c))));
-    right.append(sec("Key terms", kws));
+    const granted = kwGrants(c).filter(x => !printed.includes(x.n));
+    kws.append(...printed.map(n => chip(n, null)), ...(c.kw || []).map(x => chip(x.n, x)), ...granted.map(x => { const b = chip(x.n, null); b.title = `From ${x.g}, while it's out`; b.append(el("span", { className:"hint", textContent:` (from ${x.g})` })); return b; }),
+      btn("+ Add a key term", act(() => kwDialog(c))));
+    const kwaRow = el("div", { className:"cp-row cp-kwa" }, btn(c.kwa ? "Change the key terms it gives your creatures..." : "Give your creatures key terms while this is out...", act(() => kwaDialog(c, () => cardPanel(iid)))));
+    if (c.kwa) kwaRow.append(el("span", { className:"hint", textContent:`Gives ${kwaWho(c)} ${c.kwa.kws.join(", ")} (gone when it leaves)` }),
+      btn("Stop", here(() => { delete c.kwa; say(`stopped ${nameOf(c)} giving their creatures key terms.`); changed(); })));
+    right.append(sec("Key terms", kws, kwaRow));
     // Mana it makes, and power/toughness
     const mana = el("div", { className:"cp-row" }, ...(c.mana || []).filter(x => COLORS.includes(x)).map(x => el("img", { src:`https://svgs.scryfall.io/card-symbols/${x}.svg`, alt:`${MANA_NAME[x]} mana`, style:"width:22px;height:22px" })),
       btn(c.mana?.length ? "Change..." : "Mark the mana it makes...", act(() => manaDialog(c))));
@@ -4789,6 +4804,39 @@ function auraDialog(c, back){
     changed(); if (back) setTimeout(back);
   };
   openModal(`What ${nameOf(c)} gives your creatures`, body, [{ label:"Cancel", fn:() => { if (back) setTimeout(back); } }, { label:"Save", primary:true, fn:go }]);
+}
+// Which key terms a card gives your creatures, and which creatures: all your others, one type, or the ones you tick
+function kwaDialog(c, back){
+  const a = c.kwa ? { ...c.kwa, kws:[...c.kwa.kws], ids:[...(c.kwa.ids || [])] } : { kws:[], who:"all", type:"", ids:[], self:false };
+  const body = el("div"), terms = el("div", { className:"row", style:"flex-wrap:wrap;gap:5px;margin-bottom:8px" }), pick = el("div", { style:"margin:4px 0 8px 22px;display:flex;flex-direction:column;gap:2px" });
+  const type = el("input", { type:"text", maxLength:30, value:a.type, placeholder:"Elf, Soldier...", ariaLabel:"Creature type", style:"width:150px" });
+  const radio = (v, label, extra) => { const r = el("input", { type:"radio", name:"kwaWho", checked:a.who === v }); r.onchange = () => { a.who = v; draw_(); }; return el("label", { style:"display:flex;gap:6px;align-items:center;margin:3px 0" }, r, label, extra || ""); };
+  const self = el("input", { type:"checkbox", checked:!!a.self }); self.onchange = () => { a.self = self.checked; };
+  const other = el("input", { type:"text", placeholder:"Another key term", maxLength:40, ariaLabel:"Another key term", style:"flex:1;min-width:200px" });
+  const add = el("button", { type:"button", className:"btn small", textContent:"Add" });
+  add.onclick = () => { const n = other.value.trim().slice(0, 40).replace(/^./, x => x.toUpperCase()); if (n && !a.kws.includes(n)) a.kws.push(n); other.value = ""; draw_(); };
+  other.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); add.click(); } };
+  const draw_ = () => {
+    terms.replaceChildren(...[...new Set([...KW_COMMON, ...a.kws])].map(n => {
+      const on = a.kws.includes(n), b = el("button", { type:"button", className:"btn small" + (on ? " primary" : ""), textContent:n, ariaPressed:String(on) });
+      b.onclick = () => { a.kws = on ? a.kws.filter(x => x !== n) : [...a.kws, n]; draw_(); }; return b; }));
+    pick.replaceChildren(...(a.who !== "pick" ? [] : me.zones.bf.filter(x => x !== c && isCreature(x)).map(x => {
+      const b = el("input", { type:"checkbox", checked:a.ids.includes(x.iid) }); b.onchange = () => { a.ids = a.ids.filter(i => i !== x.iid); if (b.checked) a.ids.push(x.iid); };
+      return el("label", { style:"display:flex;gap:6px;align-items:center" }, b, nameOf(x)); })));
+    if (a.who === "pick" && !pick.children.length) pick.append(el("span", { className:"hint", textContent:"You have no other creatures out yet." }));
+  };
+  draw_();
+  body.append(el("p", { className:"hint", textContent:`Your creatures have these for as long as ${nameOf(c)} is on the battlefield, and lose them the moment it leaves. Everyone sees them on the cards.` }),
+    terms, el("div", { className:"row", style:"gap:6px;margin-bottom:10px" }, other, add),
+    radio("all", "All your other creatures (new ones too)"), radio("type", "Your creatures of one type (new ones too):", type), radio("pick", "Only the ones you tick:"), pick,
+    isCreature(c) ? el("label", { style:"display:flex;gap:6px;align-items:center;margin-top:6px" }, self, `${nameOf(c)} gets them too`) : "");
+  const go = () => {
+    a.type = type.value.trim().replace(/s$/i, ""); if (a.who === "type" && !a.type) { toast("Type the creature type first."); setTimeout(() => kwaDialog(c, back)); return; }
+    if (!a.kws.length) delete c.kwa; else c.kwa = { kws:a.kws.slice(0, 8), who:a.who, type:a.type.slice(0, 30), ids:a.ids.slice(0, 60), self:!!a.self && isCreature(c) };
+    say(c.kwa ? `set ${nameOf(c)} to give ${kwaWho(c).replace(/^your /, "their ")} ${c.kwa.kws.join(", ")} for as long as it's out.` : `stopped ${nameOf(c)} giving their creatures key terms.`);
+    changed(); if (back) setTimeout(back);
+  };
+  openModal(`Key terms ${nameOf(c)} gives your creatures`, body, [{ label:"Cancel", fn:() => { if (back) setTimeout(back); } }, { label:"Save", primary:true, fn:go }], { wide:true });
 }
 function lendDialog(c, back){
   const types = ["+1/+1", "-1/-1", "+1/+0", "+0/+1", "-1/-0", "-0/-1", "Loyalty", "Charge", "Shield", "Stun", "Lore", "Time", "Oil", "Defense"];
