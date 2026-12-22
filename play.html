@@ -1088,6 +1088,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
           <button role="menuitem" class="btn small mitem" id="copyLink">Copy invite link</button>
           <button role="menuitem" class="btn small mitem" id="rulesBtn" title="House rules for this table">House rules</button>
           <button role="menuitem" class="btn small mitem hidden playonly" id="sideBtn" title="Swap cards between your deck and sideboard (for the next game)">Sideboard</button>
+          <button role="menuitem" class="btn small mitem" id="ttsBtn" title="Read other players' chat messages out loud, one at a time, in your browser's most natural voice">Read aloud: Off</button>
           <button role="menuitem" class="btn small mitem" id="motionBtn" title="Cards gliding, flipping and flying, and the rest of the table's motion">Animations: On</button>
           <button role="menuitem" class="btn small mitem" id="matBtn" title="Pick a playmat for your side of the table (everyone sees it)">Playmat</button>
           <button role="menuitem" class="btn small mitem" id="termsBtn" title="Magic terms and what they mean">Terms</button>
@@ -1815,7 +1816,7 @@ const conns = {}, calls = {};
 let table = { tv:0, fmt:"cmdr", started:false, gameId:"", turnSeat:0, turnNum:0, phase:0, firstSeat:0, order:[], at:0, monarch:0, initiative:0, day:"", spells:0, turnAt:0, round:0, rules:{} };
 const settings = { autoUntap:store.get("kt-dig-untap", "1") === "1", autoDraw:store.get("kt-dig-draw", "1") === "1", autoMana:store.get("kt-dig-mana", "1") === "1", sounds:store.get("kt-dig-sounds", "1") === "1",
                    turnAlert:store.get("kt-dig-alert", "1") === "1", hoverPop:store.get("kt-dig-pop", "1") === "1", logPop:store.get("kt-dig-logpop", "1") === "1",
-                   stackLands:store.get("kt-dig-stack", "1") === "1", motion:store.get("kt-dig-motion", "1") === "1" };
+                   stackLands:store.get("kt-dig-stack", "1") === "1", motion:store.get("kt-dig-motion", "1") === "1", tts:store.get("kt-dig-tts", "0") === "1" };
 let deckIds = [], cmdrIds = [], cmdrFromDeck = [], sideIds = [], deckName = "", deckFoils = {};
 // (the deck's foil copies: as many of a card's copies as the list marked foil or etched come out that way)
 function dealFoils(list){
@@ -5560,7 +5561,7 @@ function chatLine(who, text, seat){
   const ul = $("#log"); ul.append(li); while (ul.children.length > 300) ul.firstChild.remove();
   $("#logWrap").scrollTop = $("#logWrap").scrollHeight;
   feed(li);
-  if (seat && seat !== mySeat) cue("chat");
+  if (seat && seat !== mySeat) { cue("chat"); speak(`${who} says: ${text}`); }
 }
 $("#chatForm").onsubmit = e => {
   e.preventDefault();
@@ -5568,6 +5569,49 @@ $("#chatForm").onsubmit = e => {
   $("#chatIn").value = "";
   broadcast({ type:"chat", text }); chatLine("You", text, mySeat);
 };
+/* Read aloud (Table menu): other players' chat messages, spoken in the most natural voice this browser has (the
+   "Natural", "Neural", "Online", "Premium" and "Enhanced" ones before the plain built-in ones). Lines are spoken one
+   at a time, never over each other: when several come in together, each waits for the one before to finish; in a
+   big burst only the newest five are kept, so it never falls minutes behind the game. */
+const tts = { q:[], busy:false, voice:null, timer:0 };
+function bestVoice(){
+  const vs = window.speechSynthesis?.getVoices() || [], lang = (navigator.language || "en-US").toLowerCase();
+  const score = v => (v.lang.toLowerCase() === lang ? 4 : v.lang.toLowerCase().startsWith(lang.slice(0, 2)) ? 2 : -20)
+    + (/natural|neural/i.test(v.name) ? 10 : 0) + (/online/i.test(v.name) ? 6 : 0) + (/premium|enhanced|siri/i.test(v.name) ? 7 : 0)
+    + (/google/i.test(v.name) ? 5 : 0) + (/\b(ava|aria|jenny|samantha|zoe|serena|emma|andrew|brian|guy|daniel)\b/i.test(v.name) ? 2 : 0)
+    + (/compact|espeak|robot|zarvox|bad news|bells|boing|bubbles|cellos|whisper|wobble|trinoids|albert|jester|organ|superstar/i.test(v.name) ? -30 : 0);
+  return vs.slice().sort((a, b) => score(b) - score(a))[0] || null;
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { tts.voice = bestVoice(); };
+function speak(text){
+  if (!settings.tts || !window.speechSynthesis) return;
+  // (spoken as a person would say it: no card-name brackets, arrows or symbols)
+  text = String(text).replace(/\{([^}]*)\}/g, "$1").replace(/→/g, " to ").replace(/[_*#<>[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
+  if (!text) return;
+  tts.q.push(text); while (tts.q.length > 5) tts.q.shift();
+  speakNext();
+}
+function speakNext(){
+  if (tts.busy || !tts.q.length || !settings.tts) return;
+  const u = new SpeechSynthesisUtterance(tts.q.shift()); tts.busy = true;
+  tts.voice ||= bestVoice(); if (tts.voice) { u.voice = tts.voice; u.lang = tts.voice.lang; }
+  u.rate = 1.05; u.pitch = 1;
+  const done = () => { if (!tts.busy) return; tts.busy = false; clearTimeout(tts.timer); setTimeout(speakNext, 250); };
+  u.onend = u.onerror = done;
+  // (some browsers never say a line has finished: move on after the longest it could take)
+  tts.timer = setTimeout(() => { speechSynthesis.cancel(); done(); }, 4000 + u.text.length * 120);
+  speechSynthesis.speak(u);
+}
+function stopSpeaking(){ tts.q = []; tts.busy = false; clearTimeout(tts.timer); window.speechSynthesis?.cancel(); }
+function setTtsBtn(){ $("#ttsBtn").textContent = `Read aloud: ${settings.tts ? "On" : "Off"}`; $("#ttsBtn").setAttribute("aria-pressed", String(settings.tts)); }
+$("#ttsBtn").onclick = () => {
+  if (!window.speechSynthesis) { toast("This browser can't read aloud."); return; }
+  settings.tts = !settings.tts; store.set("kt-dig-tts", settings.tts ? "1" : "0"); setTtsBtn();
+  if (!settings.tts) { stopSpeaking(); return; }
+  tts.voice = bestVoice(); speak("Read aloud is on.");
+  toast(tts.voice ? `Reading other players' chat aloud (voice: ${tts.voice.name}).` : "Reading other players' chat aloud.");
+};
+setTtsBtn();
 // A new log or chat line while the log is closed: counted on the Log button, and shown for a few seconds
 let unread = 0;
 function feed(li){
