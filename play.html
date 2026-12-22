@@ -313,15 +313,6 @@ main#play{display:flex;flex-direction:column;min-height:0;min-width:0}
 .matpick{display:flex;flex-direction:column;gap:4px;align-items:stretch;border:1px solid var(--felt-edge);border-radius:10px;padding:6px;background:rgba(0,0,0,.2);cursor:pointer;font-size:12px}
 .matpick.on,.matpick:hover,.matpick:focus-visible{border-color:var(--brass)}
 .matsw{display:block;height:60px;border-radius:6px}
-.matsw.gif{background:#0f2e1c center/cover no-repeat;overflow:hidden;position:relative}
-.matsw.gif video{width:100%;height:100%;object-fit:cover;display:block}
-#feltLayer{display:none}
-#feltLayer video,#feltLayer img{width:100%;height:100%;object-fit:cover;display:block}
-.gifgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:300px;overflow:auto;margin-top:8px}
-.gifgrid button{padding:0;border:1px solid var(--felt-edge);border-radius:8px;overflow:hidden;background:#0f2e1c;aspect-ratio:16/10;cursor:pointer}
-.gifgrid button:hover,.gifgrid button:focus-visible{border-color:var(--brass)}
-.gifgrid img{width:100%;height:100%;object-fit:cover;display:block}
-.giphymark{font-size:11px;letter-spacing:.08em;font-weight:800;color:var(--muted)}
 .obf .card{--w:56px}
 /* 4 or 5 opponents: their boards in two rows of three */
 #opps.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);flex-basis:50%}
@@ -724,9 +715,6 @@ body.nomotion #peekBtn{animation:none}
       radial-gradient(ellipse 80% 60% at 30% 20%,rgba(255,220,180,.16),transparent 60%) border-box,
       linear-gradient(180deg,#6a3f27,#4a2a18 60%,#5a3520) border-box;
     outline:2px dashed rgba(255,207,90,.6);outline-offset:-7px;box-shadow:inset 0 8px 22px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45),0 24px 60px rgba(0,0,0,.6)}
-  /* (a felt you picked, a looping video or picture, laid inside the rail over the green, darkened as you set) */
-  main#play.lt #feltLayer{display:block;grid-row:1 / 4;grid-column:1 / -1;margin:-19px -7px;border-radius:16px;overflow:hidden;z-index:-1;position:relative;pointer-events:none}
-  main#play.lt #feltLayer::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--feltdim,0))}
   main#play.lt #opps{display:contents}
   main#play.lt [data-slot="L"]{grid-area:L} main#play.lt [data-slot="R"]{grid-area:R} main#play.lt [data-slot="T"]{grid-area:T}
   main#play.lt [data-slot="T1"]{grid-area:T1} main#play.lt [data-slot="T2"]{grid-area:T2} main#play.lt [data-slot="BR"]{grid-area:BR}
@@ -1101,7 +1089,6 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
           <button role="menuitem" class="btn small mitem hidden playonly" id="sideBtn" title="Swap cards between your deck and sideboard (for the next game)">Sideboard</button>
           <button role="menuitem" class="btn small mitem" id="motionBtn" title="Cards gliding, flipping and flying, and the rest of the table's motion">Animations: On</button>
           <button role="menuitem" class="btn small mitem" id="matBtn" title="Pick a playmat for your side of the table (everyone sees it)">Playmat</button>
-          <button role="menuitem" class="btn small mitem" id="feltBtn" title="The table under the mats: green felt, or a looping GIF (silent; only on your screen)">Table felt</button>
           <button role="menuitem" class="btn small mitem" id="termsBtn" title="Magic terms and what they mean">Terms</button>
           <button role="menuitem" class="btn small mitem" id="statsBtn">Stats</button>
           <button role="menuitem" class="btn small mitem playonly" id="outBtn" title="Concede: you're out of this game (the others play on)">Concede</button>
@@ -5667,7 +5654,6 @@ function setMat(m, quiet = false){
   if (!quiet) say(myMat ? `put down a new playmat${myMat.kind === "preset" ? ` (${MATS[myMat.v].name})` : ""}.` : "went back to the plain felt.");
 }
 // A picture link is tried first: some sites don't let their pictures show on other pages
-function tryClip(src){ return new Promise(ok => { const v = el("video", { muted:true, preload:"metadata" }); v.onloadedmetadata = () => ok(v.videoWidth > 0); v.onerror = () => ok(false); v.src = src; setTimeout(() => ok(false), 15000); }); }
 function tryPicture(src){ return new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src; setTimeout(() => ok(false), 15000); }); }
 /* Adjust a picture mat: drag the picture to choose which part shows, zoom in, and darken it so cards stand out.
    Two previews: your battlefield, and the wider strip the other players see. */
@@ -5740,124 +5726,6 @@ $("#matBtn").onclick = () => {
     el("h3", { textContent:"Or a picture" }), ...(adjust ? [el("div", { style:"margin-bottom:8px" }, adjust)] : []),
     el("div", { className:"row", style:"flex-wrap:wrap;gap:6px" }, url, useUrl, upload, file)), [{ label:"Close" }], { wide:true });
 };
-
-/* The table felt, under everyone's mats: the green felt, or a looping clip from the library (they ship with the site,
-   made at 60 frames a second), one from GIPHY, a link, or a file from your computer. Clips always play muted (and GIFs
-   have no sound). It's only on your screen, and remembered. Clips are videos, not GIFs: a GIF can't go past 50 frames
-   a second in a browser. */
-const FELTS = { starfield:"Starfield", aurora:"Aurora", embers:"Embers", ocean:"Ocean", "mana-swirl":"Mana swirl", fireflies:"Fireflies" };
-const isClip = v => /^data:video\//.test(v) || /\.(mp4|webm)(\?|#|$)/i.test(v);
-function cleanFelt(f){
-  if (!f || typeof f !== "object") return null;
-  const dim = Number.isFinite(+f.dim) ? clamp(Math.round(+f.dim), 0, 80) : 20;
-  if (f.kind === "lib" && Object.hasOwn(FELTS, f.v)) return { kind:"lib", v:f.v, dim };
-  if (f.kind === "url" && typeof f.v === "string" && /^https:\/\/[^\s"'()<>\\]{1,800}$/.test(f.v)) return { kind:"url", v:f.v, dim };
-  if (f.kind === "file" && typeof f.v === "string" && /^data:(image\/(gif|webp|png|jpeg)|video\/(mp4|webm));base64,[A-Za-z0-9+/=]+$/.test(f.v) && f.v.length < 6000000) return { kind:"file", v:f.v, dim };
-  return null;
-}
-let myFelt = (() => { try { return cleanFelt(JSON.parse(store.get("kt-dig-felt", "null"))); } catch { return null; } })();
-// A muted, looping, inline clip: it never makes a sound, whatever's in the file
-function clipEl(srcs){
-  const v = el("video", { muted:true, defaultMuted:true, loop:true, autoplay:true, playsInline:true, disablePictureInPicture:true, preload:"auto", volume:0 });
-  v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
-  for (const src of srcs) v.append(el("source", { src, type:/\.webm|^data:video\/webm/i.test(src) ? "video/webm" : "video/mp4" }));
-  v.addEventListener("volumechange", () => { if (!v.muted) v.muted = true; });
-  return v;
-}
-function applyFelt(){
-  const play = $("#play"); let layer = $("#feltLayer");
-  if (!layer) { layer = el("div", { id:"feltLayer", ariaHidden:"true" }); play.prepend(layer); }
-  play.style.setProperty("--feltdim", myFelt ? myFelt.dim / 100 : 0);
-  const key = myFelt ? JSON.stringify([myFelt.kind, myFelt.v.length, myFelt.v.slice(-60)]) : "";
-  play.classList.toggle("feltpic", !!myFelt);
-  if (layer.dataset.key === key) return;
-  layer.dataset.key = key; layer.innerHTML = "";
-  if (!myFelt) return;
-  const srcs = myFelt.kind === "lib" ? [`felts/${myFelt.v}.webm`, `felts/${myFelt.v}.mp4`] : [myFelt.v];
-  if (myFelt.kind === "lib" || isClip(myFelt.v)) { const v = clipEl(srcs); layer.append(v); v.play?.().catch(() => {}); }
-  else layer.append(el("img", { src:myFelt.v, alt:"", draggable:false }));
-}
-function setFelt(f){
-  myFelt = cleanFelt(f);
-  try { store.set("kt-dig-felt", JSON.stringify(myFelt)); } catch { toast("This clip is too big to remember for next time, but it's on your table now."); }
-  applyFelt();
-}
-applyFelt();
-$("#feltBtn").onclick = () => {
-  const grid = el("div", { className:"matgrid" }), now = myFelt?.kind === "lib" ? myFelt.v : myFelt ? "" : "felt";
-  const pick = (k, name, bgv) => {
-    const b = el("button", { type:"button", className:"matpick" + (now === k ? " on" : ""), title:name, ariaLabel:`Table felt: ${name}` }, el("span", { className:"matsw gif" }), el("span", { textContent:name }));
-    if (bgv) b.firstChild.style.backgroundImage = bgv; else b.firstChild.append(clipEl([`felts/${k}.webm`, `felts/${k}.mp4`]));
-    b.dataset.felt = k;
-    b.onclick = () => { closeModal(); setFelt(k === "felt" ? null : { kind:"lib", v:k, dim:dim.value }); };
-    grid.append(b);
-  };
-  const dim = el("input", { type:"range", min:0, max:80, value:myFelt?.dim ?? 20, ariaLabel:"Darken" });
-  dim.oninput = () => { if (myFelt) setFelt({ ...myFelt, dim:+dim.value }); };
-  pick("felt", "Green felt", "radial-gradient(ellipse at 50% 50%,#2f6e43,#18432a 70%,#0f2e1c)");
-  for (const [k, name] of Object.entries(FELTS)) pick(k, name, "");
-  const url = el("input", { type:"url", placeholder:"https://... a link to a GIF or a video clip (.gif, .mp4, .webm)", ariaLabel:"GIF link", style:"flex:1;min-width:200px" });
-  const useUrl = el("button", { className:"btn small", textContent:"Use this GIF" });
-  useUrl.onclick = async () => {
-    const f = cleanFelt({ kind:"url", v:url.value.trim(), dim:dim.value }); if (!f) { toast("That needs to be an https:// link straight to a GIF or picture."); return; }
-    useUrl.disabled = true; useUrl.textContent = "Checking...";
-    const ok = isClip(f.v) ? await tryClip(f.v) : await tryPicture(f.v); useUrl.disabled = false; useUrl.textContent = "Use this GIF";
-    if (!ok) { toast("That GIF didn't load. Use the link to the GIF itself (right-click it, Copy image address), or save it and use GIF from my computer."); return; }
-    closeModal(); setFelt(f);
-  };
-  const file = el("input", { type:"file", accept:"image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm", className:"hidden" });
-  const upload = el("button", { className:"btn small", textContent:"GIF or clip from my computer..." }); upload.onclick = () => file.click();
-  file.onchange = () => {
-    const f = file.files[0]; if (!f) return;
-    if (f.size > 4200000) { toast("That file is over 4 MB. Try a smaller one."); return; }
-    const rd = new FileReader(); rd.onload = () => { const v = cleanFelt({ kind:"file", v:String(rd.result), dim:dim.value }); if (!v) { toast("That file couldn't be used."); return; } closeModal(); setFelt(v); }; rd.readAsDataURL(f);
-  };
-  const giphy = giphyPanel(dim);
-  openModal("Table felt", el("div", {}, el("p", { className:"hint", textContent:"The table under everyone's mats. Clips loop silently (the library's run at 60 frames a second). Only you see your choice." }), grid,
-    el("h3", { textContent:"Search GIPHY" }), giphy,
-    el("div", { className:"matctl" }, el("label", {}, el("span", { textContent:"Darken" }), dim)),
-    el("h3", { textContent:"Or your own GIF or clip" }), el("div", { className:"row", style:"flex-wrap:wrap;gap:6px" }, url, useUrl, upload, file)), [{ label:"Close" }], { wide:true });
-};
-
-/* GIPHY, the GIF library: search it (or see what's trending) and click a GIF to make it the felt. It needs a GIPHY API
-   key: the site's own (GIPHY_KEY, if set), or one you paste in, kept on this computer. The felt uses GIPHY's
-   "downsized" copy, which stays under a few MB. */
-const GIPHY_KEY = "";
-const giphyKey = () => GIPHY_KEY || store.get("kt-giphy-key", "");
-function giphyPanel(dim){
-  const box = el("div", {}), results = el("div", { className:"gifgrid", role:"list" }), status = el("p", { className:"hint" });
-  const q = el("input", { type:"search", placeholder:"Search GIFs (galaxy, rain, fire, Magic...)", ariaLabel:"Search GIPHY", style:"flex:1;min-width:200px" });
-  const go = el("button", { type:"button", className:"btn small", textContent:"Search" });
-  const show = async () => {
-    const key = giphyKey(); if (!key) return;
-    const term = q.value.trim(), url = `https://api.giphy.com/v1/gifs/${term ? "search" : "trending"}?api_key=${encodeURIComponent(key)}&limit=24&rating=pg-13${term ? `&q=${encodeURIComponent(term)}` : ""}`;
-    status.textContent = "Loading..."; results.innerHTML = "";
-    try {
-      const r = await fetch(url); if (r.status === 401 || r.status === 403) throw new Error("key");
-      if (!r.ok) throw new Error("http");
-      const list = ((await r.json())?.data || []).filter(g => g?.images);
-      status.textContent = list.length ? (term ? `GIFs for "${term}": click one to use it.` : "Trending now: click one to use it, or search.") : "No GIFs found. Try other words.";
-      for (const g of list) {
-        const im = g.images, prev = im.fixed_width_downsampled?.url || im.fixed_width?.url, full = im.original?.mp4 || im.looping?.mp4 || im.downsized_small?.mp4 || im.downsized_medium?.url || im.original?.url;
-        if (!prev || !full) continue;
-        const b = el("button", { type:"button", title:g.title || "GIF", ariaLabel:`Use GIF: ${g.title || "untitled"}`, role:"listitem" }, el("img", { src:prev, alt:"", loading:"lazy", draggable:false }));
-        b.onclick = () => { const f = cleanFelt({ kind:"url", v:full, dim:dim.value }); if (!f) { toast("That GIF couldn't be used."); return; } closeModal(); setFelt(f); };
-        results.append(b);
-      }
-    } catch (e) { status.textContent = e.message === "key" ? "GIPHY didn't accept that API key. Check it and paste it again." : "GIPHY didn't answer. Try again in a moment."; if (e.message === "key" && !GIPHY_KEY) keyRow.classList.remove("hidden"); }
-  };
-  go.onclick = show; q.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); show(); } };
-  const keyIn = el("input", { type:"text", placeholder:"Paste a GIPHY API key", ariaLabel:"GIPHY API key", style:"flex:1;min-width:200px", autocomplete:"off", spellcheck:false });
-  const keySave = el("button", { type:"button", className:"btn small", textContent:"Save key" });
-  keySave.onclick = () => { const k = keyIn.value.trim(); if (!/^[A-Za-z0-9]{16,64}$/.test(k)) { toast("That doesn't look like a GIPHY API key."); return; } store.set("kt-giphy-key", k); keyRow.classList.add("hidden"); searchRow.classList.remove("hidden"); show(); };
-  const keyRow = el("div", {}, el("p", { className:"hint", textContent:"GIPHY needs a free API key: sign up at developers.giphy.com, create an API app, and paste its key here. It's kept on this computer." }),
-    el("div", { className:"row", style:"flex-wrap:wrap;gap:6px" }, keyIn, keySave));
-  const searchRow = el("div", { className:"row", style:"flex-wrap:wrap;gap:6px;align-items:center" }, q, go, el("span", { className:"giphymark", textContent:"POWERED BY GIPHY" }));
-  keyRow.classList.toggle("hidden", !!giphyKey()); searchRow.classList.toggle("hidden", !giphyKey());
-  box.append(keyRow, searchRow, status, results);
-  if (giphyKey()) show();
-  return box;
-}
 
 /* Card names in the log and chat are links: point at one to see it (large, and in the card view above the log), click
    to open it. The names known are your cards and every card anyone has on the table or in a graveyard or exile. */
