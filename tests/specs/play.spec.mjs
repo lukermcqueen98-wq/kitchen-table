@@ -155,7 +155,10 @@ test("digital table: first-visit choice, decklists, dealing and mulligans, playi
 
   // Another player's cards: Rick takes control of Luke's first card, then destroys it; it goes to Luke's graveyard
   const host = await a.locator("#bf .card:not(.attached)").first().getAttribute("data-iid");
-  await opp(b, "Luke").locator(`.obf .card[data-iid="${host}"]`).click({ button:"right" });
+  // (once it has stopped moving on Rick's screen after the attach, so the right-click lands on it)
+  const hostEl = opp(b, "Luke").locator(`.obf .card[data-iid="${host}"]`);
+  let prevBox = ""; await expect.poll(async () => { const bx = JSON.stringify(await hostEl.boundingBox()); const same = bx === prevBox; prevBox = bx; return same; }, { intervals:[150], timeout:10000 }).toBe(true);
+  await hostEl.click({ button:"right" });
   await b.getByRole("menuitem", { name:"Gain control of it" }).click();
   await expect(b.locator(`#bf .card.theirs[data-iid="${host}"]`)).toHaveCount(1);
   await expect(a.locator(`#bf .card[data-iid="${host}"]`)).toHaveCount(0);
