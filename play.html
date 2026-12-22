@@ -2310,7 +2310,7 @@ $("#startBtn").onclick = () => {
    everyone (the table doesn't enforce them). */
 // A few common house rules, nothing more (the official rules otherwise). Hidden numbers keep their usual values.
 const HOUSE = [
-  { k:"friendlyMull", label:"Friendly mulligan", hint:"A hand with 0, 1, 6 or 7 lands can be sent back for free." },
+  { k:"friendlyMull", label:"Friendly mulligan", hint:"Once a game, a hand with 0, 1, 6 or 7 lands can be sent back for free." },
   { k:"freeFirst", label:"Free first mulligan", hint:"Every game, even with 2 players." }];
 const HOUSE_NUM = [
   { k:"life", label:"Starting life", def:() => FORMATS[table.fmt].life, max:999 },
@@ -5326,21 +5326,22 @@ function showReveal(who, list, what){
 }
 // Opening hand: keep, or London mulligan (draw 7, then put one card on the bottom per mulligan). In multiplayer
 // Commander the first mulligan is free.
-function mulligan(n){
+function mulligan(n, friendlyUsed = false){
   const free = (FORMATS[table.fmt].cmdr && presentSeats().length > 2) || rule("freeFirst") ? 1 : 0, bottomCount = Math.max(0, n - free);
-  const lands = me.zones.hand.filter(c => isLand(cardOf(c))).length, friendly = rule("friendlyMull") && [0, 1, 6, 7].includes(lands);
+  const lands = me.zones.hand.filter(c => isLand(cardOf(c))).length, friendly = rule("friendlyMull") && !friendlyUsed && [0, 1, 6, 7].includes(lands);
   const body = el("div");
-  body.append(el("p", { className:"hint", textContent:(n ? `Mulligans so far: ${n}${free ? " (the first is free)" : ""}. If you keep, you'll put ${bottomCount} card${bottomCount === 1 ? "" : "s"} on the bottom.` : "Your opening hand.") + ` Point at a card to see it large.` }));
-  if (friendly) body.append(el("p", { className:"good", textContent:`Friendly mulligan: this hand has ${lands} land${lands === 1 ? "" : "s"}, so a mulligan is free.` }));
+  body.append(el("p", { className:"hint", textContent:(n ? `Mulligans so far: ${n}${free ? " (the first is free)" : ""}. If you keep, you'll put ${bottomCount} card${bottomCount === 1 ? "" : "s"} on the bottom.` : friendlyUsed ? "Your hand after a free mulligan." : "Your opening hand.") + ` Point at a card to see it large.` }));
+  if (friendly) body.append(el("p", { className:"good", textContent:`Friendly mulligan: this hand has ${lands} land${lands === 1 ? "" : "s"}, so a mulligan is free (once a game).` }));
+  else if (friendlyUsed && rule("friendlyMull")) body.append(el("p", { className:"hint", textContent:"You've used your free friendly mulligan this game." }));
   body.append(cardGrid(me.zones.hand, null));
-  const sb = !FORMATS[table.fmt].cmdr && sideIds.length && n === 0 ? [{ label:"Sideboard first", fn:() => sideboardDialog(() => {
+  const sb = !FORMATS[table.fmt].cmdr && sideIds.length && n === 0 && !friendlyUsed ? [{ label:"Sideboard first", fn:() => sideboardDialog(() => {
     me.zones.lib = shuffle(dealFoils([...deckIds, ...cmdrFromDeck].map(id => newCard(id)))); me.zones.hand = []; draw(7, true); say("sideboarded, shuffled their library and drew a new hand."); withoutUndo(changed); mulligan(0);
   }, () => mulligan(0)) }] : [];
   openModal("Keep this hand?", body, [...sb,
     { label:"Mulligan", fn:() => {
       me.zones.lib.push(...me.zones.hand.splice(0)); shuffle(me.zones.lib); draw(7, true);
-      if (friendly) { say(`shuffled their hand into their library and took a free mulligan (friendly mulligan: ${lands} land${lands === 1 ? "" : "s"}).`); mulligan(n); }
-      else { say(`shuffled their hand into their library and took a mulligan (${n + 1}).`); mulligan(n + 1); }
+      if (friendly) { say(`shuffled their hand into their library and took a free mulligan (friendly mulligan: ${lands} land${lands === 1 ? "" : "s"}).`); mulligan(n, true); }
+      else { say(`shuffled their hand into their library and took a mulligan (${n + 1}).`); mulligan(n + 1, friendlyUsed); }
     } },
     { label:"Keep", primary:true, fn:() => {
       if (!bottomCount) { say(`kept ${me.zones.hand.length} cards.`); afterKeep(); return; }
