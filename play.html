@@ -2783,8 +2783,9 @@ function move(iid, to, opt = {}){
     withoutUndo(changed); undoStack = []; return;
   }
   me.zones[from].splice(f.i, 1);
+  const known = !c.fd && from !== "hand" && from !== "lib" ? nameOf(c) : "";  // (its name, if everyone could already see it)
   if (from === "bf" && to !== "bf") { c.att = null; detachFrom(c); if (c.gave) removeGiven(c, true); }
-  if (to !== "bf") { c.tapped = false; c.ctr = {}; delete c.mana; delete c.kw; delete c.etb; c.atk = 0; c.blk = ""; delete c.eot; delete c.mod; delete c.base; delete c.aura; delete c.kwa; delete c.renowned; if (to !== "lib") c.fd = false; }
+  if (to !== "bf") { c.tapped = false; c.ctr = {}; delete c.mana; delete c.kw; delete c.etb; c.atk = 0; c.blk = ""; delete c.eot; delete c.mod; delete c.base; delete c.aura; delete c.kwa; delete c.renowned; if (to !== "lib") c.fd = to === "ex" && !!opt.fd; }
   if (to === "st") c.at = Date.now();
   if (c.tok && to !== "bf") {  // tokens stop existing when they leave the battlefield
     say(`removed the token ${nameOf(c)}.`); changed(); return;
@@ -2810,7 +2811,8 @@ function move(iid, to, opt = {}){
       : to === "hand" ? (from === "lib" ? "drew a card" : `returned ${nameOf(c)} to their hand`)
       : to === "lib" ? `put ${from === "hand" ? "a card" : nameOf(c)} on the ${opt.bottom ? "bottom" : "top"} of their library`
       : to === "gy" ? (from === "hand" ? `discarded ${nameOf(c)}` : from === "lib" ? `milled ${nameOf(c)}` : `put ${nameOf(c)} into their graveyard`)
-      : to === "ex" ? `exiled ${what}` : `put ${nameOf(c)} into the command zone`;
+      : to === "ex" ? (c.fd ? (from === "lib" ? "exiled the top card of their library face down" : known ? `exiled ${known} face down` : "exiled a card face down") : `exiled ${what}`)
+      : `put ${nameOf(c)} into the command zone`;
     if (!opt.quiet) say(verb + ".");
   }
   changed();
@@ -4191,7 +4193,7 @@ function cardPanel(iid){
     for (const s of others.filter(s => s !== c.owner)) ctl.append(btn(`Give control to ${nm(s)}`, act(() => { if (giveCard(iid, s)) say(`gave control of ${nameOf(c)} to ${nm(s)}.`); })));
     if (ctl.childElementCount) right.append(sec("Control", ctl));
     // Move it
-    right.append(sec("Move it to", el("div", { className:"cp-grid" }, to("Hand", "hand"), to("Graveyard", "gy"), to("Exile", "ex"), to("Top of library", "lib"), to("Bottom of library", "lib", { bottom:true }),
+    right.append(sec("Move it to", el("div", { className:"cp-grid" }, to("Hand", "hand"), to("Graveyard", "gy"), to("Exile", "ex"), to("Exile face down", "ex", { fd:true }), to("Top of library", "lib"), to("Bottom of library", "lib", { bottom:true }),
       ...(c.cmdr ? [to("Command zone", "cz")] : []))));
     // What it does to other players (from its text)
     const fx = !c.fd ? cardEffects(k) : [];
@@ -4222,17 +4224,19 @@ function cardMenu(iid, x, y){
     const others = presentSeats().filter(s => s !== mySeat);
     if (c.owner && c.owner !== mySeat) items.push({ label:`Give back to ${nm(c.owner)}`, fn:() => { if (giveCard(iid, c.owner)) say(`gave ${nameOf(c)} back to ${nm(c.owner)}.`); } });
     for (const s of others.filter(s => s !== c.owner)) items.push({ label:`Give control to ${nm(s)}`, fn:() => { if (giveCard(iid, s)) say(`gave control of ${nameOf(c)} to ${nm(s)}.`); } });
-    items.push("-", to("To hand", "hand"), to("To graveyard", "gy"), to("To exile", "ex"), to("To top of library", "lib"), to("To bottom of library", "lib", { bottom:true }));
+    items.push("-", to("To hand", "hand"), to("To graveyard", "gy"), to("To exile", "ex"), to("To exile face down", "ex", { fd:true }), to("To top of library", "lib"), to("To bottom of library", "lib", { bottom:true }));
     if (c.cmdr) items.push(to("To command zone", "cz"));
     items.push({ label:"Reveal to the table", fn:() => reveal([c], "") });
   } else if (z === "hand") {
-    items.push(isPermanent(k) ? { label:"Play", fn:() => castSpell(iid) } : { label:"Cast it (then to the graveyard)", fn:() => castSpell(iid) }, ...(isPermanent(k) ? [] : [to("Put it on the battlefield", "bf")]), to("Play face down", "bf", { fd:true }), to("Discard", "gy"), to("Exile", "ex"), to("To top of library", "lib"), to("To bottom of library", "lib", { bottom:true }));
+    items.push(isPermanent(k) ? { label:"Play", fn:() => castSpell(iid) } : { label:"Cast it (then to the graveyard)", fn:() => castSpell(iid) }, ...(isPermanent(k) ? [] : [to("Put it on the battlefield", "bf")]), to("Play face down", "bf", { fd:true }), to("Discard", "gy"), to("Exile", "ex"), to("Exile face down", "ex", { fd:true }), to("To top of library", "lib"), to("To bottom of library", "lib", { bottom:true }));
     items.push("-", { label:"Reveal this card", fn:() => reveal([c], "") }, { label:me.revealHand ? "Stop showing my hand" : "Show my whole hand to the table", fn:() => { me.revealHand = !me.revealHand; say(me.revealHand ? "revealed their hand." : "hid their hand again."); changed(); } });
   } else if (z === "cz") {
     items.push({ label:isPermanent(k) ? "Cast (to the battlefield)" : "Cast it", fn:() => castSpell(iid) }, to("To hand", "hand"), ...(c.cmdr ? ["-", ...taxItems([c])] : []));
     if (!table.started) items.push({ label:"Change commander...", fn:askCommander });
   } else {
-    items.push(to("To hand", "hand"), to("To battlefield", "bf"), to("To graveyard", "gy"), to("To exile", "ex"), to("To top of library", "lib"));
+    items.push(to("To hand", "hand"), to("To battlefield", "bf"), to("To battlefield face down", "bf", { fd:true }), to("To graveyard", "gy"),
+      ...(z !== "ex" ? [to("To exile", "ex"), to("To exile face down", "ex", { fd:true })] : []), to("To top of library", "lib"));
+    if (z === "ex") items.push({ label:c.fd ? "Turn face up" : "Turn face down", fn:() => { c.fd = !c.fd; say(c.fd ? "turned an exiled card face down." : `turned ${nameOf(c)} face up in exile.`); changed(); } });
   }
   const fx = !c.fd && ["hand", "bf", "gy", "cz"].includes(z) ? cardEffects(k) : [];
   if (fx.length) items.push("-", { head:"What it does to other players" }, ...fx);
@@ -4558,8 +4562,9 @@ function viewZone(title, list, zone, seat = 0){
     ...(zone === "ex" ? [["Cast or play it", c => { closeModal(); castSpell(c.iid); }], [c.fd ? "Turn face up" : "Turn face down", c => { c.fd = !c.fd; say(c.fd ? "turned an exiled card face down." : `turned ${nameOf(c)} face up in exile.`); changed(); refresh(); }],
       [`Time counter + (${c.ctr?.time || 0})`, c => { c.ctr = { ...c.ctr, time:(c.ctr?.time || 0) + 1 }; changed(); refresh(); }],
       ...(c.ctr?.time ? [["Time counter −", c => { c.ctr.time--; if (!c.ctr.time) delete c.ctr.time; say(`removed a time counter from ${nameOf(c)} (${c.ctr.time || 0} left).`); changed(); refresh(); }]] : [])] : []),
-    ["Hand", c => { move(c.iid, "hand"); refresh(); }], ["Battlefield", c => { move(c.iid, "bf"); refresh(); }],
-    ...(zone !== "gy" ? [["Graveyard", c => { move(c.iid, "gy"); refresh(); }]] : []), ...(zone !== "ex" ? [["Exile", c => { move(c.iid, "ex"); refresh(); }]] : []),
+    ["Hand", c => { move(c.iid, "hand"); refresh(); }], ["Battlefield", c => { move(c.iid, "bf"); refresh(); }], ["Battlefield face down", c => { move(c.iid, "bf", { fd:true }); refresh(); }],
+    ...(zone !== "gy" ? [["Graveyard", c => { move(c.iid, "gy"); refresh(); }]] : []),
+    ...(zone !== "ex" ? [["Exile", c => { move(c.iid, "ex"); refresh(); }], ["Exile face down", c => { move(c.iid, "ex", { fd:true }); refresh(); }]] : []),
     ["Library top", c => { move(c.iid, "lib"); refresh(); }], ["Library bottom", c => { move(c.iid, "lib", { bottom:true }); refresh(); }]]
     // (another player's graveyard or exile: exile a card from it, reanimate it onto your battlefield, or return it)
     : seat && !me.watch ? c => {
