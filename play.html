@@ -672,6 +672,13 @@ body.nomotion #peekBtn{animation:none}
 .gcard .acts button{flex:1;font-size:11px;padding:2px 4px;border-radius:5px;border:1px solid var(--felt-edge);background:rgba(0,0,0,.25)}
 .mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .modal input[type=search],.modal input[type=text],.modal input[type=number]{padding:7px 10px;border-radius:8px;border:1px solid var(--felt-edge);background:rgba(0,0,0,.25)}
+#ctlBox{position:fixed;left:12px;bottom:12px;z-index:70;background:var(--felt-deep);border:1px solid var(--brass);border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:min(560px,90vw);display:flex;flex-direction:column;gap:8px}
+#ctlBox.hidden{display:none}
+#ctlBox.ctlby{flex-direction:row;align-items:center;gap:12px}
+#ctlBox .ctlcards{display:flex;flex-wrap:wrap;gap:6px}
+#ctlBox .ctlcard{padding:0;border:0;background:none;border-radius:6px;cursor:pointer;--w:62px}
+#ctlBox .ctlcard .card{pointer-events:none}
+#ctlBox .ctlcard:hover,#ctlBox .ctlcard:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--felt-deep);border:1px solid var(--brass);border-radius:10px;padding:9px 14px;z-index:95;display:flex;gap:10px;align-items:center;max-width:92vw;pointer-events:none}  /* (a message only: clicks, drags and drops go through it to the table) */
 /* Round table: the other players sit around you in turn order (clockwise from your left), your board along the
    bottom; with 4 or 5 opponents the middle of the table shows whose turn it is and the turn order */
@@ -1088,6 +1095,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
           <button role="menuitem" class="btn small mitem" id="copyLink">Copy invite link</button>
           <button role="menuitem" class="btn small mitem" id="rulesBtn" title="House rules for this table">House rules</button>
           <button role="menuitem" class="btn small mitem hidden playonly" id="sideBtn" title="Swap cards between your deck and sideboard (for the next game)">Sideboard</button>
+          <button role="menuitem" class="btn small mitem hidden playonly" id="showHandBtn" title="Show your hand to one or more players (only they see it)">Show my hand to...</button>
           <button role="menuitem" class="btn small mitem" id="ttsBtn" title="Read other players' chat messages out loud, one at a time, in your browser's most natural voice">Read aloud: Off</button>
           <button role="menuitem" class="btn small mitem" id="motionBtn" title="Cards gliding, flipping and flying, and the rest of the table's motion">Animations: On</button>
           <button role="menuitem" class="btn small mitem" id="matBtn" title="Pick a playmat for your side of the table (everyone sees it)">Playmat</button>
@@ -1920,7 +1928,7 @@ function undo(){
   withoutUndo(changed);
   say("undid their last move.");
 }
-function pushState(){ if (me.watch) return; players[mySeat] = { ...pub(), seat:mySeat }; broadcast({ type:"state", state:pub() }); }
+function pushState(){ if (me.watch) return; players[mySeat] = { ...pub(), seat:mySeat }; broadcast({ type:"state", state:pub() }); if (ctl.by) sendCtlHand(); }
 /* Your game is saved in this browser as you play (to pick it back up after a refresh). Saves are kept small (only
    what the table uses of each card) and old ones are cleared out, so they never fill the browser's storage; if a
    save fails anyway, you're told once. */
@@ -2231,7 +2239,15 @@ function onMessage(s, msg){
     case "effect": takeEffect(s, msg); break;
     case "give": takeCard(s, msg.card); break;
     case "return": takeBack(s, msg.card, msg.zone, !!msg.bottom); break;
-    case "reveal": if (Array.isArray(msg.cards)) showReveal(players[s]?.name || "A player", cleanPub({ bf:msg.cards }).bf, String(msg.what || "").slice(0, 60)); break;
+    case "reveal": if (Array.isArray(msg.cards)) showReveal(players[s]?.name || "A player", cleanPub({ bf:msg.cards }).bf, String(msg.what || "").slice(0, 60), !!msg.only); break;
+    case "libAct": if (players[s] && !me.watch) takeLibAct(s, msg); break;
+    case "peeked": if (Array.isArray(msg.cards) && peekWait[msg.req]) { const f = peekWait[msg.req]; delete peekWait[msg.req]; f(cleanPub({ bf:msg.cards }).bf); } break;
+    case "ctlAsk": if (players[s] && !me.watch) ctlAsked(s); break;
+    case "ctlYes": if (ctl.asked === s) { ctl.asked = 0; ctl.of = s; ctl.hand = []; renderCtl(); toast(`You control ${nm(s)}'s turn. Their hand is at the bottom left.`); } break;
+    case "ctlNo": if (ctl.asked === s) { ctl.asked = 0; toast(`${nm(s)} said no.`); } break;
+    case "ctlHand": if (ctl.of === s && Array.isArray(msg.cards)) { ctl.hand = cleanPub({ bf:msg.cards }).bf; renderCtl(); } break;
+    case "ctlEnd": if (ctl.of === s) { ctl.of = 0; ctl.hand = []; renderCtl(); } if (ctl.by === s) { ctl.by = 0; renderCtl(); } break;
+    case "ctl": if (ctl.by === s) takeCtl(s, msg); break;
   }
 }
 
@@ -2267,6 +2283,9 @@ function changeTable(patch){
   afterTable(before);
 }
 function afterTable(before){
+  // (control of a player's turn lasts until the end of that turn)
+  if (before.turnNum !== table.turnNum && ctl.by && before.turnSeat === mySeat && ctl.ran) endCtl(`${nm(ctl.by)}'s control of their turn ended with the turn.`);
+  if (ctl.by && table.turnSeat === mySeat) ctl.ran = true;
   if (me?.watch) { render(); return; }
   // A turn ended: arrows, combat, and "until end of turn" power/toughness changes are over
   if (before.turnNum !== table.turnNum && me && (me.arrows?.length || me.zones.bf.some(c => c.atk || c.blk || c.eot || c.kw?.some(x => x.eot)))) {
@@ -3532,7 +3551,7 @@ function renderOpps(){
     drawBattlefield(bfEl, p.bf, { small:true });
     // (oframe: their battlefield and piles, turned to face their seat at the long table)
     // (at the long table their library sits with their other piles)
-    const libOf = () => { const b = el("div", { className:"opile" + (p.lib ? "" : " empty"), title:`${p.name}'s library: ${p.lib} cards` }); b.append(p.lib ? el("div", { className:"card back", style:"position:relative" }) : el("div", { className:"ph" }), el("span", { className:"opilelbl" }, "Library ", el("span", { className:"n", textContent:p.lib }))); return b; };
+    const libOf = () => { const b = el("div", { className:"opile lib" + (p.lib ? "" : " empty"), title:`${p.name}'s library: ${p.lib} cards (right-click for more)` }); b.append(p.lib ? el("div", { className:"card back", style:"position:relative" }) : el("div", { className:"ph" }), el("span", { className:"opilelbl" }, "Library ", el("span", { className:"n", textContent:p.lib }))); return b; };
     const libPile = p.libTop ? libTopOf(p) : lt ? libOf() : null, gyPile = pileOf(p.gy, "gy"), exPile = pileOf(p.ex, "ex"), dun = dungeonCard(s, p.dungeon, false);
     // (at the long table each pile has its place at the right-hand edge of their mat: p-cz, p-lib, p-gy, p-ex)
     cz.classList.add("p-cz"); libPile?.classList.add("p-lib"); gyPile.classList.add("p-gy"); exPile.classList.add("p-ex"); dun?.classList.add("p-dun");
@@ -3942,7 +3961,10 @@ document.addEventListener("contextmenu", e => {
   if (e.target.closest?.("#exPile")) { e.preventDefault(); exMenu(e.clientX, e.clientY); return; }
   // (the command zone itself: the tax on each of your commanders, wherever it is now)
   if (e.target.closest?.("#czone") && !me.watch) { const cs = myCommanders(); if (cs.length) { e.preventDefault(); openMenu(e.clientX, e.clientY, [{ head:"Commander tax" }, ...taxItems(cs)]); return; } }
+  const olib = e.target.closest?.(".opp .p-lib, .opp .opile.lib");
+  if (olib && !me.watch) { e.preventDefault(); theirLibMenu(+olib.closest(".opp").dataset.seat, e.clientX, e.clientY); return; }
   const oc = e.target.closest?.(".opp .card");
+  if (!oc && e.target.closest?.(".opp") && !me.watch && table.started) { e.preventDefault(); oppMenu(+e.target.closest(".opp").dataset.seat, e.clientX, e.clientY); return; }
   if (oc && oc.dataset.iid) { e.preventDefault(); theirCardMenu(+oc.closest(".opp").dataset.seat, oc.dataset.iid, e.clientX, e.clientY); return; }
   if (e.target.closest?.("#bf")) { e.preventDefault(); openMenu(e.clientX, e.clientY, [{ label:"Untap all (U)", fn:untapAll }, { label:"Create a token...", fn:tokenDialog }]); }
 });
@@ -4229,7 +4251,8 @@ function cardMenu(iid, x, y){
     items.push({ label:"Reveal to the table", fn:() => reveal([c], "") });
   } else if (z === "hand") {
     items.push(isPermanent(k) ? { label:"Play", fn:() => castSpell(iid) } : { label:"Cast it (then to the graveyard)", fn:() => castSpell(iid) }, ...(isPermanent(k) ? [] : [to("Put it on the battlefield", "bf")]), to("Play face down", "bf", { fd:true }), to("Discard", "gy"), to("Exile", "ex"), to("Exile face down", "ex", { fd:true }), to("To top of library", "lib"), to("To bottom of library", "lib", { bottom:true }));
-    items.push("-", { label:"Reveal this card", fn:() => reveal([c], "") }, { label:me.revealHand ? "Stop showing my hand" : "Show my whole hand to the table", fn:() => { me.revealHand = !me.revealHand; say(me.revealHand ? "revealed their hand." : "hid their hand again."); changed(); } });
+    items.push("-", { label:"Reveal this card", fn:() => reveal([c], "") }, { label:"Show this card to...", fn:() => showTo([c], "a card") },
+      { label:"Show my hand to...", fn:showHandTo }, { label:me.revealHand ? "Stop showing my hand" : "Show my whole hand to the table", fn:() => { me.revealHand = !me.revealHand; say(me.revealHand ? "revealed their hand." : "hid their hand again."); changed(); } });
   } else if (z === "cz") {
     items.push({ label:isPermanent(k) ? "Cast (to the battlefield)" : "Cast it", fn:() => castSpell(iid) }, to("To hand", "hand"), ...(c.cmdr ? ["-", ...taxItems([c])] : []));
     if (!table.started) items.push({ label:"Change commander...", fn:askCommander });
@@ -5260,6 +5283,189 @@ $("#fxBtn").onclick = () => {
   openModal("Group effects", el("div", {}, el("p", { className:"hint", textContent:"For cards that do something to other players, like \"each opponent draws a card\" or \"each player sacrifices a creature\". Each player's own table does it, and discards and sacrifices let them choose." }), row),
     [{ label:"Cancel" }, { label:"Do it", primary:true, fn:() => groupEffect(kind.value, n.value, whoSel.value === "opp" ? opponents() : whoSel.value === "all" ? livePlayers() : [+whoSel.value], "", what.value) }]);
 };
+/* Showing cards to some players only: your hand or a card, to the players you tick. Only they see the cards; the log
+   tells everyone who was shown what kind of thing (not which cards). */
+function pickPlayers(title, hint, onPick, seats = opponents()){
+  if (!seats.length) { toast("There's nobody else at the table."); return; }
+  const boxes = seats.map(s => { const b = el("input", { type:"checkbox", checked:seats.length === 1 }); b.dataset.seat = s; return b; });
+  const all = el("button", { type:"button", className:"btn small", textContent:"Everyone" }); all.onclick = () => boxes.forEach(b => b.checked = true);
+  const body = el("div", {}, el("p", { className:"hint", textContent:hint }),
+    ...boxes.map((b, i) => { const l = el("label", { style:"display:flex;gap:8px;align-items:center;margin:5px 0" }, b, el("b", { textContent:nm(seats[i]) })); l.querySelector("b").style.color = SEAT_HEX[seats[i] - 1]; return l; }),
+    seats.length > 1 ? all : "");
+  openModal(title, body, [{ label:"Cancel" }, { label:"Show", primary:true, fn:() => {
+    const to = boxes.filter(b => b.checked).map(b => +b.dataset.seat);
+    if (!to.length) { toast("Tick at least one player."); setTimeout(() => pickPlayers(title, hint, onPick, seats)); return; }
+    onPick(to);
+  } }]);
+}
+const whoList = seats => seats.map(nm).join(seats.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, ", and $1");
+function showTo(list, what){
+  if (!list.length) { toast("Nothing to show."); return; }
+  pickPlayers(`Show ${what === "their hand" ? "your hand" : list.length === 1 ? nameOf(list[0]) : what} to...`, "Only the players you tick see it.", to => {
+    const cards = list.map(c => pubCard({ ...c, fd:false })), sent = to.filter(s => conns[s]?.open);
+    for (const s of sent) send(conns[s], { type:"reveal", cards, what:what === "their hand" ? `their hand (${list.length} card${list.length === 1 ? "" : "s"})` : what, only:true });
+    if (sent.length < to.length) toast(`${whoList(to.filter(s => !sent.includes(s)))} isn't connected.`);
+    if (sent.length) say(`showed ${whoList(sent)} ${what === "their hand" ? `their hand (${list.length} card${list.length === 1 ? "" : "s"})` : list.length === 1 ? "a card from their hand" : what}.`);
+  });
+}
+function showHandTo(){ if (!me.zones.hand.length) { toast("Your hand is empty."); return; } showTo(me.zones.hand, "their hand"); }
+$("#showHandBtn").onclick = showHandTo;
+
+/* Another player's library: the same things you can do to your own (draw, mill, scry, look at the top, search,
+   exile, reveal, shuffle). It lives on their screen, so their table does it; anything only you should see (the top
+   cards, a search) is sent to you alone. Everything is in the log. */
+const peekWait = {};
+function theirLibMenu(seat, x, y){
+  const p = players[seat]; if (!p) return;
+  const n = p.lib || 0, whose = `${nm(seat)}'s library`, go = (op, extra = {}) => libAct(seat, op, extra);
+  const ask = (q, def, f) => askNumber(q, def, v => f(Math.min(v, Math.max(1, n))));
+  openMenu(x, y, [{ head:`${whose} (${n})` },
+    { label:`Make ${nm(seat)} draw a card`, fn:() => go("draw", { n:1 }) }, { label:`Make ${nm(seat)} draw several...`, fn:() => ask("Draw how many?", 2, v => go("draw", { n:v })) },
+    { label:"Shuffle it", fn:() => go("shuffle") }, "-",
+    { label:"Scry it... (you choose top or bottom)", fn:() => ask("Scry how many?", 1, v => peekThen(seat, v, "scry")) },
+    { label:"Surveil it... (you choose top or graveyard)", fn:() => ask("Surveil how many?", 1, v => peekThen(seat, v, "surveil")) },
+    { label:"Look at the top cards (only you)...", fn:() => ask("Look at how many?", 3, v => peekThen(seat, v, "look")) },
+    { label:"Mill...", fn:() => ask("Mill how many?", 1, v => go("mill", { n:v })) },
+    { label:"Search it (only you see it)...", fn:() => peekThen(seat, 999, "search") }, "-",
+    { label:"Reveal the top card", fn:() => go("reveal", { n:1 }) }, { label:"Reveal the top cards...", fn:() => ask("Reveal how many?", 3, v => go("reveal", { n:v })) }, "-",
+    { label:"Exile the top card", fn:() => go("exile", { n:1 }) }, { label:"Exile the top card face down", fn:() => go("exile", { n:1, fd:true }) },
+    { label:"Exile the top cards...", fn:() => ask("Exile how many?", 2, v => go("exile", { n:v })) },
+    { label:"Put the top card onto your battlefield (it's still theirs)", fn:() => go("steal", { n:1 }) },
+    { label:"Put the top card on the bottom", fn:() => go("bottom", { n:1 }) }]);
+}
+function libAct(seat, op, extra = {}){
+  if (!conns[seat]?.open) { toast(`${nm(seat)} isn't connected.`); return false; }
+  send(conns[seat], { type:"libAct", op, ...extra }); return true;
+}
+// (their table sends you the top cards; you choose where each goes; their table moves them)
+function peekThen(seat, n, mode){
+  const req = uid(); peekWait[req] = cards => arrangeDialog(seat, cards, mode);
+  if (!libAct(seat, "peek", { n, req, mode })) delete peekWait[req];
+  setTimeout(() => delete peekWait[req], 20000);
+}
+function arrangeDialog(seat, cards, mode){
+  if (!cards.length) { toast(`${nm(seat)}'s library is empty.`); return; }
+  const whose = `${nm(seat)}'s`, search = mode === "search";
+  const dests = mode === "scry" ? [["top", "Top"], ["bottom", "Bottom"]] : mode === "surveil" ? [["top", "Top"], ["gy", "Graveyard"]]
+    : [["top", search ? "Leave it" : "Top"], ...(search ? [] : [["bottom", "Bottom"]]), ["gy", "Graveyard"], ["ex", "Exile"], ["exfd", "Exile face down"], ["hand", "Their hand"], ["steal", "Onto my battlefield"]];
+  const choice = new Map(cards.map(c => [c.iid, "top"])), body = el("div");
+  const draw_ = () => { body.replaceChildren(el("p", { className:"hint", textContent:search ? `All of ${whose} library (only you see it). Pick where any cards go; it's shuffled after.` : `The top of ${whose} library, left to right (only you see it). Cards left on top keep this order.` }),
+    cardGrid(cards, c => dests.map(([v, label]) => [(choice.get(c.iid) === v ? "● " : "") + label, () => { choice.set(c.iid, v); draw_(); }]))); };
+  draw_();
+  openModal(search ? `Searching ${whose} library` : `The top ${cards.length} of ${whose} library`, body, [{ label:"Done", primary:true, fn:() => {
+    const plan = cards.map(c => [c.iid, choice.get(c.iid)]);
+    libAct(seat, "arrange", { plan, shuffle:search });
+    const moved = cards.filter(c => choice.get(c.iid) !== "top"), part = d => moved.filter(c => choice.get(c.iid) === d);
+    const what = [["bottom", "on the bottom"], ["gy", "into their graveyard"], ["ex", "into exile"], ["exfd", "into exile face down"], ["hand", "into their hand"], ["steal", "onto your own battlefield"]]
+      .map(([d, w]) => { const l = part(d); return !l.length ? "" : d === "bottom" || d === "exfd" || d === "hand" ? `${l.length} ${w}` : `${l.map(c => c.name).join(", ")} ${w}`; }).filter(Boolean);
+    say(`${search ? "searched" : mode === "scry" ? `scried ${cards.length} of` : mode === "surveil" ? `surveilled ${cards.length} of` : `looked at the top ${cards.length} cards of`} ${whose} library${what.length ? `: ${what.join(", ")}` : ""}${search ? ", then shuffled it" : ""}.`);
+  } }], { closable:false, wide:true });
+}
+function takeLibAct(from, a){
+  const L = me.zones.lib, n = clamp(Math.round(+a.n || 1), 1, 999), who = nm(from), top = () => L.slice(0, Math.min(n, L.length));
+  withoutUndo(() => {
+    if (a.op === "draw") { const k = Math.min(n, L.length); draw(k, true); log(`${who} made you draw ${k} card${k === 1 ? "" : "s"}.`); broadcast({ type:"log", text:`${who} made ${me.name} draw ${k} card${k === 1 ? "" : "s"}.` }); }
+    else if (a.op === "shuffle") { shuffle(L); log(`${who} shuffled your library.`); broadcast({ type:"log", text:`${who} shuffled ${me.name}'s library.` }); }
+    else if (a.op === "mill") { const l = top(); for (const c of l) move(c.iid, "gy", { quiet:true }); tell(from, `milled ${l.length} of ${me.name}'s cards: ${l.map(nameOf).join(", ")}`); }
+    else if (a.op === "exile") { const l = top(); for (const c of l) move(c.iid, "ex", { quiet:true, fd:!!a.fd }); tell(from, a.fd ? `exiled the top ${l.length === 1 ? "card" : l.length + " cards"} of ${me.name}'s library face down` : `exiled ${l.map(nameOf).join(", ")} from the top of ${me.name}'s library`); }
+    else if (a.op === "bottom") { if (L.length > 1) L.push(L.shift()); tell(from, `put the top card of ${me.name}'s library on the bottom`); }
+    else if (a.op === "reveal") { const l = top(); if (l.length) { broadcast({ type:"reveal", cards:l.map(c => pubCard({ ...c, fd:false })), what:`the top of ${me.name}'s library (for ${who})` }); showReveal(who, l.map(c => pubCard({ ...c, fd:false })), "the top of your library"); tell(from, `revealed the top of ${me.name}'s library: ${l.map(nameOf).join(", ")}`); } }
+    else if (a.op === "steal") { const c = L[0]; if (c) { move(c.iid, "bf", { quiet:true }); giveCard(c.iid, from); tell(from, `put the top card of ${me.name}'s library (${nameOf(c)}) onto their battlefield`); } }
+    else if (a.op === "peek") {
+      const req = String(a.req || "").slice(0, 20), l = a.mode === "search" ? L.slice() : top();
+      if (conns[from]?.open) send(conns[from], { type:"peeked", req, cards:l.map(c => pubCard({ ...c, fd:false })) });
+      return;
+    } else if (a.op === "arrange") {
+      const plan = (Array.isArray(a.plan) ? a.plan : []).slice(0, 999).filter(x => Array.isArray(x) && L.some(c => c.iid === x[0]));
+      const tops = [];
+      for (const [iid, d] of plan) {
+        const c = L.find(x => x.iid === iid); if (!c) continue;
+        if (d === "top") { L.splice(L.indexOf(c), 1); tops.push(c); }
+        else if (d === "bottom") { L.splice(L.indexOf(c), 1); L.push(c); }
+        else if (d === "gy" || d === "ex" || d === "exfd" || d === "hand") move(iid, d === "exfd" ? "ex" : d, { quiet:true, fd:d === "exfd" });
+        else if (d === "steal") { move(iid, "bf", { quiet:true }); giveCard(iid, from); }
+      }
+      if (a.shuffle) { L.unshift(...tops); shuffle(L); } else L.unshift(...tops);
+    } else return;
+    changed();
+  });
+}
+// (a line in the log, said for the player who did it, from your table)
+function tell(from, text){ log(`${nm(from)} ${text}.`); broadcast({ type:"log", text:`${nm(from)} ${text}.` }); }
+
+/* Controlling another player's turn (Mindslaver and the like, or helping someone out): right-click their mat and ask.
+   If they allow it, you see their hand and can play their cards, draw for them, untap their things and pass their
+   turn; their battlefield, graveyard and library you already reach from your screen. Either of you can stop it, and
+   it ends with their turn. Everything is done on their table and is in the log. */
+const ctl = { of:0, by:0, asked:0, hand:[], ran:false };
+function oppMenu(seat, x, y){
+  if (!players[seat]) return;
+  openMenu(x, y, [{ head:nm(seat) },
+    ctl.of === seat ? { label:`Stop controlling ${nm(seat)}'s turn`, fn:() => stopCtl() } : { label:`Ask to control ${nm(seat)}'s turn...`, fn:() => askCtl(seat) },
+    { label:`Show my hand to ${nm(seat)}`, fn:() => me.zones.hand.length ? showToNow(me.zones.hand, [seat]) : toast("Your hand is empty.") },
+    { label:`${nm(seat)}'s library...`, fn:() => theirLibMenu(seat, x, y) }]);
+}
+function showToNow(list, seats){
+  const cards = list.map(c => pubCard({ ...c, fd:false }));
+  for (const s of seats) if (conns[s]?.open) send(conns[s], { type:"reveal", cards, what:`their hand (${list.length} card${list.length === 1 ? "" : "s"})`, only:true });
+  say(`showed ${whoList(seats)} their hand (${list.length} card${list.length === 1 ? "" : "s"}).`);
+}
+function askCtl(seat){
+  if (ctl.of) { toast(`You're already controlling ${nm(ctl.of)}'s turn.`); return; }
+  if (!conns[seat]?.open) { toast(`${nm(seat)} isn't connected.`); return; }
+  ctl.asked = seat; send(conns[seat], { type:"ctlAsk" }); say(`asked to control ${nm(seat)}'s turn.`); toast(`Asked ${nm(seat)}. Waiting for their answer...`);
+}
+function ctlAsked(from){
+  if (ctl.by && ctl.by !== from) { send(conns[from], { type:"ctlNo" }); return; }
+  openModal(`${nm(from)} asks to control your turn`, el("p", { textContent:`Like Mindslaver: ${nm(from)} would see your hand and could play your cards, draw for you, untap your things and pass your turn, until your turn ends. You can take it back any time.` }),
+    [{ label:"No", fn:() => { send(conns[from], { type:"ctlNo" }); say(`didn't let ${nm(from)} control their turn.`); } },
+     { label:"Allow", primary:true, fn:() => { ctl.by = from; ctl.ran = table.turnSeat === mySeat; send(conns[from], { type:"ctlYes" }); say(`let ${nm(from)} control their turn.`); sendCtlHand(); renderCtl(); } }], { closable:false });
+}
+function sendCtlHand(){ if (ctl.by && conns[ctl.by]?.open) send(conns[ctl.by], { type:"ctlHand", cards:me.zones.hand.map(c => pubCard({ ...c, fd:false })) }); }
+function endCtl(text){ const s = ctl.by; ctl.by = 0; ctl.ran = false; if (s && conns[s]?.open) send(conns[s], { type:"ctlEnd" }); if (text) { log(text); broadcast({ type:"log", text }); } renderCtl(); }
+function stopCtl(){ const s = ctl.of; ctl.of = 0; ctl.hand = []; if (s && conns[s]?.open) send(conns[s], { type:"ctlEnd" }); if (s) say(`stopped controlling ${nm(s)}'s turn.`); renderCtl(); }
+function ctlSend(op, extra = {}){ if (ctl.of && conns[ctl.of]?.open) send(conns[ctl.of], { type:"ctl", op, ...extra }); else toast(`${nm(ctl.of)} isn't connected.`); }
+// (on the controlled player's table: what the controller asked for)
+function takeCtl(from, a){
+  const who = nm(from), f = a.iid ? findCard(String(a.iid)) : null;
+  if (["play", "fd", "gy", "ex", "exfd", "top", "bottom"].includes(a.op)) {
+    if (!f || f.z !== "hand") return;
+    const name = nameOf(f.c), perm = isPermanent(cardOf(f.c));
+    if (a.op === "play") move(f.c.iid, perm ? "bf" : "st", { quiet:true });
+    else if (a.op === "fd") move(f.c.iid, "bf", { quiet:true, fd:true });
+    else if (a.op === "gy") move(f.c.iid, "gy", { quiet:true });
+    else if (a.op === "ex" || a.op === "exfd") move(f.c.iid, "ex", { quiet:true, fd:a.op === "exfd" });
+    else move(f.c.iid, "lib", { quiet:true, bottom:a.op === "bottom" });
+    tell(from, { play:perm ? `played ${me.name}'s ${name}` : `cast ${me.name}'s ${name}`, fd:`played one of ${me.name}'s cards face down`, gy:`discarded ${me.name}'s ${name}`, ex:`exiled ${me.name}'s ${name}`,
+      exfd:`exiled one of ${me.name}'s cards face down`, top:`put one of ${me.name}'s cards on top of their library`, bottom:`put one of ${me.name}'s cards on the bottom of their library` }[a.op] + ` (controlling ${me.name}'s turn)`);
+    changed();
+  } else if (a.op === "draw") { if (me.zones.lib.length) { draw(1, true); tell(from, `drew a card for ${me.name} (controlling their turn)`); } }
+  else if (a.op === "untap") { for (const c of me.zones.bf) c.tapped = false; tell(from, `untapped everything of ${me.name}'s (controlling their turn)`); changed(); }
+  else if (a.op === "pass") { if (table.turnSeat === mySeat) { tell(from, `ended ${me.name}'s turn (controlling it)`); passTurn(); } }
+}
+// The controller's view of the other player's hand, and the controlled player's reminder that someone has their turn
+function renderCtl(){
+  let box = $("#ctlBox"); if (!box) { box = el("div", { id:"ctlBox", className:"hidden" }); document.body.append(box); }
+  if (ctl.by) {
+    const back = el("button", { type:"button", className:"btn small", textContent:"Take my turn back" }); back.onclick = () => endCtl(`${me.name} took their turn back from ${nm(ctl.by)}.`);
+    box.replaceChildren(el("b", { textContent:`${nm(ctl.by)} is controlling your turn` }), back); box.className = "ctlby"; return;
+  }
+  if (!ctl.of) { box.className = "hidden"; box.replaceChildren(); return; }
+  const s = ctl.of, b = (t, fn) => { const x = el("button", { type:"button", className:"btn small", textContent:t }); x.onclick = fn; return x; };
+  const cards = el("div", { className:"ctlcards" }, ...(ctl.hand.length ? ctl.hand.map(c => {
+    // (in a plain button, so the table's own card handling (dragging, double-clicks) leaves it alone)
+    const pic = cardEl(c, { small:true }); pic.style.position = "relative";
+    const e = el("button", { type:"button", className:"ctlcard", title:`${c.name}: click for what to do with it`, ariaLabel:`${nm(s)}'s ${c.name}` }, pic); e.dataset.iid = c.iid;
+    e.onclick = ev => openMenu(ev.clientX, ev.clientY, [{ head:`${nm(s)}'s ${c.name}` }, { label:"View card", fn:() => viewCard(c) },
+      { label:"Play it (or cast it)", fn:() => ctlSend("play", { iid:c.iid }) }, { label:"Play it face down", fn:() => ctlSend("fd", { iid:c.iid }) },
+      { label:"Discard it", fn:() => ctlSend("gy", { iid:c.iid }) }, { label:"Exile it", fn:() => ctlSend("ex", { iid:c.iid }) }, { label:"Exile it face down", fn:() => ctlSend("exfd", { iid:c.iid }) },
+      { label:"To the top of their library", fn:() => ctlSend("top", { iid:c.iid }) }, { label:"To the bottom of their library", fn:() => ctlSend("bottom", { iid:c.iid }) }]);
+    return e; }) : [el("span", { className:"hint", textContent:"Their hand is empty." })]));
+  box.replaceChildren(el("div", { className:"ctlhead" }, el("b", { textContent:`You control ${nm(s)}'s turn: their hand (${ctl.hand.length})` })), cards,
+    el("div", { className:"row", style:"gap:6px;flex-wrap:wrap" }, b("Draw a card for them", () => ctlSend("draw")), b("Untap their things", () => ctlSend("untap")),
+      b("End their turn", () => ctlSend("pass")), b("Their library...", e => theirLibMenu(s, e.clientX, e.clientY)), b("Stop", stopCtl)));
+  box.className = "ctlof";
+}
 function reveal(list, what){
   broadcast({ type:"reveal", cards:list.map(c => pubCard({ ...c, fd:false })), what });
   say(`revealed ${list.map(nameOf).join(", ")}${what ? " from " + what : ""}.`);
@@ -5328,8 +5534,8 @@ $("#termsBtn").onclick = () => {
   openModal("Magic terms", ui.el);
   setTimeout(() => ui.search.focus(), 50);
 };
-function showReveal(who, list, what){
-  openModal(`${who} revealed${what ? " " + what : ""}`, cardGrid(list, null));
+function showReveal(who, list, what, only = false){
+  openModal(only ? `${who} showed you ${what || "a card"}` : `${who} revealed${what ? " " + what : ""}`, cardGrid(list, null));
 }
 // Opening hand: keep, or London mulligan (draw 7, then put one card on the bottom per mulligan). In multiplayer
 // Commander the first mulligan is free.
