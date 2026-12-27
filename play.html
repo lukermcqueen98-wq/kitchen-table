@@ -3050,8 +3050,22 @@ const sgn = v => (v < 0 ? "" : "+") + v;
 function auraHits(src, c, a = src.aura){
   if (!a || (src === c && !a.self) || !isCreature(c)) return false;
   if (a.who === "pick") return src === c || (a.ids || []).includes(c.iid);
-  if (a.who === "type") return !c.fd && !!a.type && new RegExp(`\\b${a.type.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i").test(typeOf(cardOf(c), c.face || 0));
+  if (a.who === "type" && !(!c.fd && !!a.type && new RegExp(`\\b${a.type.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i").test(typeOf(cardOf(c), c.face || 0)))) return false;
+  // (only creatures of the colors picked, if any: "red or white creatures"; C is colorless)
+  if (a.colors?.length) { const cs = colorsOfCard(c); return a.colors.some(x => x === "C" ? !cs.length : cs.includes(x)); }
   return true;
+}
+// A card's colors as it is on the table (the face that's up; a face-down card has none)
+function colorsOfCard(c){ if (c.fd) return []; const k = cardOf(c), f = k?.card_faces?.[c.face || 0]; return (f?.colors || k?.colors || []).filter(x => ORDER5.includes(x)); }
+const CNAMES = { W:"white", U:"blue", B:"black", R:"red", G:"green", C:"colorless" };
+const colorWords = a => a.colors?.length && a.who !== "pick" ? a.colors.map(x => CNAMES[x]).join(" or ") + " " : "";
+// The row of colors in both dialogs: pick none for any color
+function colorPicker(a){
+  const box = el("div", { className:"row", style:"flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 4px" });
+  const draw_ = () => box.replaceChildren(el("span", { className:"hint", textContent:"Only these colors (none: any color):" }), ...["W", "U", "B", "R", "G", "C"].map(x => {
+    const on = (a.colors || []).includes(x), b = el("button", { type:"button", className:"btn small" + (on ? " primary" : ""), textContent:CNAMES[x].replace(/^./, y => y.toUpperCase()), ariaPressed:String(on) });
+    b.onclick = () => { a.colors = on ? a.colors.filter(y => y !== x) : [...(a.colors || []), x]; draw_(); }; return b; }));
+  draw_(); return box;
 }
 const aurasOn = c => me && me.zones.bf.includes(c) ? me.zones.bf.filter(s => auraHits(s, c)) : [];
 /* Key terms a card gives your creatures for as long as it's out (a lord giving flying, an anthem giving vigilance):
@@ -3063,7 +3077,7 @@ function kwGrants(c){
   for (const s of me.zones.bf) if (s.kwa && auraHits(s, c, s.kwa)) for (const n of s.kwa.kws || []) if (!own.has(n) && !out.some(x => x.n === n)) out.push({ n, g:nameOf(s) });
   return out;
 }
-const kwaWho = c => { const a = c.kwa; return a.who === "type" ? `your ${a.type} creatures` : a.who === "pick" ? `${(a.ids || []).filter(id => me.zones.bf.some(x => x.iid === id)).length} chosen creature(s)` : "your other creatures"; };
+const kwaWho = c => { const a = c.kwa; return a.who === "type" ? `your ${colorWords(a)}${a.type} creatures` : a.colors?.length ? `your other ${colorWords(a)}creatures` : a.who === "pick" ? `${(a.ids || []).filter(id => me.zones.bf.some(x => x.iid === id)).length} chosen creature(s)` : "your other creatures"; };
 // What's changing a card's power/toughness that isn't a counter, to show on it (separate from its counters)
 function buffList(c){
   const out = aurasOn(c).map(s => `${sgn(s.aura.p)}/${sgn(s.aura.t)} ${nameOf(s)}`);
@@ -4791,10 +4805,10 @@ function baseDialog(c, back){
 }
 /* Counters a card gives your creatures ("each other creature you control gets a +1/+1 counter"): they go on now, and
    the card remembers them (gave), so they come off again when it leaves the battlefield */
-const auraWho = c => { const a = c.aura; return a.who === "type" ? `your ${a.type} creatures` : a.who === "pick" ? `${(a.ids || []).filter(id => me.zones.bf.some(x => x.iid === id)).length} chosen creature${a.ids?.length === 1 ? "" : "s"}` : a.self ? "all your creatures" : "your other creatures"; };
+const auraWho = c => { const a = c.aura; return a.who === "type" ? `your ${colorWords(a)}${a.type} creatures` : a.colors?.length && a.who !== "pick" ? `your ${a.self ? "" : "other "}${colorWords(a)}creatures` : a.who === "pick" ? `${(a.ids || []).filter(id => me.zones.bf.some(x => x.iid === id)).length} chosen creature${a.ids?.length === 1 ? "" : "s"}` : a.self ? "all your creatures" : "your other creatures"; };
 // What a card gives your creatures while it's on the battlefield: how much, and which ones
 function auraDialog(c, back){
-  const a = c.aura ? { ...c.aura, ids:[...(c.aura.ids || [])] } : { p:1, t:1, who:"all", type:"", ids:[], self:false };
+  const a = c.aura ? { ...c.aura, ids:[...(c.aura.ids || [])], colors:[...(c.aura.colors || [])] } : { p:1, t:1, who:"all", type:"", ids:[], self:false, colors:[] };
   const body = el("div"), rows = el("div"), pick = el("div", { style:"margin:4px 0 8px 22px;display:flex;flex-direction:column;gap:2px" });
   const type = el("input", { type:"text", maxLength:30, value:a.type, placeholder:"Elf, Soldier...", ariaLabel:"Creature type", style:"width:150px" });
   const radio = (v, label, extra) => { const r = el("input", { type:"radio", name:"auraWho", checked:a.who === v }); r.onchange = () => { a.who = v; draw_(); }; return el("label", { style:"display:flex;gap:6px;align-items:center;margin:3px 0" }, r, label, extra || ""); };
@@ -4813,10 +4827,10 @@ function auraDialog(c, back){
   draw_();
   body.append(el("p", { className:"hint", textContent:`Not counters: your creatures get this for as long as ${nameOf(c)} is on the battlefield, and lose it the moment it leaves.` }), rows,
     radio("all", "All your other creatures (new ones too)"), radio("type", "Your creatures of one type (new ones too):", type), radio("pick", "Only the ones you tick:"), pick,
-    isCreature(c) ? el("label", { style:"display:flex;gap:6px;align-items:center;margin-top:6px" }, self, `${nameOf(c)} gets it too`) : "");
+    colorPicker(a), isCreature(c) ? el("label", { style:"display:flex;gap:6px;align-items:center;margin-top:6px" }, self, `${nameOf(c)} gets it too`) : "");
   const go = () => {
     a.type = type.value.trim().replace(/s$/i, ""); if (a.who === "type" && !a.type) { toast("Type the creature type first."); setTimeout(() => auraDialog(c, back)); return; }
-    if (!a.p && !a.t) delete c.aura; else c.aura = { p:a.p, t:a.t, who:a.who, type:a.type.slice(0, 30), ids:a.ids.slice(0, 60), self:!!a.self && isCreature(c) };
+    if (!a.p && !a.t) delete c.aura; else c.aura = { p:a.p, t:a.t, who:a.who, type:a.type.slice(0, 30), ids:a.ids.slice(0, 60), self:!!a.self && isCreature(c), ...(a.colors.length && a.who !== "pick" ? { colors:a.colors.slice(0, 6) } : {}) };
     say(c.aura ? `${nameOf(c)} gives ${auraWho(c)} ${sgn(a.p)}/${sgn(a.t)} for as long as it's out (not counters).` : `${nameOf(c)} no longer buffs their creatures.`);
     changed(); if (back) setTimeout(back);
   };
@@ -4824,7 +4838,7 @@ function auraDialog(c, back){
 }
 // Which key terms a card gives your creatures, and which creatures: all your others, one type, or the ones you tick
 function kwaDialog(c, back){
-  const a = c.kwa ? { ...c.kwa, kws:[...c.kwa.kws], ids:[...(c.kwa.ids || [])] } : { kws:[], who:"all", type:"", ids:[], self:false };
+  const a = c.kwa ? { ...c.kwa, kws:[...c.kwa.kws], ids:[...(c.kwa.ids || [])], colors:[...(c.kwa.colors || [])] } : { kws:[], who:"all", type:"", ids:[], self:false, colors:[] };
   const body = el("div"), terms = el("div", { className:"row", style:"flex-wrap:wrap;gap:5px;margin-bottom:8px" }), pick = el("div", { style:"margin:4px 0 8px 22px;display:flex;flex-direction:column;gap:2px" });
   const type = el("input", { type:"text", maxLength:30, value:a.type, placeholder:"Elf, Soldier...", ariaLabel:"Creature type", style:"width:150px" });
   const radio = (v, label, extra) => { const r = el("input", { type:"radio", name:"kwaWho", checked:a.who === v }); r.onchange = () => { a.who = v; draw_(); }; return el("label", { style:"display:flex;gap:6px;align-items:center;margin:3px 0" }, r, label, extra || ""); };
@@ -4846,10 +4860,10 @@ function kwaDialog(c, back){
   body.append(el("p", { className:"hint", textContent:`Your creatures have these for as long as ${nameOf(c)} is on the battlefield, and lose them the moment it leaves. Everyone sees them on the cards.` }),
     terms, el("div", { className:"row", style:"gap:6px;margin-bottom:10px" }, other, add),
     radio("all", "All your other creatures (new ones too)"), radio("type", "Your creatures of one type (new ones too):", type), radio("pick", "Only the ones you tick:"), pick,
-    isCreature(c) ? el("label", { style:"display:flex;gap:6px;align-items:center;margin-top:6px" }, self, `${nameOf(c)} gets them too`) : "");
+    colorPicker(a), isCreature(c) ? el("label", { style:"display:flex;gap:6px;align-items:center;margin-top:6px" }, self, `${nameOf(c)} gets them too`) : "");
   const go = () => {
     a.type = type.value.trim().replace(/s$/i, ""); if (a.who === "type" && !a.type) { toast("Type the creature type first."); setTimeout(() => kwaDialog(c, back)); return; }
-    if (!a.kws.length) delete c.kwa; else c.kwa = { kws:a.kws.slice(0, 8), who:a.who, type:a.type.slice(0, 30), ids:a.ids.slice(0, 60), self:!!a.self && isCreature(c) };
+    if (!a.kws.length) delete c.kwa; else c.kwa = { kws:a.kws.slice(0, 8), who:a.who, type:a.type.slice(0, 30), ids:a.ids.slice(0, 60), self:!!a.self && isCreature(c), ...(a.colors.length && a.who !== "pick" ? { colors:a.colors.slice(0, 6) } : {}) };
     say(c.kwa ? `set ${nameOf(c)} to give ${kwaWho(c).replace(/^your /, "their ")} ${c.kwa.kws.join(", ")} for as long as it's out.` : `stopped ${nameOf(c)} giving their creatures key terms.`);
     changed(); if (back) setTimeout(back);
   };
