@@ -39,8 +39,8 @@ test("Commander on the digital table: four players at most, each sees the other 
   }
   for (const p of ps.slice(0, 4)) await expect(p.locator(".opp")).toHaveCount(3, { timeout:30000 });
   await expect(ps[0].locator("#fmtSel option[value=cmdr]")).toHaveText("Commander (up to 4 players, 40 life)");
-  await expect(ps[0].locator("#cmdGrid .cg-name")).toHaveCount(0);  // (commander damage: nothing in the middle until someone takes some)
-  await expect(ps[0].locator("#cmdGrid .cg-add")).toBeVisible();
+  await expect(ps[0].locator("#zoom")).toBeHidden();  // (commander damage: the tracker, in place of the card viewer)
+  await expect(ps[0].locator("#cmdTrack .ct-row")).toHaveCount(3);
   // Long table: you on the near side, the others at your left end, across, and your right end, turned to face their seats
   const slots = await ps[0].evaluate(() => [...document.querySelectorAll(".opp")].map(o => o.dataset.slot));
   expect(slots).toEqual(["L", "T", "R"]);

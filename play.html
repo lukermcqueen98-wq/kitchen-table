@@ -395,7 +395,6 @@ main#play.lt [data-slot="R"] .ocmd{top:auto;bottom:6px}
 /* The middle of the long table, the same two lines whatever is in them (so the boards never move): your life over
    your counters; the steps of the turn over the one thing to do next; then, in Commander, the damage grid */
 main#play.lt #side{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"life acts row" "ctrl acts row";grid-template-rows:46px 44px;row-gap:6px;align-content:start;column-gap:10px;align-items:center;justify-items:start;container-type:inline-size}
-main#play.lt.cmdgrid #side{grid-template-columns:auto minmax(0,1fr) auto minmax(0,34%);grid-template-areas:"life acts row grid" "ctrl acts row grid"}
 main#play.lt #side .lifebox{grid-area:life} main#play.lt #actsRow{grid-area:acts}
 main#play.lt #side .row{grid-area:row;justify-self:end} main#play.lt #ctrlBox{grid-area:ctrl;justify-content:flex-start;max-width:190px}
 main#play.lt #myBadges,main#play.lt #dungeonBox{grid-column:1 / -1}
@@ -413,31 +412,13 @@ main#play.lt #side .row #combatNote:empty{display:none}
 @container (max-width:520px){ #actsRow #endTurnBtn{display:none} }
 /* (its height is the two lines' (46px + 6px + 44px), set outright rather than as a share of them, which could come out as
    nothing and pile every row onto one line; it never pushes the boards) */
-#cmdGrid{grid-area:grid;justify-self:stretch;align-self:start;height:96px;box-sizing:border-box;display:grid;column-gap:4px;row-gap:1px;align-items:center;
   padding:3px 10px !important;border-radius:12px !important;font-size:12px;line-height:1;overflow:hidden}
-#cmdGrid.hidden{display:none}
 #deckInfo .bracket{margin-top:6px;line-height:1.4}
 #deckInfo .bk{display:inline-block;padding:1px 10px;border-radius:999px;background:#2a2142;border:1px solid var(--felt-edge)}
 #deckInfo .bk.b1,#deckInfo .bk.b2{border-color:#5a9a52}
 #deckInfo .bk.b3{border-color:var(--brass)}
 #deckInfo .bk.b4{border-color:#ff9d6b}
 #deckInfo .bk.b5{border-color:var(--danger);background:rgba(255,125,156,.15)}
-main#play.lt #side #cmdGrid.empty{display:flex;align-items:center;justify-content:flex-end;background:none;border-color:transparent;padding:0 !important}
-#cmdGrid{align-content:start}  /* (nobody has taken any yet: just the way to add yours) */
-#cmdGrid .cg-add{justify-self:start;border:1px dashed var(--felt-edge);background:rgba(15,9,30,.9);color:var(--muted);font:inherit;font-size:10px;font-weight:700;padding:1px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
-#cmdGrid.empty .cg-add{font-size:12px;padding:6px 12px;color:var(--parchment)}
-#cmdGrid .cg-add:hover,#cmdGrid .cg-add:focus-visible{border-color:var(--brass);color:var(--parchment)}
-#cmdGrid .cg-corner{color:var(--muted);font-size:10px;white-space:nowrap}
-#cmdGrid .cg-head{text-align:center;border-bottom:3px solid var(--pc,#888);padding-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
-#cmdGrid .cg-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px}
-#cmdGrid .cg-n,#cmdGrid .cg-self{text-align:center;font-weight:700}
-#cmdGrid .cg-self{color:#6b5f8c;font-weight:400}
-#cmdGrid .zero{color:#8d82ad;font-weight:400}
-#cmdGrid .danger{background:#ff7d9c;color:#2a0a14;border-radius:5px;font-weight:800}
-#cmdGrid button.cg-n{border:0;background:none;color:inherit;font:inherit;font-weight:700;padding:0;cursor:pointer;border-radius:5px;text-decoration:underline dotted;text-underline-offset:2px}
-#cmdGrid button.cg-n.zero{font-weight:400}
-#cmdGrid button.cg-n.danger{background:#ff7d9c;color:#2a0a14}
-#cmdGrid button.cg-n:hover,#cmdGrid button.cg-n:focus-visible{outline:1px solid var(--brass)}
 .badge.cmd{border-color:#ff7d9c;color:#ff7d9c;font-weight:700}
 .badge.cmd.danger{background:#ff7d9c;color:#2a0a14}
 .ctrl.cmdc{border-left:4px solid var(--pc,#888)}
@@ -475,6 +456,55 @@ body.panel-open aside#panel{display:flex}
 #feed li.fade{opacity:0;transition:opacity .6s}
 #feed .t{display:none}
 @keyframes feedIn{from{opacity:0;transform:translateY(6px)}}
+/* Commander damage tracker (see renderCmdTrack): top of the right column, or a slide-out from the right edge */
+#cmdTrack{flex:none;max-height:58%;overflow:auto;padding:10px;border-bottom:1px solid var(--felt-edge);display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+#cmdTrack.hidden{display:none}
+#cmdTrack.float{position:fixed;right:10px;top:64px;width:min(330px,calc(100vw - 64px));max-height:calc(100vh - 84px);z-index:64;background:rgba(20,12,40,.97);border:2px solid var(--brass);border-radius:14px;
+  box-shadow:-10px 0 40px rgba(0,0,0,.6);transition:translate .2s ease-out,visibility .2s}
+body:not(.cmd-open) #cmdTrack.float{translate:calc(100% + 24px) 0;visibility:hidden}
+#cmdTrack .ct-head{display:flex;flex-direction:column;gap:6px}
+#cmdTrack h3{margin:0;font-size:15px}
+#cmdTrack .ct-tabs{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);align-self:flex-start}
+#cmdTrack .ct-tab{border:0;background:none;color:inherit;font:inherit;font-size:13px;padding:3px 12px;border-radius:999px;cursor:pointer}
+#cmdTrack .ct-tab.on{background:#ffcf5a;color:#241a05;font-weight:700}
+#cmdTrack .ct-row{padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.05);border-left:4px solid var(--pc)}
+#cmdTrack .ct-top{display:flex;align-items:center;gap:8px}
+#cmdTrack .ct-art{flex:none;width:36px;height:36px;border-radius:50%;background:#2a1d45 50% 25%/cover;box-shadow:0 0 0 2px var(--pc)}
+#cmdTrack .ct-who{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.2}
+#cmdTrack .ct-who small{color:var(--pc);font-weight:700;font-size:11px;filter:brightness(1.3)}
+#cmdTrack .ct-who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmdTrack .ct-n{font-size:26px;line-height:1}
+#cmdTrack .ct-row.danger .ct-n{color:#ff7d9c}
+#cmdTrack .ct-ctl{display:flex;align-items:center;gap:6px;margin-top:6px}
+#cmdTrack .ct-ctl small{font-size:10px;color:var(--muted)}
+#cmdTrack .ct-pm{flex:none;width:26px;height:24px;border:1px solid var(--brass);background:rgba(255,255,255,.06);color:inherit;font:inherit;border-radius:999px;cursor:pointer;padding:0}
+#cmdTrack .ct-pm:hover,#cmdTrack .ct-pm:focus-visible{background:rgba(255,207,90,.2)}
+#cmdTrack .ct-bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#cmdTrack .ct-bar i{display:block;height:100%;background:var(--pc);border-radius:3px}
+#cmdTrack .ct-row.danger .ct-bar i{background:#ff5a7a}
+#cmdTrack .ct-note{margin:0;font-size:12px}
+#cmdTrack .ct-pl{padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.05);border-left:4px solid var(--pc);font-size:13px}
+#cmdTrack .ct-pl > b{color:var(--pc);filter:brightness(1.3)}
+#cmdTrack .ct-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#cmdTrack .ct-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 2px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:inherit;font:inherit}
+#cmdTrack button.ct-chip{cursor:pointer}
+#cmdTrack .ct-chip .ct-art{width:22px;height:22px}
+#cmdTrack .ct-chip b{font-size:14px}
+#cmdTrack .ct-chip small{font-size:10px;opacity:.75}
+#cmdTrack .ct-chip.danger{background:rgba(255,90,122,.2);border-color:#ff5a7a}
+#cmdTrack .ct-chip.danger b{color:#ff8aa4}
+#cmdTrack .ct-warn{margin:0;padding:6px 9px;border:1px solid #ff5a7a;border-radius:10px;background:rgba(255,90,122,.1);font-size:13px}
+#cmdTab{position:fixed;right:0;top:84px;z-index:65;display:flex;align-items:center;gap:6px;writing-mode:vertical-rl;padding:14px 6px;border:2px solid var(--brass);border-right:0;border-radius:12px 0 0 12px;
+  background:rgba(20,12,40,.96);color:var(--parchment);font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:-4px 0 14px rgba(0,0,0,.5);transition:right .2s ease-out}
+#cmdTab.hidden{display:none}
+#cmdTab:hover{background:rgba(255,207,90,.2)}
+#cmdTab .ct-close,body.cmd-open #cmdTab .ct-open,body.cmd-open #cmdBadge{display:none}
+body.cmd-open #cmdTab .ct-close{display:inline}
+body.cmd-open #cmdTab{right:calc(min(330px,100vw - 64px) + 10px);background:#ffcf5a;color:#241a05}
+#cmdBadge{background:var(--brass);color:#241a05;border-radius:999px;padding:5px 2px;font-size:12px;writing-mode:horizontal-tb;min-width:22px;text-align:center}
+#cmdBadge.danger{background:#ff5a7a;color:#fff}
+#cmdBadge.hidden{display:none}
+body.nomotion :is(#cmdTrack.float,#cmdTab){transition:none}
 #zoom{padding:8px;border-bottom:1px solid var(--felt-edge)}
 #zoom img{width:auto;height:34vh;max-width:100%;margin:0 auto;border-radius:4.75%/3.5%;display:block;background:#000;aspect-ratio:63/88}
 #zoom .ztext{font-size:12px;white-space:pre-wrap;color:var(--muted);max-height:110px;overflow:auto;margin-top:6px}
@@ -874,19 +904,43 @@ body.nomotion.slide :is(#dock,aside#panel,.sidetab){transition:none}
 .opp.atkt .oframe{outline:3px dashed var(--pc,#ff9d6b);outline-offset:-3px}
 body.nomotion #atkBar .atkside{animation:none}
 /* Being attacked at the long table: who, with what, and your choices, in the middle (your mat is outlined) */
-#defendBox.mid{transform:none;max-height:none;width:auto;padding:6px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;overflow:hidden;box-sizing:border-box}
-#defendBox.mid .dline{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
-#defendBox.mid h2{margin:0;font-size:15px;white-space:nowrap;flex:none}
-#defendBox.mid .atkrow{flex:0 1 auto;min-width:30px;overflow:hidden;gap:6px;padding:2px 8px 2px 2px;border:0;border-radius:8px;background:rgba(255,255,255,.06);margin:0;flex-wrap:nowrap}
-#defendBox.mid .atkrow img{width:22px}
-#defendBox.mid .atkname{font-size:12px;line-height:1.25;white-space:nowrap}
-#defendBox.mid .atkname small{display:block;color:var(--muted)}
-#defendBox.mid p.hint{margin:0 0 0 auto;flex:none;font-size:12px;white-space:nowrap}
-#defendBox.mid .acts{margin:0;justify-content:flex-start;align-items:center;flex-wrap:nowrap}
-#defendBox.mid .acts .btn{flex:none;height:34px;padding:0 16px;border-radius:999px;white-space:nowrap}
-#defendBox .acts .intr{margin-left:auto;border-color:var(--danger)}
-#defendBox .acts .intrnote{max-width:170px;font-size:11px;line-height:1.3;color:var(--muted)}
-#defendBox.mid .acts .intrnote{max-width:none;flex:1;min-width:0}
+/* Being attacked: the attackers big, over the attacker's own mat (see renderDefend) */
+#defendDim{position:fixed;inset:0;z-index:59;background:rgba(8,4,18,.45);pointer-events:none}
+#defendBox.wide,#defendBox.side{transform:none;box-sizing:border-box;box-shadow:0 0 40px rgba(255,60,60,.35);display:flex;flex-direction:column;gap:10px}
+#defendBox.free{display:flex;flex-direction:column;gap:10px}
+#defendBox .dhead{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;flex:none}
+#defendBox .dhead .hint{flex:1 1 220px}
+#defendBox.wide > *,#defendBox.side > *{flex:none}
+#defendBox .dhead h2{margin:0;color:#ff8a8a;font-size:21px}
+#defendBox.side .dhead h2{font-size:18px}
+#defendBox .dhead .acts{margin:0 0 0 auto;flex-wrap:nowrap}
+#defendBox .dlethal{background:var(--danger);color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px}
+#defendBox .dgroups{display:flex;align-items:flex-start;justify-content:center;gap:12px 24px}
+#defendBox.side .dgroups,#defendBox.free .dgroups{flex-direction:column;align-items:center}
+#defendBox .dsep{align-self:stretch;width:2px;background:rgba(255,255,255,.12)}
+#defendBox.side .dsep,#defendBox.free .dsep{width:auto;height:2px}
+#defendBox .dgroup{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;flex:0 1 auto}
+#defendBox .dtitle{font-weight:700;font-size:14px}
+#defendBox .dtitle span,#defendBox .ddmg{color:#ff8a8a}
+#defendBox .dcards{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 18px;padding:10px 12px 0 0}
+#defendBox .dtile{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:12px;line-height:1.25}
+#defendBox .dtile small{color:var(--muted);font-size:11px}
+#defendBox .dtile .dname{margin-top:4px;max-width:150px}
+#defendBox .dcard{position:relative;aspect-ratio:63/88;border-radius:4.75%/3.5%;box-shadow:0 0 0 3px var(--danger),0 0 22px 4px rgba(255,80,80,.55);cursor:default}
+#defendBox .dcard.stacked{box-shadow:0 0 0 3px var(--danger),5px -5px 0 0 #1b1230,5px -5px 0 2px var(--danger),10px -10px 0 0 #1b1230,10px -10px 0 2px var(--danger),0 0 22px 4px rgba(255,80,80,.55)}
+#defendBox .dcard img,#defendBox .dback{width:100%;height:100%;display:block;border-radius:inherit;object-fit:cover}
+#defendBox .dback{display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;background:linear-gradient(160deg,#3a2a5a,#120a22);font-size:12px}
+#defendBox .dpt{position:absolute;right:5px;bottom:5px;background:#1b1230;border:2px solid #ff6b6b;color:#fff;font-weight:800;border-radius:7px;padding:0 6px;font-size:14px}
+#defendBox .dcmdr{position:absolute;left:6px;top:-10px;background:#ffcf5a;color:#241a05;font-size:10px;font-weight:800;text-transform:uppercase;border-radius:999px;padding:1px 7px}
+#defendBox .dn{position:absolute;right:-10px;top:-12px;background:#ffcf5a;color:#241a05;font:inherit;font-weight:900;font-size:16px;border:0;border-radius:999px;padding:2px 9px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#defendBox .intrnote{margin:0;text-align:center;font-size:12px}
+#defendBox.tight{gap:6px;padding:8px 12px}
+#defendBox.tight .dhead h2{font-size:17px}
+#defendBox.tight .dtitle{font-size:12px}
+#defendBox.tight .dgroup{gap:8px}
+#defendBox.tight .dtile > :not(.dcard):not(.dblk),#defendBox.tight .intrnote{display:none}
+#defendBox.pill{transform:translateX(-50%);width:auto;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;justify-content:center;padding:6px 8px 6px 14px;border-radius:14px;white-space:nowrap}
+#defendBox.pill b{color:#ff8a8a}
 main#play.lt .ohead .badge.cmd{display:none}  /* (at the long table it's in the middle, once someone has taken some) */
 @media (max-height:800px){ #dock .mitem{min-height:29px;padding:2px 10px} #dock .dhead{margin-top:5px} }
 .opp .obf .card.atkw{outline:3px dashed #ff9d6b;outline-offset:2px}
@@ -1138,7 +1192,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
     <div id="hub" aria-label="Turn order"></div>
     <div id="combatBar" class="hidden"><span id="combatNote" class="chip"></span></div>
     <div id="netBar" class="hidden" role="alert"></div>
-    <div id="defendBox" class="cbox hidden" role="status" aria-label="You're being attacked"></div>
+    <div id="defendDim" class="hidden"></div><div id="defendBox" class="cbox hidden" role="status" aria-label="You're being attacked"></div>
     <div id="atkBar" class="hidden" role="region" aria-label="Attack: drag your creatures onto a player"></div>
     <div id="me" class="me">
       <div id="bf" data-drop="bf" aria-label="Your battlefield"></div>
@@ -1153,13 +1207,13 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
         </div>
         <div class="row" style="justify-content:space-between"><span id="landChip" class="chip"></span><span id="drawChip" class="chip"></span><span class="hint" id="handCount"></span></div>
         <div id="czone" data-drop="cz"></div>
-        <div id="cmdGrid" class="hidden" role="table" aria-label="Commander damage: who took how much from whose commander"></div>
         <div id="ctrlBox"></div>  <!-- (below the piles, so a long commander damage list at a big table doesn't push them out of view) -->
         <div id="dungeonBox"></div>
       </div>
     </div>
   </main>
   <aside id="panel"><button class="btn small" id="panelClose">Close</button>
+    <section id="cmdTrack" class="hidden" aria-label="Commander damage"></section>
     <div id="zoom"><img id="zoomImg" alt=""><div class="ztext" id="zoomText">Point at a card to see it here.</div></div>
     <div id="logWrap"><ul id="log" aria-live="polite"></ul></div>
     <form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="300" placeholder="Message the table" aria-label="Chat message"><button class="btn small">Send</button></form>
@@ -1169,6 +1223,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
 <nav id="dock" aria-label="Table tools and game settings"></nav>
 
 <button type="button" class="sidetab" id="dockTab" aria-controls="dock" aria-expanded="false">Tools</button>
+<button type="button" id="cmdTab" class="hidden" aria-controls="cmdTrack" aria-expanded="false"><span class="ct-open">Commander damage</span><span class="ct-close">Close ›</span><span id="cmdBadge" class="hidden"></span></button>
 <button type="button" class="sidetab" id="logTab" aria-controls="panel" aria-expanded="false">Log &amp; chat</button>
 <ul id="feed" aria-hidden="true"></ul>
 <div id="menu" class="hidden" role="menu"></div>
@@ -3441,53 +3496,75 @@ function cmdHits(p){
     chip.style.setProperty("--pc", SEAT_HEX[from - 1]); return chip;
   });
 }
-/* Commander damage at the long table: one small grid in the middle, beside your life. A row for each player (the one
-   who took it), a column for each commander (in its player's color); red when that player is within 5 of the amount
-   that knocks them out. Click a number in your own row to change it. It fills the space the middle already has (two
-   lines high), so the boards never move. */
-function renderCmdGrid(on){
-  const g = $("#cmdGrid"); g.classList.toggle("hidden", !on); if (!on) { g.innerHTML = ""; return; }
+/* Commander damage tracker: where the card viewer was, at the top of the right column (Commander games only; any card
+   can be read by pointing at it). With no room for that column (a smaller screen), a tab on the right edge slides
+   it out. You: each other player's commander, how much it has dealt you, and −/+ (which change your life too).
+   Everyone: who has taken how much from whose commander. Red within 5 of the amount that knocks a player out. */
+let cmdView = "you";
+const cmdArt = u => String(u || "").replace(/\/(small|normal|large|png)\//, "/art_crop/");
+function setMyCmd(c, key, v){
+  v = Math.max(0, v); const d = v - (me.cmd[key] || 0); if (!d) return; me.cmd[key] = v; me.life -= d;
+  say(`${d > 0 ? "took" : "undid"} ${Math.abs(d)} commander damage from ${c.name} (${nm(c.s)}).`); changed();
+}
+function renderCmdTrack(){
+  const t = $("#cmdTrack"), tab = $("#cmdTab"), cl = document.body.classList, on = !!(me && FORMATS[table.fmt]?.cmdr);
+  $("#zoom").classList.toggle("hidden", on);
+  if (!on) { t.classList.add("hidden"); tab.classList.add("hidden"); cl.remove("cmd-open"); return; }
+  const rails = cl.contains("rails");
+  if (rails && t.parentElement !== $("#panel")) $("#panelClose").after(t); else if (!rails && t.parentElement !== document.body) document.body.append(t);
+  t.classList.remove("hidden"); t.classList.toggle("float", !rails); tab.classList.toggle("hidden", rails); if (rails) cl.remove("cmd-open");
   const all = [mySeat, ...seatsAfter(mySeat, presentSeats()).filter(s => s !== mySeat)];
   const cz = s => s === mySeat ? [...me.zones.cz, ...me.zones.bf] : [...(players[s]?.cz || []), ...(players[s]?.bf || [])];
-  const tookOf = s => s === mySeat ? me.cmd : players[s]?.cmd || {};
-  const cmdrs = all.flatMap(s => cz(s).filter(c => c.cmdr).map(c => ({ s, iid:c.iid, name:String(c.name || nameOf(c)).split(",")[0] })));
-  // (only what has happened: a row for each player who has taken commander damage, a column for each commander that has dealt some)
-  const seats = all.filter(s => cmdrs.some(c => c.s !== s && tookOf(s)[`${c.s}:${c.iid}`] > 0));
-  const cols = cmdrs.filter(c => all.some(s => s !== c.s && tookOf(s)[`${c.s}:${c.iid}`] > 0));
-  const two = s => cmdrs.filter(c => c.s === s).length > 1, lethal = ruleNum("cmdrDmg");
-  const who = s => s === mySeat ? "You" : players[s]?.name || `Seat ${s}`;
-  // (your own: pick the commander that hit you, then how much)
-  const add = el("button", { type:"button", className:"cg-add", textContent:seats.length ? "+ Add" : "+ Commander damage", title:"Add commander damage you took", ariaLabel:"Add commander damage you took" });
-  add.onclick = () => {
+  const tookOf = s => s === mySeat ? me.cmd || {} : players[s]?.cmd || {};
+  const cmdrs = all.flatMap(s => cz(s).filter(c => c.cmdr).map(c => ({ s, iid:c.iid, name:String(c.name || nameOf(c)), img:cmdArt(s === mySeat ? imgOf(cardOf(c), c.face || 0) : c.img) })));
+  const lethal = ruleNum("cmdrDmg"), who = s => s === mySeat ? "You" : players[s]?.name || `Seat ${s}`, short = n => n.split(",")[0];
+  const hits = all.flatMap(s => cmdrs.filter(c => c.s !== s).map(c => ({ s, c, v:tookOf(s)[`${c.s}:${c.iid}`] || 0 })));
+  const top = Math.max(0, ...hits.map(h => h.v)), view = me.watch ? "all" : cmdView;
+  const sig = JSON.stringify([view, rails, cmdrs, hits.map(h => h.v), lethal, all.map(who), me.watch]);
+  $("#cmdBadge").textContent = top || ""; $("#cmdBadge").classList.toggle("danger", top >= lethal - 5); $("#cmdBadge").classList.toggle("hidden", !top);
+  if (t.dataset.sig === sig) return; t.dataset.sig = sig;
+  const art = c => { const a = el("span", { className:"ct-art", title:`${who(c.s) === "You" ? "Your" : who(c.s) + "'s"} ${c.name}` }); if (c.img) a.style.backgroundImage = `url("${c.img}")`; a.style.setProperty("--pc", SEAT_HEX[c.s - 1]); return a; };
+  const tabBtn = (k, label) => { const b = el("button", { type:"button", className:"ct-tab" + (view === k ? " on" : ""), textContent:label, ariaPressed:String(view === k) }); b.onclick = () => { cmdView = k; renderCmdTrack(); }; return b; };
+  const head = el("div", { className:"ct-head" }, el("h3", { textContent:"Commander damage" }), me.watch ? "" : el("div", { className:"ct-tabs" }, tabBtn("you", "You"), tabBtn("all", "Everyone")));
+  const body = [];
+  if (view === "you") {
     const foes = cmdrs.filter(c => c.s !== mySeat);
-    if (!foes.length) { toast("No other player has a commander out."); return; }
-    if (foes.length === 1) { editCmdDamage(foes[0], `${foes[0].s}:${foes[0].iid}`); return; }
-    openModal("Whose commander hit you?", el("div", { className:"row", style:"flex-wrap:wrap;gap:8px" }, ...foes.map(c => { const b = el("button", { type:"button", className:"btn", textContent:`${who(c.s)}'s ${c.name}` });
-      b.style.borderColor = SEAT_HEX[c.s - 1]; b.onclick = () => { closeModal(); setTimeout(() => editCmdDamage(c, `${c.s}:${c.iid}`)); }; return b; })), [{ label:"Cancel" }]);
-  };
-  g.classList.toggle("empty", !seats.length || me.watch);
-  if (!seats.length) { g.style.gridTemplateColumns = g.style.gridTemplateRows = ""; g.replaceChildren(...(me.watch ? [] : [add])); return; }
-  g.style.gridTemplateColumns = `auto repeat(${cols.length}, minmax(0, 1fr))`;
-  g.style.gridTemplateRows = `auto repeat(${seats.length}, minmax(0, 20px))`;
-  const kids = [me.watch ? el("span", { className:"cg-corner", role:"columnheader", textContent:"took / from" }) : add];
-  for (const c of cols) { const h = el("span", { className:"cg-head", role:"columnheader", title:`${who(c.s) === "You" ? "Your" : who(c.s) + "'s"} commander: ${c.name}`, textContent:two(c.s) ? c.name.slice(0, 9) : (c.s === mySeat ? "Yours" : who(c.s)) }); h.style.setProperty("--pc", SEAT_HEX[c.s - 1]); kids.push(h); }
-  for (const s of seats) {
-    const took = tookOf(s);
-    kids.push(el("b", { className:"cg-name", role:"rowheader", textContent:who(s) }));
-    for (const c of cols) {
-      if (c.s === s) { kids.push(el("span", { className:"cg-self", ariaHidden:"true", textContent:"·" })); continue; }
-      const key = `${c.s}:${c.iid}`, v = took[key] || 0, cls = "cg-n" + (v ? "" : " zero") + (v >= lethal - 5 ? " danger" : "");
-      const label = `${who(s)} took ${v} from ${who(c.s) === "You" ? "your" : who(c.s) + "'s"} ${c.name}`;
-      if (s === mySeat) { const b = el("button", { type:"button", className:cls + " mine", title:`${label}: click to change`, ariaLabel:`${label}: change`, textContent:v || "" }); b.onclick = () => editCmdDamage(c, key); kids.push(b); }
-      else kids.push(el("span", { className:cls, role:"cell", title:label, textContent:v || "" }));
+    if (!foes.length) body.push(el("p", { className:"hint", textContent:"No other player's commander is out yet." }));
+    for (const c of foes) {
+      const key = `${c.s}:${c.iid}`, v = me.cmd[key] || 0, d = v >= lethal - 5, label = `${who(c.s)}'s ${c.name}`;
+      const btn = (txt, aria, n) => { const b = el("button", { type:"button", className:"ct-pm", textContent:txt, ariaLabel:`${aria}: commander damage from ${label}` }); b.onclick = () => setMyCmd(c, key, v + n); return b; };
+      const bar = el("span", { className:"ct-bar" }, el("i")); bar.firstChild.style.width = `${Math.min(100, v / lethal * 100)}%`;
+      const row = el("div", { className:"ct-row" + (d ? " danger" : ""), title:`Commander damage you've taken from ${label} (${lethal} knocks you out)` },
+        el("div", { className:"ct-top" }, art(c), el("span", { className:"ct-who" }, el("small", { textContent:who(c.s) }), el("span", { textContent:short(c.name) })), el("b", { className:"ct-n", textContent:v })),
+        el("div", { className:"ct-ctl" }, btn("−", "One less", -1), bar, el("small", { textContent:`/${lethal}` }), btn("+", "One more", 1)));
+      row.style.setProperty("--pc", SEAT_HEX[c.s - 1]); body.push(row);
+    }
+    if (foes.length) body.push(el("p", { className:"hint ct-note", textContent:`Changing one changes your life too. ${lethal} from one commander knocks you out.` }));
+  } else {
+    for (const s of all) {
+      const mine = hits.filter(h => h.s === s && h.v > 0);
+      const card = el("div", { className:"ct-pl" }, el("b", { textContent:who(s) }), mine.length ? "" : el("span", { className:"hint", textContent:" · none yet" }));
+      card.style.setProperty("--pc", SEAT_HEX[s - 1]);
+      if (mine.length) card.append(el("div", { className:"ct-chips" }, ...mine.map(h => {
+        const label = `${who(s)} took ${h.v} from ${who(h.c.s) === "You" ? "your" : who(h.c.s) + "'s"} ${short(h.c.name)}`;
+        const chip = el(s === mySeat && !me.watch ? "button" : "span", { className:"ct-chip" + (h.v >= lethal - 5 ? " danger" : ""), title:label + (s === mySeat ? ": click to change" : ""), ariaLabel:label },
+          art(h.c), el("b", { textContent:h.v }), el("small", { textContent:short(h.c.name).split(" ")[0] }));
+        if (s === mySeat && !me.watch) { chip.type = "button"; chip.onclick = () => editCmdDamage(h.c, `${h.c.s}:${h.c.iid}`); }
+        return chip;
+      })));
+      body.push(card);
     }
   }
-  g.replaceChildren(...kids);
+  // (anyone close to being knocked out by one commander)
+  const near = hits.filter(h => h.v >= lethal - 5).sort((a, b) => b.v - a.v).slice(0, 3);
+  for (const h of near) body.push(el("p", { className:"ct-warn", textContent:`⚠ ${h.s === mySeat ? "You've" : who(h.s) + " has"} taken ${h.v} from ${who(h.c.s) === "You" ? "your" : who(h.c.s) + "'s"} ${short(h.c.name)}` }));
+  t.replaceChildren(head, ...body);
 }
+$("#cmdTab").onclick = () => { const cl = document.body.classList; cl.toggle("cmd-open"); cl.remove("panel-open", "dock-open"); $("#cmdTab").ariaExpanded = String(cl.contains("cmd-open")); sideTabs(); };
+$("#logBtn").addEventListener("click", () => document.body.classList.remove("cmd-open"));
 function editCmdDamage(c, key){
   const out = el("b", { textContent:me.cmd[key] || 0, style:"min-width:40px;text-align:center;font-size:22px" });
-  const set = v => { v = Math.max(0, v); const d = v - (me.cmd[key] || 0); if (!d) return; me.cmd[key] = v; me.life -= d;
-    say(`${d > 0 ? "took" : "undid"} ${Math.abs(d)} commander damage from ${c.name} (${nm(c.s)}).`); changed(); out.textContent = v; };
+  const set = v => { setMyCmd(c, key, v); out.textContent = me.cmd[key] || 0; };
   const b = (t, label, d) => { const x = el("button", { type:"button", className:"btn", textContent:t, ariaLabel:label }); x.onclick = () => set((me.cmd[key] || 0) + d); return x; };
   openModal(`Commander damage from ${c.name}`, el("div", {}, el("p", { className:"hint", textContent:`${nm(c.s)}'s commander. Changing it changes your life too; ${ruleNum("cmdrDmg")} from one commander knocks you out.` }),
     el("div", { className:"row", style:"gap:10px;align-items:center" }, b("−", "One less", -1), out, b("+", "One more", 1))), [{ label:"Done", primary:true }]);
@@ -3628,18 +3705,7 @@ function renderMine(){
   };
   ctrl("Poison", () => me.poison, v => { me.poison = v; }, ruleNum("poison"));
   if (me.energy || settings.showEnergy) ctrl("Energy", () => me.energy, v => { me.energy = v; });
-  const gridMode = $("#play").classList.contains("lt") && !!FORMATS[table.fmt].cmdr;
-  $("#play").classList.toggle("cmdgrid", gridMode); renderCmdGrid(gridMode);
-  const theirCmdrs = FORMATS[table.fmt].cmdr && !gridMode ? presentSeats().filter(s => s !== mySeat).flatMap(s => [...(players[s]?.cz || []), ...(players[s]?.bf || [])].filter(c => c.cmdr).map(c => [s, c])) : [];
-  if (theirCmdrs.length) box.append(el("div", { className:"ctrlhead", textContent:"Commander damage you've taken" }));
-  for (const [s, c] of theirCmdrs) {
-    const key = `${s}:${c.iid}`;
-    const r = ctrl(`${players[s]?.name || "Seat " + s}'s ${(c.name || "commander").split(",")[0].slice(0, 14)}`, () => me.cmd[key] || 0, v => {
-      const d = v - (me.cmd[key] || 0); me.cmd[key] = v; me.life -= d;
-      if (d) say(`${d > 0 ? "took" : "undid"} ${Math.abs(d)} commander damage from ${c.name} (${players[s]?.name}).`);
-    }, ruleNum("cmdrDmg"), `Commander damage from ${c.name} (${players[s]?.name}). Also changes your life.`);
-    r.classList.add("cmdc"); r.style.setProperty("--pc", SEAT_HEX[s - 1]);
-  }
+  renderCmdTrack();
   // (your Undercity card: at the long table on your own mat, beside your graveyard, where everyone else's sits on
   // theirs; elsewhere in your panel)
   const db = $("#dungeonBox"); db.innerHTML = ""; $("#myFrame .dungeon")?.remove();
@@ -3982,6 +4048,8 @@ document.addEventListener("contextmenu", e => {
   if (e.target.closest?.("#czone") && !me.watch) { const cs = myCommanders(); if (cs.length) { e.preventDefault(); openMenu(e.clientX, e.clientY, [{ head:"Commander tax" }, ...taxItems(cs)]); return; } }
   const olib = e.target.closest?.(".opp .p-lib, .opp .opile.lib");
   if (olib && !me.watch) { e.preventDefault(); theirLibMenu(+olib.closest(".opp").dataset.seat, e.clientX, e.clientY); return; }
+  const dc = e.target.closest?.("#defendBox .dcard");
+  if (dc && !me.watch) { e.preventDefault(); theirCardMenu(+dc.dataset.seat, dc.dataset.iid, e.clientX, e.clientY); return; }
   const oc = e.target.closest?.(".opp .card");
   if (!oc && e.target.closest?.(".opp") && !me.watch && table.started) { e.preventDefault(); oppMenu(+e.target.closest(".opp").dataset.seat, e.clientX, e.clientY); return; }
   if (oc && oc.dataset.iid) { e.preventDefault(); theirCardMenu(+oc.closest(".opp").dataset.seat, oc.dataset.iid, e.clientX, e.clientY); return; }
@@ -4039,6 +4107,11 @@ document.addEventListener("pointerover", e => {
     cardById(id).then(c => { if (c) $("#zoomText").textContent = textOf(c, 0); });
     return;
   }
+  // (an attacker shown big in the being-attacked notice)
+  const dc = e.target.closest?.("#defendBox .dcard");
+  if (dc) { hoverIid = dc.dataset.iid; const src = dc.dataset.img, id = findPub(dc.dataset.iid)?.id || ""; if (!src) return;
+    $("#zoomImg").src = src; if (e.pointerType === "mouse" && settings.hoverPop && !drag) popOut(dc, src);
+    cardById(id).then(c => { if (c && hoverIid === dc.dataset.iid) $("#zoomText").textContent = textOf(c, 0); }); return; }
   const ce = e.target.closest?.(".card"); if (!ce || ce.classList.contains("ghost")) return;
   hoverIid = ce.dataset.iid || null;
   const iid = ce.dataset.iid, mineC = iid && findCard(iid)?.c;
@@ -4088,7 +4161,7 @@ function cardTerms(c, face, given){
   for (const t of termsIn([fc.oracle_text || c.oracle_text || "", fc.type_line || c.type_line || ""].join("\n"))) add(t.name, t.def);
   return out.slice(0, 6);
 }
-document.addEventListener("pointerout", e => { const ce = e.target.closest?.(".card, .clink"); if (ce && !ce.contains(e.relatedTarget)) hidePop(); });
+document.addEventListener("pointerout", e => { const ce = e.target.closest?.(".card, .clink, .dcard"); if (ce && !ce.contains(e.relatedTarget)) hidePop(); });
 document.addEventListener("pointerdown", hidePop, true);
 document.addEventListener("wheel", hidePop, { passive:true });
 function findPub(iid){ for (const p of Object.values(players)) for (const z of ["bf", "gy", "ex", "cz"]) { const c = p[z]?.find(x => x.iid === iid); if (c) return c; } return null; }
@@ -5042,7 +5115,7 @@ function placeRails(){
   const cl = document.body.classList, was = cl.contains("rails") ? "rails" : cl.contains("slide") ? "slide" : "", dock = $("#dock");
   if (mode) document.body.style.setProperty("--rail", `${Math.round(w)}px`);
   if (mode === was) return;
-  cl.toggle("rails", mode === "rails"); cl.toggle("slide", mode === "slide"); cl.toggle("docked", !!mode); cl.remove("dock-open", "panel-open"); sideTabs();
+  cl.toggle("rails", mode === "rails"); cl.toggle("slide", mode === "slide"); cl.toggle("docked", !!mode); cl.remove("dock-open", "panel-open"); sideTabs(); if (me) renderCmdTrack();
   // (the hand docks or comes back as a strip under the table, which changes the room the mats have: size them again,
   // once, rather than at the next redraw)
   if (!!mode !== !!was && Date.now() - (placeRails.resized || 0) > 1000) { placeRails.resized = Date.now(); requestAnimationFrame(sizeBoards); }
@@ -5142,33 +5215,83 @@ function placeSparks(){
   Object.assign(box.style, { left:`${r.left - o.left}px`, top:`${r.top - o.top}px`, width:`${r.width}px`, height:`${r.height}px` });
   if (box.dataset.shape !== String(wide)) { box.dataset.shape = String(wide); makeSparks(box.querySelector(".ring"), wide); }
 }
-/* Being attacked, by hand: a notice in the middle with the attackers, until you put it away. Nothing is worked out
+/* Being attacked, by hand: a notice over the attacker's mat with their attackers shown big, until you put it away (Hide
+   makes it a small bar on their mat, to see the whole mat). Nothing is worked out
    for you: block by right-clicking an attacker (Block it with...), then everyone changes life, taps, and moves cards
    themselves, as at a real table. */
-let seenAttack = "";
-function placeDefend(){
-  const box = $("#defendBox"); if (box.classList.contains("hidden")) return;
-  const slot = midSlot(); box.classList.toggle("mid", !!slot);
-  if (slot) putAt(box, slot); else box.removeAttribute("style");
+let seenAttack = "", hideAttack = "", spreadAtk = new Set();
+function placeDefend(){ if (!$("#defendBox").classList.contains("hidden")) renderDefend(); }
+// Where the attack notice goes: over the attacker's own mat (a wide one: the mat's width, growing down over the middle
+// if it needs to; a narrow one at the end of the table: at least two cards across, kept to the table's outer edge).
+// No mat to sit on (a small screen): the top middle, as before.
+function defendSpot(seat){
+  const f = document.querySelector(`.opp[data-seat="${seat}"] .oframe`)?.getBoundingClientRect();
+  if (!f?.width || !$("#play").classList.contains("lt") || Math.max(f.width, f.height) < 300) return null;
+  return { f, wide:f.width >= f.height };
 }
 function renderDefend(){
-  const box = $("#defendBox");
+  const box = $("#defendBox"), dim = $("#defendDim");
+  if (box.parentElement !== document.body) document.body.append(dim, box);  // (above the table and its arrows)
   const atk = me.watch || me.out ? [] : Object.entries(players).flatMap(([s, p]) => +s === mySeat ? [] : (p.bf || []).filter(c => c.atk === mySeat).map(c => ({ c, s:+s })));
   document.body.classList.toggle("attacked", atk.length > 0);
   const key = atk.map(a => a.c.iid).sort().join(",");
-  if (!atk.length) seenAttack = "";
-  if (!atk.length || seenAttack === key) { box.classList.add("hidden"); return; }
+  if (!atk.length) { seenAttack = hideAttack = ""; spreadAtk.clear(); }
+  if (!atk.length || seenAttack === key) { box.classList.add("hidden"); dim.classList.add("hidden"); return; }
   const blockers = a => me.zones.bf.filter(b => b.blk === a.c.iid).map(nameOf);
-  const sig = JSON.stringify([key, atk.map(a => [a.c.pt, a.c.aw, blockers(a)]), !!midSlot()]);
-  if (!box.classList.contains("hidden") && box.dataset.sig === sig) { placeDefend(); return; }
+  const from = [...new Set(atk.map(a => a.s))], spot = defendSpot(from.sort((x, y) => atk.filter(a => a.s === y).length - atk.filter(a => a.s === x).length)[0]);
+  const hidden = hideAttack === key, geo = spot ? [spot.f.left, spot.f.top, spot.f.width, spot.f.height].map(Math.round) : [innerWidth, innerHeight];
+  const sig = JSON.stringify([key, atk.map(a => [a.c.pt, a.c.aw, a.c.img, blockers(a)]), hidden, geo, [...spreadAtk], me.life]);
+  if (!box.classList.contains("hidden") && box.dataset.sig === sig) return;
   box.dataset.sig = sig;
-  const rows = atk.map(a => el("div", { className:"atkrow" }, a.c.img ? el("img", { src:a.c.img, alt:"" }) : el("span", { style:"width:22px" }),
-    el("span", { className:"atkname" }, el("b", { textContent:a.c.name || "Face-down creature" }),
-      el("small", { textContent:`${a.c.pt || "?"} · from ${nm(a.s)}${a.c.aw ? ` · at your ${walkerName(mySeat, a.c.aw) || "planeswalker"}` : ""}${blockers(a).length ? ` · blocked by ${blockers(a).join(", ")}` : ""}` }))));
+  const pow = c => parseInt(String(c.pt || "").split("/")[0], 10) || 0, dmg = l => l.reduce((n, a) => n + pow(a.c), 0);
+  const who = from.map(nm).join(" and "), atMe = atk.filter(a => !a.c.aw), walkers = [...new Set(atk.filter(a => a.c.aw).map(a => a.c.aw))];
+  const wName = aw => walkerName(mySeat, aw) || "planeswalker", wLoy = aw => { const w = me.zones.bf.find(c => c.iid === aw); return w ? w.ctr?.loyalty ?? w.ctr?.defense : null; };
+  const atW = walkers.map(aw => ({ aw, list:atk.filter(a => a.c.aw === aw) }));
+  const tally = [`${dmg(atMe)} at you`, ...atW.map(g => `${dmg(g.list)} at ${String(wName(g.aw)).split(",")[0]}`)].join(" · ");
+  box.classList.remove("hidden", "pill", "side", "wide", "free", "tight");
+  const show = el("button", { type:"button", className:"btn small primary", textContent:"Show" }); show.onclick = () => { hideAttack = ""; renderDefend(); };
+  if (hidden) {
+    dim.classList.add("hidden"); box.classList.add("pill"); box.removeAttribute("style");
+    box.replaceChildren(el("b", { textContent:`⚔ ${who} ${from.length > 1 ? "attack" : "attacks"} you (${atk.length})` }), el("span", { className:"hint", textContent:tally }), show);
+    if (spot) Object.assign(box.style, { left:`${spot.f.left + spot.f.width / 2}px`, top:`${spot.f.top + 8}px` });
+    return;
+  }
+  // (the same card attacking more than once, tokens most often: one card with how many, until you spread it out)
+  const stacks = l => { const m = new Map(); for (const a of l) { const k = [a.c.fd ? "fd" : a.c.id || a.c.name, a.c.pt, a.c.cmdr ? 1 : 0, a.s, blockers(a).join()].join("|");
+    if (spreadAtk.has(k) || blockers(a).length) m.set(a.c.iid, { k, list:[a] }); else (m.get(k) || m.set(k, { k, list:[] }).get(k)).list.push(a); } return [...m.values()]; };
+  const groups = [{ title:"At you", sub:`${dmg(atMe)} damage`, st:stacks(atMe) }, ...atW.map(g => ({ title:`At your ${String(wName(g.aw)).split(",")[0]}`, sub:`${dmg(g.list)} damage${wLoy(g.aw) != null ? ` · ${wLoy(g.aw)} loyalty` : ""}`, st:stacks(g.list) }))].filter(g => g.st.length);
+  // (each card as big as fits: two rows on a wide mat, two across on a narrow one)
+  const tiles = groups.reduce((n, g) => n + g.st.length, 0), wide = spot?.wide, pw = !spot ? Math.min(620, innerWidth - 32) : wide ? spot.f.width : Math.max(spot.f.width, 2 * 112 + 60);
+  // (on a wide mat it may grow down over the middle, but never over your life and counters: the cards get smaller first)
+  const life = $("#side .lifebox")?.getBoundingClientRect(), roomH = spot ? (life?.height && life.top > spot.f.top ? life.top : innerHeight) - spot.f.top - 8 : 0;
+  const w = !spot ? 96 : wide ? 150 : clamp(Math.floor((pw - 60) / 2), 84, 128);
+  const tile = g => {
+    const a = g.list[0], c = a.c, n = g.list.length, src = (c.img || "").replace("/small/", "/normal/"), bl = blockers(a);
+    const face = src ? el("img", { src, alt:c.name || "", draggable:false }) : el("div", { className:"dback", textContent:c.name || "Face-down creature" });
+    const card = el("div", { className:"dcard" + (n > 1 ? " stacked" : ""), title:"Hover to read it; right-click for Block it with" }, face, el("span", { className:"dpt", textContent:c.pt || "?" }));
+    Object.assign(card.dataset, { iid:c.iid, seat:a.s, img:src }); card.style.width = `${w}px`;
+    if (c.cmdr) card.append(el("span", { className:"dcmdr", textContent:"Commander" }));
+    if (n > 1) { const x = el("button", { type:"button", className:"dn", textContent:`×${n}`, title:"Show each one", ariaLabel:`${n} of ${c.name}: show each one` }); x.onclick = () => { spreadAtk.add(g.k); renderDefend(); }; card.append(x); }
+    return el("div", { className:"dtile" }, card, el("span", { className:"dname", textContent:`${c.name || "Face-down creature"}${n > 1 ? ` ×${n}` : ""}` }),
+      n > 1 ? el("small", { className:"ddmg", textContent:`${pow(c) * n} damage` }) : "", bl.length ? el("small", { className:"dblk", textContent:`blocked by ${bl.join(", ")}` }) : "", from.length > 1 ? el("small", { textContent:`from ${nm(a.s)}` }) : "");
+  };
   const ok = el("button", { type:"button", className:"btn primary", textContent:"Got it" }); ok.onclick = () => { seenAttack = key; renderDefend(); };
-  box.replaceChildren(el("div", { className:"dline" }, el("h2", { textContent:"You're being attacked" }), ...rows),
-    el("div", { className:"acts" }, ok, el("span", { className:"intrnote", textContent:"To block, right-click an attacker and pick Block it with. Then change life and move cards yourselves." })));
-  box.classList.remove("hidden"); placeDefend();
+  const hide = el("button", { type:"button", className:"btn", textContent:"Hide", title:"Make this small, to see the whole mat" }); hide.onclick = () => { hideAttack = key; renderDefend(); };
+  const lethal = dmg(atMe) >= me.life && me.life > 0;
+  box.replaceChildren(
+    el("div", { className:"dhead" }, el("h2", { textContent:`⚔ ${who} ${from.length > 1 ? "attack" : "attacks"} you` }),
+      el("span", { className:"hint", textContent:`${atk.length} creature${atk.length > 1 ? "s" : ""} · ${dmg(atMe)} at you if nothing is blocked (life ${me.life} → ${me.life - dmg(atMe)})` }),
+      lethal ? el("span", { className:"dlethal", textContent:"Lethal if unblocked" }) : "", el("span", { className:"acts" }, hide, ok)),
+    el("div", { className:"dgroups" }, ...groups.flatMap((g, i) => [i ? el("div", { className:"dsep" }) : "", el("div", { className:"dgroup" },
+      el("div", { className:"dtitle" }, g.title, " ", el("span", { textContent:g.sub })), el("div", { className:"dcards" }, ...g.st.map(tile)))])),
+    el("p", { className:"hint intrnote", textContent:`${tiles < atk.length ? "The same cards are stacked: click ×N to see each one. " : ""}Hover a card to read it. To block, right-click an attacker and pick Block it with. Then change life and move cards yourselves.` }));
+  dim.classList.remove("hidden"); box.removeAttribute("style");
+  if (!spot) { box.classList.add("free"); return; }
+  box.classList.add(wide ? "wide" : "side"); box.classList.toggle("tight", !!wide && roomH < 380);  // (a short mat: names and the note give way to bigger cards; hovering still shows each)
+  const left = wide ? spot.f.left : spot.f.left > innerWidth / 2 ? spot.f.right - pw : spot.f.left;
+  Object.assign(box.style, { left:`${left}px`, top:`${spot.f.top}px`, width:`${pw}px`, maxHeight:`${wide ? roomH : innerHeight - spot.f.top - 8}px`, minHeight:wide ? "" : `${Math.min(spot.f.height, innerHeight - spot.f.top - 8)}px` });
+  // (then as big as fits: smaller until nothing is cut off, scrolling only past the smallest)
+  if (wide) for (let k = w; box.scrollHeight > box.clientHeight + 1 && k > 56; ) { k -= 8; box.querySelectorAll(".dcard").forEach(c => { c.style.width = `${k}px`; }); }
 }
 /* Combat motion, on every screen: an attacker lunges toward the player it attacks when the attack is declared; a
    blocker steps out toward the attacker it blocks; when the damage lands, each blocked attacker slams into its
