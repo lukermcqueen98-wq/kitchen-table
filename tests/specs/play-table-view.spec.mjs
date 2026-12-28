@@ -72,7 +72,7 @@ test("digital table: one Roll dice button with every die, rolls everyone sees, o
   // Drop-downs are dark with light words (the Group effects ones were light on light)
   await tool(a, "#fxBtn");
   const colors = await a.locator(".modal select").first().evaluate(e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor]; });
-  expect(colors).toEqual(["rgb(239, 233, 255)", "rgb(18, 11, 34)"]);
+  expect(colors).toEqual(["rgb(239, 233, 255)", "rgb(7, 6, 13)"]);
   await button(a, "Cancel");
 
   // D no longer draws a card
@@ -373,8 +373,8 @@ test("digital table: playmats everyone sees, including players who sit down late
   await tool(a, "#matBtn"); await a.fill(".modal input[aria-label='Picture link']", "https://pictures.example.invalid/mat.png"); await button(a, "Use this picture");
   await expect(a.locator("#toast")).toContainText("That picture didn't load.");
   await button(a, "Close");
-  // ...and back to plain felt
-  await tool(a, "#matBtn"); await a.locator(".modal .matpick", { hasText:"Felt (plain)" }).click();
+  // ...and back to a plain mat
+  await tool(a, "#matBtn"); await a.locator(".modal .matpick", { hasText:"Plain (your color)" }).click();
   await expect(opp(b, "Luke").locator(".oframe")).not.toHaveClass(/\bmat\b/);
   expect([...a.errors, ...b.errors]).toEqual([]);
   await browser.close();
@@ -469,8 +469,8 @@ test("digital table: when a game ends, each player picks the same deck or a new 
   // The first game uses the decks picked in the lobby: no question
   await a.click("#startBtn"); await button(a, "Start the game");
   for (const p of [a, b]) { await expect(p.locator(".modal-card h2")).toHaveText("Keep this hand?"); await button(p, "Keep"); }
-  // The game ends (Luke won): both are asked
-  await a.click("#startBtn"); await expect(a.locator(".modal-card h2")).toHaveText("Who won this game?"); await button(a, "Luke");
+  // A new game: both are asked
+  await a.click("#startBtn"); await expect(a.locator(".modal-card h2")).toHaveText("Start a new game?"); await button(a, "Start a new game");
   for (const p of [a, b]) await expect(p.locator(".modal-card h2")).toHaveText("Next game: which deck?");
   // While Luke chooses, Rick sees it on Luke's panel
   await expect(opp(b, "Luke")).toContainText("Choosing a deck...");

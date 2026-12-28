@@ -1,6 +1,6 @@
 # Runs the browser tests (tests/) on every pull request and every change to main:
-# two or three Chromium players on a local signaling server, with stand-ins for Scryfall, deck sites,
-# the AI models, and speech recognition. See tests/README.md.
+# two or three Chromium players on a local signaling server, with stand-ins for Scryfall, and deck
+# sites. See tests/README.md.
 name: Tests
 
 on:
@@ -27,16 +27,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            tools/package-lock.json
-            tests/package-lock.json
-      - name: Install the index builder and the test tools
-        # (onnxruntime-node's optional GPU binaries aren't needed and their download can be refused)
-        env:
-          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
-        run: |
-          npm ci --prefix tools --no-audit --no-fund
-          npm ci --prefix tests --no-audit --no-fund
+          cache-dependency-path: tests/package-lock.json
+      - name: Install the test tools
+        run: npm ci --prefix tests --no-audit --no-fund
       - name: Install Chromium
         working-directory: tests
         run: npx playwright install --with-deps chromium

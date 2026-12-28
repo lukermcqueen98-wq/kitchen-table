@@ -57,7 +57,7 @@ test("digital table: everyone sees each other's pointer live, on the same spot o
   await expect(b.locator("#log")).toContainText("Luke gave control of Gamma Card to Rick.");
   await expect(a.locator(`#bf .card[data-iid="${lc}"]`)).toHaveCount(0);
   // (where he dropped it: the middle of the mat across and toward the near side, on Rick's own mat the other way up)
-  const spot = await ktp(b, iid => { const c = ktPlay.me.zones.bf.find(c => c.iid === iid); return [c.x, c.y]; }, lc);
+  const spot = await ktp(b, iid => { const c = ktPlay.me.zones.bf.find(c => c.iid === iid); return [c.x / 2, c.y]; }, lc);  // (two players: a mat is two quarters wide)
   expect(spot[0]).toBeGreaterThan(0.3); expect(spot[0]).toBeLessThan(0.65); expect(spot[1]).toBeGreaterThan(0.35);
   // Rick taps his card: Luke hears it; Rick draws: Luke sees a card fly off Rick's library, and hears it
   const cues = () => ktp(a, () => ktPlay.cues.slice());
