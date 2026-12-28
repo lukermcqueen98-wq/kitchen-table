@@ -339,15 +339,32 @@ main#play:not(.lt) #me.turn{--tl:var(--brass)}
 .opile.empty{cursor:default;opacity:.6}
 .opile .card{--w:60px}
 .pile .card.peek{outline:2px solid var(--brass)}
-.card .kwtags{position:absolute;left:2px;top:2px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:calc(100% - 4px);z-index:2;pointer-events:none}
-.card .kwtags span{pointer-events:auto;cursor:help}
-.card .kwtags span{font:700 9px/1.3 var(--sans);background:rgba(7,6,13,.92);color:var(--parchment);border:1px solid var(--brass);border-radius:0;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.card .kwtags span.eot{border-style:dashed}
+/* What's been put on a card: key terms as icons down its left edge, counters and buffs down its right edge, written as
+   what they add up to (+5/+5). Gold for +, magenta for -, blue for buffs and other counters, violet for key terms and
+   loyalty; a dashed, breathing edge lasts until end of turn. Clear of the name and of power/toughness; the card's
+   enlarged picture spells it all out (markRows). */
+:is(#bf,.obf) .card{isolation:isolate}
+.card :is(.kwtags,.cmarks){position:absolute;top:2.15em;z-index:2;display:flex;flex-direction:column;gap:2px;font:800 clamp(8.5px,calc(var(--w,84px) * .138),14px)/1 var(--sans);pointer-events:none}
+.card .kwtags{left:.2em;align-items:flex-start}
+.card .cmarks{right:-.3em;align-items:flex-end}
+.card .cmarks>div{display:flex;flex-direction:column;gap:2px;align-items:flex-end}
+.card :is(.kwtags,.cmarks) span{--c:#7fd4ff;pointer-events:auto;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.15em;height:1.5em;color:var(--c);background:rgba(7,6,13,.94);border:1px solid var(--c);white-space:nowrap}
+.card .cmarks span{border-width:1.5px;border-radius:1em;padding:0 .4em;box-shadow:0 0 .7em color-mix(in srgb,var(--c) 45%,transparent)}
+.card .cmarks .plus{--c:var(--brass)} .card .cmarks .minus{--c:#ff7db3} .card .cmarks .loy{--c:#b3a3ff}
+.card .kwtags span{--c:#b3a3ff;min-width:1.5em;padding:0 .2em;cursor:help}
+.card .kwtags span::before{content:attr(data-ab)}
+.card .kwtags i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}  /* (its name, for screen readers) */
+.card :is(.kwtags,.cmarks) svg{width:1em;height:1em;fill:currentColor;flex:none}
+.card :is(.kwtags,.cmarks) .eot{border-style:dashed;animation:eotBreath 1.6s ease-in-out var(--sync,0s) infinite alternate}
+@keyframes eotBreath{from{opacity:.8}to{opacity:1}}
+body.nomotion .card :is(.kwtags,.cmarks) .eot{animation:none}
+#popTerms .now{border-bottom:1px solid var(--felt-edge);padding-bottom:7px;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:baseline}
+#popTerms .now h4{grid-column:1/-1;margin:0;font:700 13px var(--sans);color:#fff}
+#popTerms .now h4 small{font-weight:400;color:var(--muted)}
+#popTerms .now b{color:var(--c)}
 .card .manatags{position:absolute;left:3px;bottom:3px;display:flex;flex-wrap:wrap;gap:2px;max-width:calc(100% - 6px);z-index:2}
 .card .manatags .mtag{width:16px;height:16px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.7);cursor:pointer;pointer-events:auto}  /* (card pictures ignore the pointer so cards drag; these are clickable) */
 .card.mine .manatags .mtag:hover{transform:scale(1.25)}
-.card .marks{position:absolute;left:2px;right:2px;top:22%;display:flex;flex-direction:column;gap:2px;align-items:center;pointer-events:none}
-.card .marks span{font-size:9px;font-weight:700;background:rgba(224,118,92,.92);color:#fff;border-radius:0;padding:0 4px;white-space:nowrap}
 .card.landstack{box-shadow:4px -4px 0 -1px #120b22,5px -5px 0 0 var(--felt-edge),9px -9px 0 -1px #120b22,10px -10px 0 0 var(--felt-edge),0 1px 3px rgba(0,0,0,.6)}
 .card.landstack .stackn{position:absolute;right:-6px;top:-10px;min-width:26px;padding:1px 6px;border-radius:0;background:var(--brass);color:#241602;font:700 13px/1.4 var(--sans);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);z-index:2}
 .card.landstack .stackup{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:10px;font-weight:600;background:rgba(0,0,0,.72);margin:0 4px;border-radius:0;padding:1px 0}
@@ -569,12 +586,8 @@ body.nomotion .sheen,body.nomotion .card.attachto{animation:none !important}
 main#play:not(.lt) .obf .card .attname{font-size:9px;padding:0 3px}
 .card .pt{position:absolute;right:2px;bottom:2px;background:rgba(0,0,0,.85);border:1px solid var(--muted);color:var(--parchment);border-radius:0;padding:0 5px;font:700 12px/16px var(--sans);white-space:nowrap}
 .card .pt.up{border-color:#7fd08a;color:#aef0b6}
-.card .pt.down{border-color:var(--danger);color:#ffb3a1}
+.card .pt.down{border-color:#ff5fa2;color:#ff9cc6}
 .obf .card .pt{font-size:10px;line-height:13px;padding:0 3px}
-.card .ctrs{position:absolute;left:2px;bottom:2px;display:flex;flex-direction:column;gap:1px;align-items:flex-start}
-.card .buffs{position:absolute;right:2px;top:2px;z-index:2;display:flex;flex-direction:column;gap:1px;align-items:flex-end;max-width:calc(100% - 4px)}
-.card .buffs span{background:rgba(6,32,48,.92);border:1px solid #7fd4ff;color:#d6f1ff;border-radius:0;padding:0 4px;font-size:9px;font-weight:700;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.card .ctrs span{background:rgba(0,0,0,.8);border:1px solid var(--brass);color:var(--parchment);border-radius:0;padding:0 4px;font-size:10px;line-height:14px;white-space:nowrap}
 .card .tok{position:absolute;right:2px;top:2px;background:rgba(0,0,0,.75);font-size:9px;padding:0 3px;border-radius:0}
 .card .tax{position:absolute;left:2px;top:2px;white-space:nowrap;background:var(--brass);color:#241602;font-size:10px;padding:0 4px;border-radius:0;font-weight:600}
 .card .lbl{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:9px;background:rgba(0,0,0,.7);padding:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -3069,6 +3082,39 @@ function ptOf(c){
   if (isNaN(p0) || isNaN(t0)) return { p:(isNaN(p0) ? 0 : p0) + dp, t:(isNaN(t0) ? 0 : t0) + dt, str:`${bp}/${bt}${dp || dt ? ` ${sg(dp)}/${sg(dt)}` : ""}`, dir:Math.sign(dp + dt) };
   return { p:p0 + dp, t:t0 + dt, str:`${p0 + dp}/${t0 + dt}`, dir:Math.sign(dp + dt) };
 }
+/* The marks on a card (see .cmarks): icons for the common key terms and counters, and what each mark says */
+const ICONS = {
+  flying:"M2 13C5 5 11 3 18 3C16 6 14 7 12 8C14 8 15 8 16 8C14 11 11 12 8 12C9 13 10 13 11 13C8 16 5 16 2 13z", trample:"M4 3H8V9H12V3H16V11L10 18L4 11z", haste:"M11 1L4 11H9L7 19L16 8H11z",
+  hexproof:"M10 1L18 5.500V14.500L10 19L2 14.500V5.500zM10 5L5.500 7.500V12.500L10 15L14.500 12.500V7.500z", lifelink:"M10 18C3 12 2 9 2 6.500C2 2 8 2 10 6C12 2 18 2 18 6.500C18 9 17 12 10 18z",
+  deathtouch:"M10 2C5 2 3 5 3 9C3 12 5 13 6 14V17H14V14C15 13 17 12 17 9C17 5 15 2 10 2zM7 7A1.700 1.700 0 1 0 7 10.400A1.700 1.700 0 1 0 7 7zM13 7A1.700 1.700 0 1 0 13 10.400A1.700 1.700 0 1 0 13 7z",
+  vigilance:"M1 10C5 3 15 3 19 10C15 17 5 17 1 10zM10 6A4 4 0 1 0 10 14A4 4 0 1 0 10 6zM10 8.500A1.500 1.500 0 1 1 10 11.500A1.500 1.500 0 1 1 10 8.500z", "first strike":"M17 2L18 3L9 13L11 15L9.500 16.500L7.500 14.500L4 18L2 16L5.500 12.500L3.500 10.500L5 9L7 11z",
+  "double strike":"M2 2L5 2L18 15L15 18L12.500 15.500L14 14L2 5zM18 2V5L13 9L11 7L15 2zM7 11L9 13L7.500 15.500L5 18L2 15L6 14z", menace:"M2 3H18L15 17L12 8H8L5 17z", reach:"M10 1L16 8H12V19H8V8H4z",
+  indestructible:"M10 1L19 10L10 19L1 10zM10 5.500L5.500 10L10 14.500L14.500 10z", ward:"M10 1A9 9 0 1 0 10 19A9 9 0 1 0 10 1zM10 4A6 6 0 1 1 10 16A6 6 0 1 1 10 4zM10 7.500A2.500 2.500 0 1 0 10 12.500A2.500 2.500 0 1 0 10 7.500z",
+  defender:"M2 2H6V5H8V2H12V5H14V2H18V18H2z", flash:"M10 1L12 8L19 10L12 12L10 19L8 12L1 10L8 8z", protection:"M10 1L17 4V10C17 14 14 17 10 19z",
+  Loyalty:"M10 1L18 7V19H2V7z", Defense:"M2 2H6V5H8V2H12V5H14V2H18V18H2z", Shield:"M10 1L17 4V10C17 14 14 17 10 19C6 17 3 14 3 10V4z", Stun:"M10 1L12 8L19 10L12 12L10 19L8 12L1 10L8 8z", Charge:"M11 1L4 11H9L7 19L16 8H11z",
+  Lore:"M2 3H9L10 4L11 3H18V17H11L10 18L9 17H2z", Time:"M3 1H17V4L12 10L17 16V19H3V16L8 10L3 4z", Oil:"M10 1C14 7 16 10 16 13A6 6 0 0 1 4 13C4 10 6 7 10 1z" };
+const markSvg = d => `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`;
+const kwIcon = n => { const k = norm(n); for (const [w, d] of Object.entries(ICONS)) if (w === w.toLowerCase() && (k === w || k.startsWith(w + " "))) return d; return ""; };
+const ctrIcon = k => (Object.hasOwn(ICONS, k) && ICONS[k]) || kwIcon(k);  // (a flying counter has the key term's icon)
+const ctrMarks = cs => cs.map(([k, v]) => PT_CTRS[k] && v > 0
+  ? { box:"ctrs", cls:k[0] === "-" ? "minus" : "plus", text:k.replace(/1/g, v), says:`${v} ${k} counter${v === 1 ? "" : "s"}`, title:`${v} ${k} counter${v === 1 ? "" : "s"}` }
+  : { box:"ctrs", cls:k === "Loyalty" || k === "Defense" ? "loy" : "", icon:ctrIcon(k), text:ctrIcon(k) ? `${v}` : `${v} ${k.slice(0, 3)}`, name:k, says:`${v} counter${v === 1 ? "" : "s"}`, title:`${v} ${k} counter${v === 1 ? "" : "s"}` });
+// (one mark for all the lasting buffs together and one for this turn's; each is listed by itself on the enlarged card)
+const buffParts = bu => bu.map(t => /^([+-]\d+)\/([+-]\d+)\s*(.*)$/.exec(t)).filter(Boolean).map(m => ({ p:+m[1], t:+m[2], from:m[3], eot:m[3] === "this turn" }));
+const buffMarks = bu => [false, true].flatMap(eot => { const l = buffParts(bu).filter(b => b.eot === eot); if (!l.length) return [];
+  const p = l.reduce((n, b) => n + b.p, 0), t = l.reduce((n, b) => n + b.t, 0); return [{ box:"buffs", cls:eot ? "eot" : "", text:`${sgn(p)}/${sgn(t)}`, title:`Not counters:\n${l.map(b => `${sgn(b.p)}/${sgn(b.t)} ${b.from}`).join("\n")}` }]; });
+function markEl(m){ const e = el("span", { className:m.cls, title:m.title }); if (m.icon) e.innerHTML = markSvg(m.icon); e.append(m.text); return e; }
+// Every mark in words, for the top of the list beside the enlarged card
+function markRows(ce){
+  const iid = ce.dataset?.iid, own = iid && findCard(iid), c = own?.z === "bf" ? own.c : ce.closest?.(".obf") ? findPub(iid) : null; if (!c) return null;
+  const mine = own?.z === "bf", k = cards.get(c.id), f = k?.card_faces?.[c.face || 0] || k, printed = c.fd || f?.power == null ? "" : `${f.power}/${f.toughness}`, pt = mine ? showPt(c)?.str : c.pt;
+  const rows = [], row = (color, a, b) => rows.push(el("b", { textContent:a, style:`--c:${color}` }), el("span", { textContent:b }));
+  for (const m of ctrMarks(Object.entries(c.ctr || {}).filter(([, v]) => v))) row(m.cls === "plus" ? "var(--brass)" : m.cls === "minus" ? "#ff7db3" : m.cls ? "#b3a3ff" : "#7fd4ff", m.name || m.text, m.says);
+  for (const b of buffParts(mine ? buffList(c) : c.bu || [])) row("#7fd4ff", `${sgn(b.p)}/${sgn(b.t)}`, b.eot ? "until end of turn" : b.from === "while it's out" ? b.from : `from ${b.from}`);
+  for (const x of [...cleanKw(c.kw), ...(mine ? kwGrants(c) : [])]) row("#b3a3ff", x.n, x.eot ? "until end of turn" : x.g ? `from ${x.g}` : "given on the table");
+  if (!rows.length) return null;
+  return el("div", { className:"now" }, pt ? el("h4", {}, `Now ${pt} `, printed && printed !== pt ? el("small", { textContent:`(printed ${printed})` }) : null) : null, ...rows);
+}
 const showPt = c => { const pt = ptOf(c); return pt && (isCreature(c) || pt.dir || c.mod || c.eot || c.base) ? pt : null; };
 function cardEl(c, { mine = false, zone = "", small = false, cz = false } = {}){
   const e = el("div", { className:"card" + (c.tapped ? " tapped" : "") + (c.fd ? " fd" : "") + (mine ? " mine" : "") });
@@ -3081,16 +3127,20 @@ function cardEl(c, { mine = false, zone = "", small = false, cz = false } = {}){
   if (!c.fd && (c.fin === "f" || c.fin === "e")) { e.classList.add("foil"); if (c.fin === "e") e.classList.add("etched"); e.append(el("i", { className:"sheen", ariaHidden:"true" })); }
   const cs = Object.entries(c.ctr || {}).filter(([, v]) => v);
   // (a power/toughness counter shows as what it adds up to: three +1/+0 counters read "+3/+0")
-  if (cs.length) e.append(el("div", { className:"ctrs" }, ...cs.map(([k, v]) => el("span", { textContent:PT_CTRS[k] && v > 0 ? k.replace(/1/g, v) : `${v} ${k}` }))));
-  // (buffs that aren't counters, on their own: from a card that's out, lasting, or until end of turn)
-  const bu = Array.isArray(c.bu) ? c.bu : zone === "bf" && mine ? buffList(c) : [];
-  if (bu.length) e.append(el("div", { className:"buffs", title:`Not counters:\n${bu.join("\n")}` }, ...bu.slice(0, 3).map(t => el("span", { textContent:t }))));
+  // (buffs that aren't counters: from a card that's out or lasting, and until end of turn)
+  const bu = Array.isArray(c.bu) ? c.bu : zone === "bf" && mine ? buffList(c) : [], mk = [...ctrMarks(cs), ...buffMarks(bu)];
+  if (mk.length) {
+    const room = mk.length > 3 ? 2 : 3, box = cls => { const l = mk.slice(0, room).filter(m => m.box === cls); return l.length ? el("div", { className:cls }, ...l.map(m => markEl(m))) : null; };
+    e.append(el("div", { className:"cmarks" }, box("ctrs"), box("buffs"), mk.length > 3 ? el("span", { textContent:"\u2022\u2022\u2022", title:mk.slice(2).map(m => m.title).join("\n") }) : null));
+  }
   if (c.tok) e.append(el("span", { className:"tok", textContent:"token" }));
   const kwl = [...cleanKw(c.kw), ...(zone === "bf" && mine && !c.kw?.some(x => x.g) ? kwGrants(c) : [])];
-  // (each key term shows what it means when you point at it)
+  // (each key term shows what it means when you point at it; as many as fit above its mana marks)
+  const kwMax = c.mana?.length ? 3 : 4, kwFit = kwl.length > kwMax ? kwMax - 1 : kwMax;
   if (kwl.length) e.append(el("div", { className:"kwtags" },
-    ...kwl.slice(0, 4).map(x => el("span", { className:x.eot ? "eot" : "", textContent:x.n, title:`${x.n}${x.eot ? " (until end of turn)" : ""}${x.g ? ` (from ${x.g})` : ""}: ${termDef(x.n) || "a key term given on the table."}` })),
-    ...(kwl.length > 4 ? [el("span", { textContent:`+${kwl.length - 4}`, title:kwl.slice(4).map(x => `${x.n}: ${termDef(x.n) || ""}`).join("\n") })] : [])));
+    ...kwl.slice(0, kwFit).map(x => { const ic = kwIcon(x.n), t = el("span", { className:x.eot ? "eot" : "", title:`${x.n}${x.eot ? " (until end of turn)" : ""}${x.g ? ` (from ${x.g})` : ""}: ${termDef(x.n) || "a key term given on the table."}` });
+      if (ic) t.innerHTML = markSvg(ic); else t.dataset.ab = x.n.slice(0, 3); t.append(el("i", { textContent:x.n })); return t; }),
+    ...(kwl.length > kwFit ? [el("span", { textContent:`+${kwl.length - kwFit}`, title:kwl.slice(kwFit).map(x => `${x.n}: ${termDef(x.n) || ""}`).join("\n") })] : [])));
   const mt = (c.mana || []).filter(k => COLORS.includes(k));
   if (mt.length && !c.fd) e.append(el("div", { className:"manatags", title:`Can make ${mt.map(k => MANA_NAME[k]).join(", ")} mana${mine ? " (click to tap it)" : ""}` },
     ...mt.map(k => { const t = el("img", { className:"mtag", src:`https://svgs.scryfall.io/card-symbols/${k}.svg`, alt:k }); t.dataset.mana = k; return t; })));
@@ -3282,7 +3332,7 @@ function glide(before){
     else if (a.zone === "bf" && b.zone === "bf" && b.seat !== a.seat) sfx("give");
     // (turned face up or down, or to its other face: it flips; counters or power/toughness changed: they pop)
     if (b.img && a.img !== b.img && b.zone === "bf" && a.zone === "bf") e.animate([{ rotate:"y 90deg" }, { rotate:"y 0deg" }], { duration:300, easing:"ease-out" });
-    if (b.ctr !== undefined && a.ctr && a.ctr !== b.ctr) bumpEl(e.querySelector(".ctrs"));
+    if (b.ctr !== undefined && a.zone === "bf" && b.zone === "bf" && a.ctr !== b.ctr && e.querySelector(".ctrs")) bumpEl(e.querySelector(".ctrs"));
     if (b.pt !== undefined && a.pt && b.pt && a.pt !== b.pt) bumpEl(e.querySelector(".pt"));
     const dx = b.x - a.x, dy = b.y - a.y, s = b.w / (a.w || 1);
     if (Math.hypot(dx, dy) < 2 && Math.abs(s - 1) < .02) continue;
@@ -4154,13 +4204,13 @@ document.addEventListener("pointerover", e => {
 function popOut(ce, src, back = "", terms = []){
   const pop = $("#pop"), img = $("#popImg"), img2 = $("#popImg2"), tl = $("#popTerms"), r = ce.getBoundingClientRect();
   // (a double-faced card: both faces side by side, a little smaller each; key terms in a column beside them)
-  const tw = terms.length ? 238 : 0;
+  const now = markRows(ce), tw = terms.length || now ? 238 : 0;
   const one = back ? Math.min(300, (innerWidth - 40 - tw) / 2 * 0.9) : Math.min(340, (innerWidth - tw) * 0.42), w = (back ? one * 2 + 8 : one) + tw, h = one * 88 / 63;
   if (r.width >= one * 0.9) { hidePop(); return; }  // (already big)
   if (img.getAttribute("src") !== src) img.src = src;
   img.style.width = img2.style.width = `${one}px`; img.style.flex = img2.style.flex = "none";
   img2.classList.toggle("hidden", !back); if (back && img2.getAttribute("src") !== back) img2.src = back;
-  tl.classList.toggle("hidden", !terms.length); tl.replaceChildren(...terms.map(t => el("div", {}, el("b", { textContent:t.name }), el("p", { textContent:t.def }))));
+  tl.classList.toggle("hidden", !tw); tl.replaceChildren(...(now ? [now] : []), ...terms.map(t => el("div", {}, el("b", { textContent:t.name }), el("p", { textContent:t.def }))));
   let x = r.right + 12; if (x + w > innerWidth - 8) x = r.left - w - 12; if (x < 8) x = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8);
   const y = clamp(r.top + r.height / 2 - h / 2, 8, Math.max(8, innerHeight - h - 8));
   pop.style.width = w + "px"; pop.style.left = x + "px"; pop.style.top = y + "px";
