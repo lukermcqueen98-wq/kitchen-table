@@ -34,6 +34,13 @@ test("three players: open seats fill as people sit down, your wide mat reaches t
   const c = a.locator(`#bf .card[data-iid="${ids[0]}"]`), box = await c.boundingBox(), to = { x:mat.x + mat.width * .6, y:mat.y + mat.height * .45 };
   await a.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await a.mouse.down(); await a.mouse.move(to.x, to.y, { steps:8 }); await a.keyboard.down("Alt"); await a.mouse.up(); await a.keyboard.up("Alt"); await a.waitForTimeout(700);
   const now = await c.boundingBox(); expect(Math.hypot(now.x + now.width / 2 - to.x, now.y + now.height / 2 - to.y)).toBeLessThan(12);
+  // Whose turn: the light runs round that player's mat on every screen, gold on their own, their color on the others'
+  const seat = await a.evaluate(() => ktPlay.table.turnSeat);
+  for (const [i, p] of ps.entries()) {
+    const f = i + 1 === seat ? "#myFrame" : `.opp[data-seat="${seat}"] .oframe`;
+    await expect.poll(() => p.evaluate(f => { const [x, y] = ["#turnOrbit", f].map(q => document.querySelector(q).getBoundingClientRect()); return Math.max(...["left", "top", "width", "height"].map(k => Math.abs(x[k] - y[k]))); }, f)).toBeLessThan(2);
+    const gold = await p.evaluate(() => getComputedStyle(document.querySelector("#turnOrbit rect:nth-child(4)")).stroke === "rgb(255, 207, 90)"); expect(gold).toBe(i + 1 === seat);
+  }
   // On your turn, every attack box can be clicked: none is under the middle box
   const turn = await a.evaluate(() => ktPlay.table.turnSeat), me = ps[turn - 1];
   await me.locator("#attackBtn").click(); await expect(me.locator("#atkBar .atkdrop")).toHaveCount(2); await me.waitForTimeout(500);

@@ -190,19 +190,21 @@ main#play.lt :is(#bf,.obf) .card.attacking{animation:atkGlow 1.3s ease-in-out va
 #atkBar.mid .atkgo .sum,#atkBar.mid .atkgo .sum b{white-space:normal;overflow:visible;line-height:1.25}
 main#play.lt #actsRow>*{animation:popIn .3s cubic-bezier(.2,.8,.3,1)}
 #menu:not(.hidden){animation:dropIn .16s ease-out}
-/* (whose turn it is: one gold ring that glides from mat to mat, and one in the box in the middle) */
-#turnSparks{transition:left .65s cubic-bezier(.6,0,.2,1),top .65s cubic-bezier(.6,0,.2,1),width .65s cubic-bezier(.6,0,.2,1),height .65s cubic-bezier(.6,0,.2,1)}
-#turnSparks::before{content:"";position:absolute;inset:3px;border:3px solid var(--brass);animation:turnBreath 4s ease-in-out infinite alternate}
-@keyframes turnBreath{from{box-shadow:inset 0 0 26px rgba(255,207,90,.28)}to{box-shadow:inset 0 0 58px rgba(255,207,90,.55)}}
-#hubGlow{position:absolute;z-index:1;pointer-events:none;box-shadow:0 0 0 2px var(--brass),0 0 16px rgba(255,207,90,.45);transition:left .65s cubic-bezier(.6,0,.2,1),top .65s cubic-bezier(.6,0,.2,1),width .65s cubic-bezier(.6,0,.2,1),height .65s cubic-bezier(.6,0,.2,1)}
+/* (whose turn it is: Orbit. A light runs round the edge of their mat, trailing violet like the ring in the logo; gold on
+   your turn, their color on theirs (--tc). One ring for the table: it glides from mat to mat, and another marks their
+   place in the box in the middle.) */
+#turnOrbit{position:absolute;left:0;top:0;z-index:5;pointer-events:none;display:none;transition:left .65s cubic-bezier(.6,0,.2,1),top .65s cubic-bezier(.6,0,.2,1),width .65s cubic-bezier(.6,0,.2,1),height .65s cubic-bezier(.6,0,.2,1)}
+#turnOrbit.on{display:block}
+#turnOrbit::before{content:"";position:absolute;inset:0;border:2px solid color-mix(in srgb,var(--tc) 60%,transparent);box-shadow:inset 0 0 54px rgba(120,90,255,.5),inset 0 0 18px color-mix(in srgb,var(--tc) 30%,transparent);animation:orbitBreath 5s ease-in-out infinite alternate}
+@keyframes orbitBreath{from{opacity:.7}to{opacity:1}}
+#turnOrbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(143,123,255,.9))}
+#turnOrbit rect{fill:none;stroke-width:4;x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px);stroke-dasharray:var(--l) calc(100 - var(--l));animation:orbit 8s linear infinite}
+@keyframes orbit{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:calc(var(--l) - 100)}}
+#hubGlow{position:absolute;z-index:1;pointer-events:none;box-shadow:0 0 0 2px var(--tc),0 0 18px color-mix(in srgb,var(--tc) 40%,transparent),inset 0 0 20px rgba(120,90,255,.4);transition:left .65s cubic-bezier(.6,0,.2,1),top .65s cubic-bezier(.6,0,.2,1),width .65s cubic-bezier(.6,0,.2,1),height .65s cubic-bezier(.6,0,.2,1),box-shadow .65s}
 #hubGlow.hidden,body.nomotion #hubGlow{display:none}
-#turnSparks{position:absolute;left:0;top:0;z-index:5;pointer-events:none;display:none}
-#turnSparks.on{display:block}
-#turnSparks .ring{position:absolute;inset:0}
-#turnSparks i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;opacity:0;
-  background:radial-gradient(circle,#fffbe8 0,#ffd770 45%,rgba(255,207,90,0) 75%);box-shadow:0 0 10px 2px rgba(255,207,90,.55);animation:spark var(--d) ease-out var(--t) infinite}
-@keyframes spark{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--ox),var(--oy)) scale(1.1);opacity:0}}
-body.nomotion #turnSparks{display:none}
+body.nomotion #turnOrbit rect{display:none}
+body.nomotion #turnOrbit::before{animation:none;opacity:1}
+body.nomotion #turnOrbit{transition:none}
 /* The pointer: a dark stone arrowhead carved with blue runes (the runes burn gold over anything you can click or drag); text boxes keep the usual
    text cursor, and targeting keeps its crosshair */
 html{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='sl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235a5370'/%3E%3Cstop offset='1' stop-color='%231e1a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2L25 10.5L15.2 15.2L10.5 25Z' fill='url(%23sl)' stroke='%231a1030' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2Z' fill='%23fff' opacity='.12'/%3E%3Cg stroke='%237ef0ff' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6'/%3E%3Cpath d='M14 10.6L17.4 11.8L15.4 13.6'/%3E%3Cpath d='M10.6 14.2L11.8 17.6L13.4 15.6'/%3E%3C/g%3E%3Cg stroke='%237ef0ff' stroke-width='3' stroke-linecap='round' fill='none' opacity='.25'%3E%3Cpath d='M7.5 7.5L12.5 12.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, auto;--cur-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='gl'%3E%3Cstop offset='0' stop-color='%23fff6c8' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%23ffcf5a' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23ffcf5a' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='sl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235a5370'/%3E%3Cstop offset='1' stop-color='%231e1a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='11' cy='11' r='10' fill='url(%23gl)'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2L10.5 25Z' fill='url(%23sl)' stroke='%231a1030' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2Z' fill='%23fff' opacity='.12'/%3E%3Cg stroke='%23ffd66b' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6'/%3E%3Cpath d='M14 10.6L17.4 11.8L15.4 13.6'/%3E%3Cpath d='M10.6 14.2L11.8 17.6L13.4 15.6'/%3E%3C/g%3E%3Cg stroke='%23ffd66b' stroke-width='3' stroke-linecap='round' fill='none' opacity='.25'%3E%3Cpath d='M7.5 7.5L12.5 12.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, pointer}
@@ -277,7 +279,6 @@ header .grp.mid{flex:1;justify-content:center;gap:10px}
 #turnInfo{font-weight:700;border-radius:0;padding:3px 12px;border:1px solid var(--felt-edge);white-space:nowrap}
 #turnInfo.mine{background:var(--brass);color:#241602;border-color:var(--brass);font-size:16px;letter-spacing:.02em;box-shadow:0 0 0 4px rgba(255,207,90,.25);animation:myturn 2.4s ease-in-out infinite}
 @keyframes myturn{50%{box-shadow:0 0 0 7px rgba(255,207,90,.12)}}
-body.myturn #me{border-color:var(--brass);box-shadow:0 0 0 3px var(--brass),0 0 28px rgba(255,207,90,.35)}
 body.myturn #nextTurn{font-weight:700}
 #turnSplash{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;font:700 54px/1 var(--serif);color:#241602;background:var(--brass);padding:18px 40px;border-radius:0;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:splash 1.8s ease-out forwards}
 @keyframes splash{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
@@ -286,9 +287,10 @@ main#play{display:flex;flex-direction:column;min-height:0;min-width:0}
 #opps{display:grid;gap:8px;padding:8px 8px 0;grid-auto-flow:column;grid-auto-columns:1fr;flex:0 0 38%;min-height:0}
 .opp{border:1px solid var(--felt-edge);border-radius:0;display:flex;flex-direction:column;min-height:0;background:rgba(0,0,0,.15);overflow:hidden}
 .opp.turn,.me.turn{border-color:var(--brass);box-shadow:0 0 0 3px rgba(255,207,90,.22)}
-/* (watching, or on a small screen: each player's area is tinted and outlined in their color too, gold inside it on their turn) */
+/* (watching, or on a small screen: each player's area is tinted and outlined in their color too, lit in violet on their turn, yours in gold) */
 main#play:not(.lt) :is(.opp,#me){border:2px solid var(--pc,var(--felt-edge));background:color-mix(in srgb,var(--pc,#888) 9%,#07060d)}
-main#play:not(.lt) :is(.opp,#me).turn{box-shadow:inset 0 0 0 2px var(--brass),inset 0 0 24px rgba(255,207,90,.25)}
+main#play:not(.lt) :is(.opp,#me).turn{--tl:var(--pc);border-color:var(--tl);box-shadow:0 0 0 1px var(--tl),0 0 20px color-mix(in srgb,var(--tl) 45%,transparent),inset 0 0 44px rgba(120,90,255,.5)}
+main#play:not(.lt) #me.turn{--tl:var(--brass)}
 .ohead{display:flex;align-items:center;gap:8px;padding:4px 8px;font-size:13px;border-bottom:1px solid var(--felt-edge);flex-wrap:wrap}
 .pip{display:inline-block;width:10px;height:10px;border-radius:50%}
 .oname{font-weight:600}
@@ -750,7 +752,7 @@ body.nomotion #peekBtn{animation:none}
   /* (each mat outlined in its player's color, always, inside its edge, over a playmat; whose turn it is adds a gold line and glow inside that) */
   main#play.lt .oframe,main#play.lt #myFrame{position:absolute;inset:0;display:block;isolation:isolate;overflow:hidden;border-radius:0;outline:0;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--pc,#888) 17%,#0a0912),#07060d 120%)}
   main#play.lt .oframe::after,main#play.lt #myFrame::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border:3px solid var(--pc,#888)}
-  body.nomotion main#play.lt .opp.turn .oframe::after,body.nomotion main#play.lt #me.turn #myFrame::after{box-shadow:inset 0 0 0 3px var(--brass),inset 0 0 34px rgba(255,207,90,.4)}
+
   /* (sitting down: the mat opens out from the middle of the table over the void) */
   main#play.lt .oframe.sit,main#play.lt #myFrame.sit{animation:sitDown 1.1s cubic-bezier(.2,.8,.2,1) var(--sd,0s) both;--ox:100%;--oy:0%}
   main#play.lt [data-fy="1"] .oframe.sit{--oy:100%} main#play.lt [data-fx="1"] .oframe.sit{--ox:0%}
@@ -801,13 +803,13 @@ body.nomotion #peekBtn{animation:none}
   main#play.lt2 #side{grid-template-areas:"TL TR" "acts acts" "me me"}
   main#play.lt #side>:empty:not(#hubGlow){display:none}
   .hubcell{min-width:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:4px 9px;border-radius:0;background:rgba(255,255,255,.04);border-top:3px solid var(--pc,#888);overflow:hidden}
-  body.nomotion .hubcell.turn{box-shadow:0 0 0 2px var(--brass)}
+  body.nomotion .hubcell.turn{box-shadow:0 0 0 2px var(--tc,var(--brass))}
   .hubcell.is-out{opacity:.5}
   .hubcell.open{align-items:center;justify-content:center;color:#6d6788;font-size:12px;--pc:#2c2845}
   #hubMe{grid-area:me}
   .hubcell .htop{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;white-space:nowrap;min-width:0}
   .hubcell .htop b{color:var(--pc);filter:brightness(1.3);overflow:hidden;text-overflow:ellipsis}
-  .hubcell .htop .hturn{color:var(--brass)} .hubcell .htop .hpoison{margin-left:auto;color:#9be08f}
+  .hubcell .htop .hturn{color:color-mix(in srgb,var(--tc,var(--brass)) 75%,#fff)} .hubcell .htop .hpoison{margin-left:auto;color:#9be08f}
   .hubcell .hlife{font:700 26px/1 var(--serif)}
   .hubcell .hchips{display:flex;gap:4px;height:20px;overflow:hidden;font-size:12px}
   .hubcell .hchip{display:inline-flex;align-items:center;gap:4px;height:20px;box-sizing:border-box;padding:0 6px 0 2px;border:0;border-radius:0;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-weight:700}
@@ -1163,7 +1165,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#8f7bff}
     <div id="opps"></div>
     <!-- (gold sparks coming off the border of the mat of the player whose turn it is; they stay
          close to the edge, so they never cover a card) -->
-    <div id="turnSparks" aria-hidden="true"><div class="ring"></div></div>
+    <div id="turnOrbit" aria-hidden="true"><svg><rect pathLength="100" style="--l:36;stroke:rgba(90,69,216,.55)"/><rect pathLength="100" style="--l:27;stroke:rgba(110,88,235,.7)"/><rect pathLength="100" style="--l:18;stroke:#a693ff"/><rect pathLength="100" style="--l:9;stroke:var(--tc)"/><rect pathLength="100" style="--l:2.5;stroke:#fff"/></svg></div>
     <div id="hub" aria-label="Turn order"></div>
     <div id="combatBar" class="hidden"><span id="combatNote" class="chip"></span></div>
     <div id="netBar" class="hidden" role="alert"></div>
@@ -3210,7 +3212,7 @@ function render(){
   if (me.searching && $("#modal").classList.contains("hidden")) { me.searching = false; setTimeout(changed); }  // (no search open: a reload mid-search, say)
   $("#libPile")?.classList.toggle("searching", !me.watch && !!me.searching);
   for (const o of document.querySelectorAll(".opp")) o.querySelector(".p-lib")?.classList.toggle("searching", !!players[+o.dataset.seat]?.searching);
-  renderCombat(); renderTurn(); relinkLog(); applyMats(); sizeBoards(); if (matsWas && layWas !== layoutN()) growMats(matsWas); requestAnimationFrame(placeSparks);
+  renderCombat(); renderTurn(); relinkLog(); applyMats(); sizeBoards(); if (matsWas && layWas !== layoutN()) growMats(matsWas); requestAnimationFrame(placeOrbit);
   const w = Object.values(watchers); $("#watchers").textContent = w.length ? `Watching: ${w.join(", ")}` : "";
   requestAnimationFrame(drawArrows);
   if (before) { glide(before); bumpNums(numsWas); setTimeout(() => requestAnimationFrame(drawArrows), 560); } bumpLife(lifeWas);  // (arrows again once the cards have settled)
@@ -5156,36 +5158,26 @@ function growMats(was){
     f.animate([{ clipPath:from }, { clipPath:"inset(0px)" }], opt); f.animate([{ inset:io.map(v => `${v}px`).join(" ") }, { inset:"0px" }], { ...opt, pseudoElement:"::after" });
   }
 }
-function placeSides(){ placeAtkBar(); placeDefend(); placeSparks(); }
+function placeSides(){ placeAtkBar(); placeDefend(); placeOrbit(); }
 // The sparks: around the border of the mat of the player whose turn it is, each drifting in off its edge
-function makeSparks(ring, wide){
-  const out = [], n = 84, long = wide ? "tb" : "lr";
-  for (let k = 0; k < n; k++) {
-    // (more along the long edges: about two thirds of them)
-    const side = Math.random() < 0.66 ? long[k % 2] : (wide ? "lr" : "tb")[k % 2], at = (Math.random() * 100).toFixed(1), far = 6 + Math.random() * 20, drift = (Math.random() - 0.5) * 18;
-    const pos = side === "t" ? `left:${at}%;top:0` : side === "b" ? `left:${at}%;top:100%` : side === "l" ? `left:0;top:${at}%` : `left:100%;top:${at}%`;
-    const [ox, oy] = side === "t" ? [drift, far] : side === "b" ? [drift, -far] : side === "l" ? [far, drift] : [-far, drift];
-    out.push(`<i style="${pos};--s:${(3.5 + Math.random() * 5.5).toFixed(1)}px;--d:${(1.4 + Math.random() * 1.8).toFixed(2)}s;--t:-${(Math.random() * 3.2).toFixed(2)}s;--ox:${ox.toFixed(0)}px;--oy:${oy.toFixed(0)}px"></i>`);
-  }
-  ring.innerHTML = out.join("");
-}
 function placeHubGlow(){
   const side = $("#side"), c = $("#play").classList.contains("lt") ? side.querySelector(".hubcell.turn") : null; let g = $("#hubGlow");
   if (!c) { g?.classList.add("hidden"); return; }
   if (!g) side.append(g = el("div", { id:"hubGlow", ariaHidden:"true" })); g.classList.remove("hidden");
   Object.assign(g.style, { left:`${c.offsetLeft}px`, top:`${c.offsetTop}px`, width:`${c.offsetWidth}px`, height:`${c.offsetHeight}px` });
 }
-function placeSparks(){
+const turnColor = s => s === mySeat && !me?.watch ? "#ffcf5a" : SEAT_HEX[s - 1] || "#8f7bff";
+function placeOrbit(){
+  const s = table.started && table.turnSeat; if (s) $("#play").style.setProperty("--tc", turnColor(s));
   placeHubGlow();
-  const box = $("#turnSparks"); if (!box) return;
-  const s = table.started && table.turnSeat, lt = $("#play").classList.contains("lt") && !$("#play").closest(".hidden");
+  const box = $("#turnOrbit"); if (!box) return;
+  const lt = $("#play").classList.contains("lt") && !$("#play").closest(".hidden");
   const frame = !s ? null : s === mySeat ? (me.watch ? null : $("#myFrame")) : document.querySelector(`.opp[data-seat="${s}"] .oframe`);
   const r = frame?.getBoundingClientRect();
-  if (!lt || !r?.width || !motionOK()) { box.classList.remove("on"); return; }
+  if (!lt || !r?.width) { box.classList.remove("on"); return; }
   box.classList.add("on");
-  const o = (box.offsetParent || document.body).getBoundingClientRect(), wide = r.width >= r.height;
+  const o = (box.offsetParent || document.body).getBoundingClientRect();
   Object.assign(box.style, { left:`${r.left - o.left}px`, top:`${r.top - o.top}px`, width:`${r.width}px`, height:`${r.height}px` });
-  if (box.dataset.shape !== String(wide)) { box.dataset.shape = String(wide); makeSparks(box.querySelector(".ring"), wide); }
 }
 /* Being attacked, by hand: a notice over the attacker's mat with their attackers shown big, until you put it away (Hide
    makes it a small bar on their mat, to see the whole mat). Nothing is worked out

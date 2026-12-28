@@ -114,9 +114,16 @@ export async function dragTo(page, from, to){
   // (the table redraws often: measure again if an element was just replaced)
   const box = async l => { for (let i = 0; i < 40; i++) { const r = await l.boundingBox().catch(() => null); if (r) return r; await page.waitForTimeout(50); } throw new Error("dragTo: element not visible"); };
   await from.evaluate(e => Promise.all(e.getAnimations().filter(x => x.effect.getTiming().iterations !== Infinity).map(x => x.finished.catch(() => {})))).catch(() => {});  // (a card still gliding into place; an attacker's glow never ends)
-  const a = await box(from);
+  // (press only once it's still and on top: a hand still sliding away, or a redraw's glide, would take the press instead)
+  let a = await box(from);
+  for (let i = 0, last = ""; i < 60; i++) {
+    const top = await from.evaluate(e => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (e.contains(h) || h.contains(e)); }).catch(() => false);
+    a = await box(from); const now = [a.x, a.y, a.width, a.height].map(Math.round).join();
+    if (top && now === last) break; last = now; await page.waitForTimeout(50);
+  }
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
   await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2 + 20, { steps:3 });
+  if (!await page.locator(".card.ghost").count()) throw new Error("dragTo: the press didn't pick the card up");
   // (where the target is now: the table can redraw mid-drag, and boxes placed by it, like the attack bar, can shift)
   const b2 = await box(to);
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2, { steps:6 });
