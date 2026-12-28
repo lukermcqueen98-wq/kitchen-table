@@ -17,8 +17,8 @@ test("three players: open seats fill as people sit down, your wide mat reaches t
   for (const p of ps) { await expect(p.locator(".opp")).toHaveCount(2, { timeout:30000 }); await expect(p.locator(".oppwait")).toHaveCount(1); }
   await a.click("#hubStart"); await a.locator(".modal").getByRole("button", { name:"Start the game", exact:true }).click();
   for (const p of ps) { await p.locator(".modal").getByRole("button", { name:"Keep", exact:true }).click(); await expect(p.locator(".oppwait")).toHaveCount(0); }
-  // Three cards along Luke's wide mat, the last near its far end
-  const ids = await a.evaluate(() => { const c = ktPlay.me.zones.hand.slice(0, 3).map(c => c.iid); c.forEach(i => ktPlay.move(i, "bf")); ktPlay.me.zones.bf.forEach((c, i) => { c.x = [.05, .8, 1.5][i]; c.y = [.62, .62, .62][i]; }); ktPlay.changed(); return ktPlay.me.zones.bf.map(c => c.iid); });
+  // Three creatures (basic lands would stack into one) along Luke's wide mat, the last near its far end
+  const ids = await a.evaluate(() => { const z = ktPlay.me.zones, c = [...z.hand, ...z.lib].filter(c => ktPlay.cards.get(c.id)?.name === "Gamma Card").slice(0, 3).map(c => c.iid); c.forEach(i => ktPlay.move(i, "bf")); ktPlay.me.zones.bf.forEach((c, i) => { c.x = [.05, .8, 1.5][i]; c.y = [.62, .62, .62][i]; }); ktPlay.changed(); return ktPlay.me.zones.bf.map(c => c.iid); });
   const xs = (p, ids) => p.evaluate(ids => ids.map(i => { const r = document.querySelector(`.card[data-iid="${i}"]`)?.getBoundingClientRect(); return r ? [r.left, r.right, r.top, r.bottom] : null; }), ids);
   await expect.poll(async () => (await xs(b, ids)).every(Boolean), { timeout:15000 }).toBe(true); await b.waitForTimeout(900);
   const mine = await xs(a, ids), mat = await a.locator("#bf").boundingBox();

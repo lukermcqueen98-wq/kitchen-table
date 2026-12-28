@@ -79,7 +79,7 @@ body.nomotion .lobbybg i{translate:0 -60vh}
 .lsteps .done b{background:#8ef0b4;color:#052414;border-color:#8ef0b4}
 .lgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
 @media (max-width:900px){.lgrid{grid-template-columns:1fr}}
-.lstep{display:none;background:rgba(10,9,18,.82);border:1px solid rgba(176,140,255,.25);border-radius:0;padding:clamp(18px,2.4vw,28px)}
+.lstep{display:none;background:rgba(10,9,18,.82);border:1px solid #3a3558;border-radius:0;padding:clamp(18px,2.4vw,28px)}
 .lstep.now{display:block}
 .lstep h2{margin:0 0 16px;font:700 24px var(--serif)}
 .lnav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
@@ -94,7 +94,7 @@ body.nomotion .lobbybg i{translate:0 -60vh}
 .hostjoin #joinPick[aria-checked="true"]{background:#7cc4ff;color:#04182a}
 .lstep[data-step="2"]:not(.joining) .joinOnly{display:none}
 #roomIn{letter-spacing:.12em;font-weight:700;font-size:18px}
-.ready{background:rgba(10,9,18,.82);border:1px solid rgba(176,140,255,.22);border-radius:0;padding:20px;position:sticky;top:12px}
+.ready{background:rgba(10,9,18,.82);border:1px solid #3a3558;border-radius:0;padding:20px;position:sticky;top:12px}
 .ready h2{margin:0 0 10px;font:700 18px var(--serif)}
 .ready dl{margin:0 0 14px}
 .ready dt{font-size:12px;color:var(--muted);margin-top:10px}
@@ -103,12 +103,12 @@ body.nomotion .lobbybg i{translate:0 -60vh}
 .ready .bigbtn{width:100%}
 /* The deck gallery: your saved decks, each with its commander's art */
 .dgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:12px}
-.dtile{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:0;border:1px solid rgba(176,140,255,.25);background:rgba(10,9,18,.82);color:var(--parchment);text-align:left;transition:transform .15s,box-shadow .15s}
+.dtile{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:0;border:1px solid #3a3558;background:rgba(10,9,18,.82);color:var(--parchment);text-align:left;transition:transform .15s,box-shadow .15s}
 .dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.4)}
 .dtile.on{border:2px solid var(--brass);box-shadow:0 0 24px rgba(255,207,90,.25)}
 .dwrap{position:relative;display:flex}
 .dwrap .dtile{flex:1}
-.dwrap .artbtn{position:absolute;right:6px;top:6px;z-index:1;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(7,6,13,.82);color:var(--parchment);opacity:0;transition:opacity .15s}
+.dwrap .artbtn{position:absolute;right:6px;top:6px;z-index:1;font-size:11px;font-weight:700;padding:2px 8px;border-radius:0;border:1px solid rgba(255,255,255,.25);background:rgba(7,6,13,.82);color:var(--parchment);opacity:0;transition:opacity .15s}
 .dwrap:hover .artbtn,.dwrap .artbtn:focus-visible{opacity:1}
 @media (hover:none){.dwrap .artbtn{opacity:1}}
 .artgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:min(60vh,560px);overflow:auto;padding:2px}
@@ -240,7 +240,7 @@ body.nomotion :is(.pile,.opile).searching{animation:none}
 .peerptr{position:fixed;left:0;top:0;z-index:85;pointer-events:none;transition:translate .08s linear,opacity .25s;opacity:1}
 .peerptr.gone{opacity:0}
 .peerptr svg{position:relative;z-index:2;display:block;width:26px;height:26px;margin:-2px 0 0 -2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
-.peerptr .who{position:absolute;z-index:3;left:17px;top:19px;padding:1px 7px;border-radius:999px;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.peerptr .who{position:absolute;z-index:3;left:17px;top:19px;padding:1px 7px;border-radius:0;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .peerptr .pcard{position:absolute;z-index:1;left:-20px;top:-30px;width:var(--pw2,64px);aspect-ratio:63/88;border-radius:0;background:#1a1208 url(card-back.jpg) center/cover;box-shadow:0 12px 26px rgba(0,0,0,.6);rotate:-4deg;opacity:.92}
 body.nomotion :is(.oframe,#myFrame),body.nomotion :is(.oframe,#myFrame)::before,body.nomotion main#play.lt :is(#side,.waitmat>*,.card.attacking,#actsRow>*),body.nomotion :is(#menu,#turnInfo,header *){animation:none!important}
 header .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -258,12 +258,12 @@ header .grp.mid{flex:1;justify-content:center;gap:10px}
 .tmenu-pop .phases{display:block;padding:6px 10px 4px;border-top:1px solid var(--felt-edge);margin-top:4px;white-space:normal}
 .tmenu-pop .mhead{display:block;padding:4px 10px 6px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--felt-edge);margin-bottom:4px}
 /* Whose turn it is, with the clocks and Next turn, in one pill (gold on your turn) */
-.turnpill{display:flex;align-items:center;gap:10px;border:1px solid var(--felt-edge);border-radius:999px;padding:3px 3px 3px 14px;white-space:nowrap}
+.turnpill{display:flex;align-items:center;gap:10px;border:1px solid var(--felt-edge);border-radius:0;padding:3px 3px 3px 14px;white-space:nowrap}
 .turnpill #turnInfo,.turnpill #turnInfo.mine{border:0;padding:0;box-shadow:none;animation:none;background:none;color:inherit;font-size:15px}
 .turnpill.mine{background:var(--brass);border-color:var(--brass);color:#241602;box-shadow:0 0 0 4px rgba(255,207,90,.25),0 0 24px rgba(255,207,90,.35);animation:myturn 2.4s ease-in-out infinite}
-.turnpill.mine .clabel{color:rgba(27,22,8,.7)}
+.turnpill.mine .clabel{color:#cbb983}
 .turnpill.mine #nextTurn{background:#241602;color:var(--brass);border-color:#241602;font-weight:700}
-.turnpill #nextTurn{border-radius:999px}
+.turnpill #nextTurn{border-radius:0}
 .turnpill .clocks{display:flex;gap:10px;border:0;background:none;padding:0}
 .tlabel{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .clocks{display:flex;gap:10px;align-items:center;border:1px solid var(--felt-edge);border-radius:0;padding:2px 10px;background:rgba(0,0,0,.2)}
@@ -274,7 +274,7 @@ header .grp.mid{flex:1;justify-content:center;gap:10px}
 #turnClockBox.over b{color:var(--danger);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
 /* Whose turn: a big badge; on your turn it's gold, your board glows, and Next turn stands out */
-#turnInfo{font-weight:700;border-radius:999px;padding:3px 12px;border:1px solid var(--felt-edge);white-space:nowrap}
+#turnInfo{font-weight:700;border-radius:0;padding:3px 12px;border:1px solid var(--felt-edge);white-space:nowrap}
 #turnInfo.mine{background:var(--brass);color:#241602;border-color:var(--brass);font-size:16px;letter-spacing:.02em;box-shadow:0 0 0 4px rgba(255,207,90,.25);animation:myturn 2.4s ease-in-out infinite}
 @keyframes myturn{50%{box-shadow:0 0 0 7px rgba(255,207,90,.12)}}
 body.myturn #me{border-color:var(--brass);box-shadow:0 0 0 3px var(--brass),0 0 28px rgba(255,207,90,.35)}
@@ -347,7 +347,7 @@ main#play:not(.lt) :is(.opp,#me).turn{box-shadow:inset 0 0 0 2px var(--brass),in
 .card .marks{position:absolute;left:2px;right:2px;top:22%;display:flex;flex-direction:column;gap:2px;align-items:center;pointer-events:none}
 .card .marks span{font-size:9px;font-weight:700;background:rgba(224,118,92,.92);color:#fff;border-radius:0;padding:0 4px;white-space:nowrap}
 .card.landstack{box-shadow:4px -4px 0 -1px #120b22,5px -5px 0 0 var(--felt-edge),9px -9px 0 -1px #120b22,10px -10px 0 0 var(--felt-edge),0 1px 3px rgba(0,0,0,.6)}
-.card.landstack .stackn{position:absolute;right:-6px;top:-10px;min-width:26px;padding:1px 6px;border-radius:999px;background:var(--brass);color:#241602;font:700 13px/1.4 var(--sans);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);z-index:2}
+.card.landstack .stackn{position:absolute;right:-6px;top:-10px;min-width:26px;padding:1px 6px;border-radius:0;background:var(--brass);color:#241602;font:700 13px/1.4 var(--sans);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);z-index:2}
 .card.landstack .stackup{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:10px;font-weight:600;background:rgba(0,0,0,.72);margin:0 4px;border-radius:0;padding:1px 0}
 .card.landstack.tapped .stackn{transform:rotate(-90deg)}
 .card.landstack.tapped .stackup{left:50%;right:auto;top:50%;bottom:auto;margin:0;padding:1px 6px;white-space:nowrap;transform:translate(-50%,-50%) rotate(-90deg)}
@@ -361,7 +361,7 @@ main#play:not(.lt) :is(.opp,#me).turn{box-shadow:inset 0 0 0 2px var(--brass),in
 .dungeon .droom.here{border:2px solid #ffcf5a;background:rgba(255,207,90,.22);box-shadow:0 0 10px 2px rgba(255,207,90,.75);animation:ucHere 2s ease-in-out infinite}
 @keyframes ucHere{50%{box-shadow:0 0 4px 1px rgba(255,207,90,.45)}}
 body.nomotion .dungeon .droom.here{animation:none}
-.dungeon .dinit{position:absolute;left:50%;top:2%;translate:-50% 0;padding:0 6px;border-radius:999px;background:#ffcf5a;color:#241602;font:800 9px/15px var(--sans);white-space:nowrap}
+.dungeon .dinit{position:absolute;left:50%;top:2%;translate:-50% 0;padding:0 6px;border-radius:0;background:#ffcf5a;color:#241602;font:800 9px/15px var(--sans);white-space:nowrap}
 .dungeon .dfoot{position:absolute;left:4%;right:4%;bottom:1.5%;text-align:center;font:700 9px/14px var(--sans);color:#efe9ff;background:rgba(7,6,13,.82);border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dungeon .btn{position:absolute;right:-4px;bottom:-12px;padding:2px 10px;font-size:11px}
 .opiles .dungeon{width:150px}
@@ -403,7 +403,7 @@ body.nomotion .dungeon .droom.here{animation:none}
 .orderlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .orderlist li{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--felt-edge);border-radius:0}
 .orderlist li b{flex:1}
-#actsRow .btn{flex:none;height:34px;padding:0 18px;font-size:14px;border-radius:999px;white-space:nowrap}
+#actsRow .btn{flex:none;height:34px;padding:0 18px;font-size:14px;border-radius:0;white-space:nowrap}
 #actsRow .btn.primary{font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #actsRow #combatNote{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #actsRow #combatNote:empty{display:none}
@@ -412,10 +412,10 @@ body.nomotion .dungeon .droom.here{animation:none}
    nothing and pile every row onto one line; it never pushes the boards) */
   padding:3px 10px !important;border-radius:0 !important;font-size:12px;line-height:1;overflow:hidden}
 #deckInfo .bracket{margin-top:6px;line-height:1.4}
-#deckInfo .bk{display:inline-block;padding:1px 10px;border-radius:999px;background:#2a2142;border:1px solid var(--felt-edge)}
+#deckInfo .bk{display:inline-block;padding:1px 10px;border-radius:0;background:#141127;border:1px solid var(--felt-edge)}
 #deckInfo .bk.b1,#deckInfo .bk.b2{border-color:#5a9a52}
 #deckInfo .bk.b3{border-color:var(--brass)}
-#deckInfo .bk.b4{border-color:#ff9d6b}
+#deckInfo .bk.b4{border-color:#ff5fa2}
 #deckInfo .bk.b5{border-color:var(--danger);background:rgba(255,125,156,.15)}
 .badge.cmd{border-color:#ff7d9c;color:#ff7d9c;font-weight:700}
 .badge.cmd.danger{background:#ff7d9c;color:#2a0a14}
@@ -445,7 +445,7 @@ body.nomotion .dungeon .droom.here{animation:none}
 aside#panel{display:none;flex-direction:column;min-height:0;position:fixed;right:0;top:0;bottom:0;width:min(88vw,380px);z-index:60;background:var(--felt-deep);border-left:1px solid var(--felt-edge);box-shadow:-6px 0 24px rgba(0,0,0,.6)}
 body.panel-open aside#panel{display:flex}
 #panelClose{align-self:flex-end;margin:6px 8px 0}
-#logNew{margin-left:4px;background:var(--brass);color:#241602;border-radius:999px;padding:0 6px;font-size:11px;font-weight:700}
+#logNew{margin-left:4px;background:var(--brass);color:#241602;border-radius:0;padding:0 6px;font-size:11px;font-weight:700}
 /* What just happened, while the log is closed: the newest lines pop up for a few seconds (bottom left, over your
    battlefield, and clicks go through them) */
 #feed{position:fixed;left:16px;bottom:200px;z-index:42;display:flex;flex-direction:column;gap:4px;max-width:min(460px,70vw);pointer-events:none}
@@ -463,8 +463,8 @@ body:not(.cmd-open) #cmdTrack.float{translate:calc(100% + 24px) 0;visibility:hid
 #cmdTrack .ct-head{display:flex;flex-direction:column;gap:6px}
 #cmdTrack h3{margin:0;font-size:15px}
 #cmdTrack .ct-title{display:flex;align-items:center;justify-content:space-between}
-#cmdTrack .ct-tabs{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);align-self:flex-start}
-#cmdTrack .ct-tab{border:0;background:none;color:inherit;font:inherit;font-size:13px;padding:3px 12px;border-radius:999px;cursor:pointer}
+#cmdTrack .ct-tabs{display:flex;gap:2px;padding:2px;border-radius:0;background:rgba(255,255,255,.06);align-self:flex-start}
+#cmdTrack .ct-tab{border:0;background:none;color:inherit;font:inherit;font-size:13px;padding:3px 12px;border-radius:0;cursor:pointer}
 #cmdTrack .ct-tab.on{background:#ffcf5a;color:#241a05;font-weight:700}
 #cmdTrack .ct-row{padding:7px 8px;border-radius:0;background:rgba(255,255,255,.05);border-left:4px solid var(--pc)}
 #cmdTrack .ct-top{display:flex;align-items:center;gap:8px}
@@ -476,7 +476,7 @@ body:not(.cmd-open) #cmdTrack.float{translate:calc(100% + 24px) 0;visibility:hid
 #cmdTrack .ct-row.danger .ct-n{color:#ff7d9c}
 #cmdTrack .ct-ctl{display:flex;align-items:center;gap:6px;margin-top:6px}
 #cmdTrack .ct-ctl small{font-size:10px;color:var(--muted)}
-#cmdTrack .ct-pm{flex:none;width:26px;height:24px;border:1px solid var(--brass);background:rgba(255,255,255,.06);color:inherit;font:inherit;border-radius:999px;cursor:pointer;padding:0}
+#cmdTrack .ct-pm{flex:none;width:26px;height:24px;border:1px solid var(--brass);background:rgba(255,255,255,.06);color:inherit;font:inherit;border-radius:0;cursor:pointer;padding:0}
 #cmdTrack .ct-pm:hover,#cmdTrack .ct-pm:focus-visible{background:rgba(255,207,90,.2)}
 #cmdTrack .ct-bar{flex:1;height:6px;border-radius:0;background:rgba(255,255,255,.12);overflow:hidden}
 #cmdTrack .ct-bar i{display:block;height:100%;background:var(--pc);border-radius:0}
@@ -485,7 +485,7 @@ body:not(.cmd-open) #cmdTrack.float{translate:calc(100% + 24px) 0;visibility:hid
 #cmdTrack .ct-pl{padding:7px 8px;border-radius:0;background:rgba(255,255,255,.05);border-left:4px solid var(--pc);font-size:13px}
 #cmdTrack .ct-pl > b{color:var(--pc);filter:brightness(1.3)}
 #cmdTrack .ct-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
-#cmdTrack .ct-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 2px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:inherit;font:inherit}
+#cmdTrack .ct-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 2px;border-radius:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:inherit;font:inherit}
 #cmdTrack button.ct-chip{cursor:pointer}
 #cmdTrack .ct-chip .ct-art{width:22px;height:22px}
 #cmdTrack .ct-chip b{font-size:14px}
@@ -500,7 +500,7 @@ body:not(.cmd-open) #cmdTrack.float{translate:calc(100% + 24px) 0;visibility:hid
 #cmdTab .ct-close,body.cmd-open #cmdTab .ct-open,body.cmd-open #cmdBadge{display:none}
 body.cmd-open #cmdTab .ct-close{display:inline}
 body.cmd-open #cmdTab{right:calc(min(330px,100vw - 64px) + 10px);background:#ffcf5a;color:#241a05}
-#cmdBadge{background:var(--brass);color:#241a05;border-radius:999px;padding:5px 2px;font-size:12px;writing-mode:horizontal-tb;min-width:22px;text-align:center}
+#cmdBadge{background:var(--brass);color:#241a05;border-radius:0;padding:5px 2px;font-size:12px;writing-mode:horizontal-tb;min-width:22px;text-align:center}
 #cmdBadge.danger{background:#ff5a7a;color:#fff}
 #cmdBadge.hidden{display:none}
 body.nomotion :is(#cmdTrack.float,#cmdTab){transition:none}
@@ -608,12 +608,12 @@ body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--bra
 .modal-card.wide{width:min(100%,1240px)}
 /* Hide: puts a popup away so you can see the table; the gold button at the top of the table brings it back */
 .modal-card{position:relative}
-.modal-card .mhide{position:absolute;top:12px;right:14px;font:600 13px var(--sans);color:var(--parchment);background:rgba(0,0,0,.3);border:1px solid var(--felt-edge);border-radius:999px;padding:5px 14px}
+.modal-card .mhide{position:absolute;top:12px;right:14px;font:600 13px var(--sans);color:var(--parchment);background:rgba(0,0,0,.3);border:1px solid var(--felt-edge);border-radius:0;padding:5px 14px}
 .modal-card .mhide:hover,.modal-card .mhide:focus-visible{border-color:var(--brass);color:var(--brass)}
 .modal-card .mhide ~ h2,.modal-card h2:has(~ .mhide){padding-right:76px}
 .modal.peek{display:none}
 #peekBtn{position:fixed;z-index:72;left:50%;top:62px;translate:-50% 0;max-width:min(90vw,460px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font:700 14px var(--sans);color:#241602;background:var(--brass);border:0;border-radius:999px;padding:10px 20px;box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 3px rgba(255,207,90,.3);animation:peekPulse 2s ease-in-out infinite}
+  font:700 14px var(--sans);color:#241602;background:var(--brass);border:0;border-radius:0;padding:10px 20px;box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 3px rgba(255,207,90,.3);animation:peekPulse 2s ease-in-out infinite}
 #peekBtn.hidden{display:none}
 @keyframes peekPulse{50%{box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 7px rgba(255,207,90,.12)}}
 body.nomotion #peekBtn{animation:none}
@@ -659,11 +659,11 @@ body.nomotion #peekBtn{animation:none}
 #atkBar .atkdrop.drop{background:rgba(255,207,90,.15);border-style:solid}
 #atkBar .atkdrop b{font-size:14px}
 #atkBar .atkdrop .chips{display:flex;flex-wrap:wrap;gap:4px}
-#atkBar .atkdrop .chips button{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--felt-edge);background:rgba(255,255,255,.06);color:var(--parchment)}
+#atkBar .atkdrop .chips button{font-size:12px;padding:2px 8px;border-radius:0;border:1px solid var(--felt-edge);background:rgba(255,255,255,.06);color:var(--parchment)}
 #atkBar .atkpws{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:stretch;margin-top:4px}
 #atkBar .atkpws>.hint{flex-basis:100%}
-#atkBar .atkpw{flex:1;min-width:110px;border:2px dashed #ff9d6b;border-radius:0;padding:4px 8px;display:flex;flex-direction:column;gap:3px;align-items:center;background:rgba(255,157,107,.08)}
-#atkBar .atkpw.drop{background:rgba(255,157,107,.25);border-style:solid}
+#atkBar .atkpw{flex:1;min-width:110px;border:2px dashed #ff5fa2;border-radius:0;padding:4px 8px;display:flex;flex-direction:column;gap:3px;align-items:center;background:rgba(255,95,162,.08)}
+#atkBar .atkpw.drop{background:rgba(255,95,162,.25);border-style:solid}
 #atkBar .atkpw b{font-size:12px}
 #atkBar .atkside{display:flex;flex-direction:column;gap:6px;justify-content:center}
 #atkBar .hint{font-size:12px}
@@ -674,7 +674,7 @@ body.nomotion #peekBtn{animation:none}
 .ctrgrid b{text-align:center}
 .cp-ctr b{min-width:22px;text-align:center;font-size:16px}
 .cp-ctr button{width:34px;height:34px;border-radius:0;border:1px solid var(--felt-edge);background:none;font-size:17px}
-.cp-kw{position:relative;border-radius:999px;border:1px solid var(--brass);background:rgba(255,207,90,.12);padding:4px 10px;font-size:13px;cursor:help}
+.cp-kw{position:relative;border-radius:0;border:1px solid var(--brass);background:rgba(255,207,90,.12);padding:4px 10px;font-size:13px;cursor:help}
 .cp-kw.eot{border-style:dashed}
 .cp-kw .x{margin-left:6px;border:0;background:none;padding:0 2px;color:var(--muted);cursor:pointer}
 .cp-def{position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:min(320px,70vw);background:var(--felt-deep);border:1px solid var(--brass);border-radius:0;padding:8px 10px;font-size:13px;line-height:1.45;color:var(--parchment);box-shadow:0 10px 24px rgba(0,0,0,.6);cursor:auto}
@@ -761,7 +761,7 @@ body.nomotion #peekBtn{animation:none}
   main#play.lt .waitmat b{font-weight:600;font-size:19px;letter-spacing:.02em}
   /* (name plates: in the mat's outer corner, on a strip of its own the cards stay out of) */
   main#play.lt .ohead,#myPlate{position:absolute;left:9px;bottom:8px;z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;max-width:62%;overflow:hidden;padding:2px 12px;
-    border:1px solid var(--felt-edge);border-radius:999px;background:rgba(7,6,13,.92);font-size:12px;box-sizing:border-box;height:28px}
+    border:1px solid var(--felt-edge);border-radius:0;background:rgba(7,6,13,.92);font-size:12px;box-sizing:border-box;height:28px}
   main#play.lt [data-fy="1"] .ohead{bottom:auto;top:8px}
   main#play.lt [data-fx="1"] .ohead{left:auto;right:9px}
   main#play.lt .obody ~ .ohead{left:auto;right:8px;max-width:36%;height:auto} main#play.lt [data-fx="1"] .obody ~ .ohead{right:auto;left:8px}  /* (a hand they're showing: the other end) */
@@ -810,17 +810,17 @@ body.nomotion #peekBtn{animation:none}
   .hubcell .htop .hturn{color:var(--brass)} .hubcell .htop .hpoison{margin-left:auto;color:#9be08f}
   .hubcell .hlife{font:700 26px/1 var(--serif)}
   .hubcell .hchips{display:flex;gap:4px;height:20px;overflow:hidden;font-size:12px}
-  .hubcell .hchip{display:inline-flex;align-items:center;gap:4px;height:20px;box-sizing:border-box;padding:0 6px 0 2px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-weight:700}
+  .hubcell .hchip{display:inline-flex;align-items:center;gap:4px;height:20px;box-sizing:border-box;padding:0 6px 0 2px;border:0;border-radius:0;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-weight:700}
   .hubcell button.hchip{cursor:pointer} .hubcell button.hchip:hover{background:rgba(255,207,90,.22)}
   .hubcell .hchip.zero{opacity:.55} .hubcell .hchip.danger{background:rgba(255,90,122,.28);color:#ff9ab0}
   .hubcell .hchip i{width:15px;height:15px;border-radius:50%;background:#1a1730 50% 25%/cover;box-shadow:0 0 0 1.5px var(--cc)}
   main#play.lt #side .lifebox{justify-content:flex-start;gap:8px}
   main#play.lt #side .lifebox output{font-size:26px;min-width:1.6ch}
-  main#play.lt #side .lifebox button{width:24px;height:24px;border-radius:50%;border:1px solid var(--brass)}
+  main#play.lt #side .lifebox button{width:24px;height:24px;border-radius:0;border:1px solid var(--brass)}
   main#play.lt #ctrlBox{margin-left:auto;display:flex;flex-direction:row;gap:8px;min-width:0;font-size:12px}
   main#play.lt #ctrlBox .ctrl{gap:4px;padding:0} main#play.lt #ctrlBox .ctrl button{width:18px;height:18px;font-size:13px}
   main#play.lt #actsRow{grid-area:acts;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
-  main#play.lt #turnToken{display:inline-flex;align-items:center;height:100%;box-sizing:border-box;border-radius:999px;background:var(--brass);color:#241602;font-weight:800;font-size:14px;padding:0 20px;white-space:nowrap;overflow:hidden}
+  main#play.lt #turnToken{display:inline-flex;align-items:center;height:100%;box-sizing:border-box;border-radius:0;background:var(--brass);color:#241602;font-weight:800;font-size:14px;padding:0 20px;white-space:nowrap;overflow:hidden}
   main#play.lt #turnToken.hidden{display:none}
   main#play.lt #combatBar{display:none}  /* (its note is on your name plate) */
   /* (your hand, like Arena: docked at the bottom of your mat with just the tops showing; point at it and it rises) */
@@ -853,8 +853,8 @@ body.nomotion #peekBtn{animation:none}
 #atkBar.mid>*{position:fixed;pointer-events:auto;box-sizing:border-box}
 #atkBar.mid .atkdrop{flex:none;min-width:150px;min-height:0;max-width:300px;translate:-50% -50%;align-items:center;text-align:center;padding:6px 12px;border-radius:0;background:rgba(7,6,13,.95);box-shadow:0 6px 20px rgba(0,0,0,.55)}
 #atkBar.mid .atkdrop .chips{justify-content:center}
-#atkBar .atkall{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--felt-edge);background:rgba(255,255,255,.06);color:var(--parchment)}
-#atkBar.mid .atkside{flex-direction:column;justify-content:space-between;gap:4px;padding:6px 14px;border-radius:0;background:rgba(7,6,13,.97);border:2px solid #ff9d6b;box-shadow:0 8px 30px rgba(0,0,0,.5);overflow:hidden;animation:slideDown .26s cubic-bezier(.2,.8,.3,1)}
+#atkBar .atkall{font-size:12px;padding:2px 10px;border-radius:0;border:1px solid var(--felt-edge);background:rgba(255,255,255,.06);color:var(--parchment)}
+#atkBar.mid .atkside{flex-direction:column;justify-content:space-between;gap:4px;padding:6px 14px;border-radius:0;background:rgba(7,6,13,.97);border:2px solid #ff5fa2;box-shadow:0 8px 30px rgba(0,0,0,.5);overflow:hidden;animation:slideDown .26s cubic-bezier(.2,.8,.3,1)}
 .atksteps{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--muted);white-space:nowrap}
 .atksteps span{display:inline-flex;align-items:center;gap:6px}
 .atksteps i{font-style:normal;display:inline-block;width:20px;height:20px;border-radius:50%;border:1px solid var(--felt-edge);box-sizing:border-box;text-align:center;line-height:18px;font-size:11px}
@@ -864,8 +864,8 @@ body.nomotion #peekBtn{animation:none}
 .atkgo{display:flex;align-items:center;gap:8px}
 .atkgo .sum{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .atkgo .sum small{color:var(--muted);font-size:12px}
-.atkgo .btn{flex:none;height:34px;padding:0 16px;border-radius:999px;white-space:nowrap}
-main#play.lt .opp.atkt .oframe::after{border:4px dashed #ff9d6b}
+.atkgo .btn{flex:none;height:34px;padding:0 16px;border-radius:0;white-space:nowrap}
+main#play.lt .opp.atkt .oframe::after{border:4px dashed #ff5fa2}
 body.nomotion #atkBar .atkside{animation:none}
 /* Being attacked at the table: who, with what, and your choices, in the middle (your mat is outlined) */
 /* Being attacked: the attackers big, over the attacker's own mat (see renderDefend) */
@@ -878,7 +878,7 @@ body.nomotion #atkBar .atkside{animation:none}
 #defendBox .dhead h2{margin:0;color:#ff8a8a;font-size:21px}
 #defendBox.side .dhead h2{font-size:18px}
 #defendBox .dhead .acts{margin:0 0 0 auto;flex-wrap:nowrap}
-#defendBox .dlethal{background:var(--danger);color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px}
+#defendBox .dlethal{background:var(--danger);color:#fff;font-weight:800;border-radius:0;padding:2px 10px;font-size:13px}
 #defendBox .dgroups{display:flex;align-items:flex-start;justify-content:center;gap:12px 24px}
 #defendBox.side .dgroups,#defendBox.free .dgroups{flex-direction:column;align-items:center}
 #defendBox .dsep{align-self:stretch;width:2px;background:rgba(255,255,255,.12)}
@@ -895,8 +895,8 @@ body.nomotion #atkBar .atkside{animation:none}
 #defendBox .dcard img,#defendBox .dback{width:100%;height:100%;display:block;border-radius:inherit;object-fit:cover}
 #defendBox .dback{display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;background:linear-gradient(160deg,#3a2a5a,#120a22);font-size:12px}
 #defendBox .dpt{position:absolute;right:5px;bottom:5px;background:#0a0912;border:2px solid #ff6b6b;color:#fff;font-weight:800;border-radius:0;padding:0 6px;font-size:14px}
-#defendBox .dcmdr{position:absolute;left:6px;top:-10px;background:#ffcf5a;color:#241a05;font-size:10px;font-weight:800;text-transform:uppercase;border-radius:999px;padding:1px 7px}
-#defendBox .dn{position:absolute;right:-10px;top:-12px;background:#ffcf5a;color:#241a05;font:inherit;font-weight:900;font-size:16px;border:0;border-radius:999px;padding:2px 9px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#defendBox .dcmdr{position:absolute;left:6px;top:-10px;background:#ffcf5a;color:#241a05;font-size:10px;font-weight:800;text-transform:uppercase;border-radius:0;padding:1px 7px}
+#defendBox .dn{position:absolute;right:0;top:0;background:#ffcf5a;color:#241a05;font:inherit;font-weight:900;font-size:16px;border:0;border-radius:0;padding:2px 9px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 #defendBox .intrnote{margin:0;text-align:center;font-size:12px}
 #defendBox.tight{gap:6px;padding:8px 12px}
 #defendBox.tight .dhead h2{font-size:17px}
@@ -906,7 +906,7 @@ body.nomotion #atkBar .atkside{animation:none}
 #defendBox.pill{transform:translateX(-50%);width:auto;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;justify-content:center;padding:6px 8px 6px 14px;border-radius:0;white-space:nowrap}
 #defendBox.pill b{color:#ff8a8a}
 main#play.lt .ohead .badge.cmd{display:none}  /* (at the table it's in the middle, once someone has taken some) */
-.opp .obf .card.atkw{outline:3px dashed #ff9d6b;outline-offset:2px}
+.opp .obf .card.atkw{outline:3px dashed #ff5fa2;outline-offset:2px}
 body.attacked main#play.lt #myFrame::after{box-shadow:inset 0 0 0 4px var(--danger),inset 0 0 34px rgba(255,90,120,.5)}
 /* (motion for everything that opens: dialogs pop, menus drop, combat boxes slide in, buttons give when pressed) */
 @keyframes fadeIn{from{opacity:0}}
@@ -1004,6 +1004,20 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
 .btn:not(.primary):not(:disabled):hover{border-color:#6f62c4;box-shadow:0 0 14px rgba(120,90,255,.3)}
 #menu button{transition:background-color .15s}
 #menu button:hover,#menu button:focus{background:rgba(120,90,255,.2)}
+/* Whose turn: a dark box lit from its edge, gold for you, in their color for another player */
+.turnpill,#turnInfo{--tl:var(--pc,#6f62c4);background:#07060d;border-color:var(--tl)}
+.turnpill.mine,#turnInfo.mine{--tl:var(--brass);background:#0d0a12;border-color:var(--brass);color:var(--brass);box-shadow:0 0 18px rgba(255,207,90,.3),inset 0 0 16px rgba(255,207,90,.14)}
+.turnpill.mine #nextTurn{background:var(--brass);color:#1a1204;border-color:var(--brass)}
+@keyframes myturn{50%{box-shadow:0 0 30px rgba(255,207,90,.5),0 0 60px rgba(120,90,255,.35),inset 0 0 22px rgba(255,207,90,.24)}}
+main#play.lt #turnToken{background:#07060d;color:color-mix(in srgb,var(--tl) 70%,#fff);border:1px solid var(--tl);box-shadow:0 0 18px color-mix(in srgb,var(--tl) 40%,transparent),inset 0 0 14px color-mix(in srgb,var(--tl) 20%,transparent)}
+#turnSplash{background:rgba(7,6,13,.95);color:var(--brass);border:1px solid var(--brass);border-radius:0;box-shadow:0 0 90px rgba(120,90,255,.55),inset 0 0 40px rgba(255,207,90,.15)}
+#toast{border-color:#3a3558;box-shadow:var(--glow)}
+#defendBox{box-shadow:0 0 70px rgba(255,95,162,.28)}
+/* (form controls and scroll bars) */
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:#8f7bff}
+.modal-card :is(input:not([type]),input[type=text],input[type=url],input[type=number],input[type=search],textarea){background:#0a0912;border:1px solid #3a3558;border-radius:0;color:var(--parchment);padding:7px 10px}
+*{scrollbar-color:#3a3558 transparent;scrollbar-width:thin}
+::selection{background:rgba(143,123,255,.45)}
 </style>
 </head>
 <body>
@@ -3528,10 +3542,10 @@ function renderOpps(){
   if (lt) {
     // (whose turn it is, in the middle of the table)
     $("#myPlate .pip").style.background = SEAT_HEX[mySeat - 1];
-    $("#me").style.setProperty("--mat", `color-mix(in srgb, ${SEAT_HEX[mySeat - 1]} 32%, #1a1030)`);
+    $("#me").style.setProperty("--mat", `color-mix(in srgb, ${SEAT_HEX[mySeat - 1]} 32%, #07060d)`);
     const myTurn = table.started && table.turnSeat === mySeat && !me.out;
     $("#turnToken").textContent = !table.started ? "Waiting to start" : table.turnSeat === mySeat ? "Your turn" : `${nm(table.turnSeat)} is up`;
-    $("#turnToken").classList.toggle("hidden", myTurn || !table.started); $("#hubStart").classList.toggle("hidden", !!table.started);
+    $("#turnToken").classList.toggle("hidden", myTurn || !table.started); $("#turnToken").style.setProperty("--tl", SEAT_HEX[table.turnSeat - 1] || "#6f62c4"); $("#hubStart").classList.toggle("hidden", !!table.started);
     const fighting = !me.watch && me.zones.bf.some(c => c.atk);  // (your attackers are out: End combat takes them out of it)
     $("#endCombatBtn").classList.toggle("hidden", !fighting); $("#endTurnBtn").classList.toggle("hidden", !myTurn || fighting); $("#attackBtn").classList.toggle("primary", !fighting);
   }
@@ -3546,7 +3560,7 @@ function renderOpps(){
     const p = players[s]; ctrlSeat = s;
     const o = el("div", { className:"opp" + (table.turnSeat === s ? " turn" : "") + (p.out ? " is-out" : "") + (p.away ? " away" : "") }); o.dataset.seat = s;
     o.style.setProperty("--pc", SEAT_HEX[s - 1]);
-    if (lt) { const at = SLOTS[order.indexOf(s)]; o.dataset.slot = at; [o.dataset.fx, o.dataset.fy] = FLIP[at]; o.style.setProperty("--pc", SEAT_HEX[s - 1]); o.style.setProperty("--mat", `color-mix(in srgb, ${SEAT_HEX[s - 1]} 32%, #1a1030)`); }
+    if (lt) { const at = SLOTS[order.indexOf(s)]; o.dataset.slot = at; [o.dataset.fx, o.dataset.fy] = FLIP[at]; o.style.setProperty("--pc", SEAT_HEX[s - 1]); o.style.setProperty("--mat", `color-mix(in srgb, ${SEAT_HEX[s - 1]} 32%, #07060d)`); }
     const pip = el("span", { className:"pip" }); pip.style.background = SEAT_HEX[s - 1];
     // The top of their library, while they play with it revealed (Future Sight, Courser of Kruphix...)
     const libTopOf = p => { const b = el("div", { className:"opile", title:`The top card of ${p.name}'s library (revealed)` }); const e = cardEl(p.libTop, { small:true }); e.style.position = "relative"; b.append(e, el("span", { className:"opilelbl", textContent:"Library top" })); return b; };
