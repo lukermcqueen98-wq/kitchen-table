@@ -369,6 +369,13 @@ body.nomotion .card :is(.kwtags,.cmarks) .eot{animation:none}
 .card.mine .manatags .mtag:hover{transform:scale(1.25)}
 .card.landstack{box-shadow:4px -4px 0 -1px #120b22,5px -5px 0 0 var(--felt-edge),9px -9px 0 -1px #120b22,10px -10px 0 0 var(--felt-edge),0 1px 3px rgba(0,0,0,.6)}
 .card.landstack .stackn{position:absolute;right:-6px;top:-10px;min-width:26px;padding:1px 6px;border-radius:0;background:var(--brass);color:#241602;font:700 13px/1.4 var(--sans);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);z-index:2}
+/* (identical cards: a second and third card's edge behind it, and a tag on its top edge: ×8, 3 tapped) */
+.card.copystack{box-shadow:4px -4px 0 -1px #120b22,5px -5px 0 0 var(--felt-edge),9px -9px 0 -1px #120b22,10px -10px 0 0 var(--felt-edge),0 1px 3px rgba(0,0,0,.6)}
+.card .copies{position:absolute;left:50%;top:-9px;translate:-50% 0;z-index:4;display:flex;white-space:nowrap;font:700 clamp(9px,calc(var(--w,84px) * .15),13px)/1.5 var(--sans);box-shadow:0 1px 5px rgba(0,0,0,.7);pointer-events:none}
+.card .copies b{padding:0 .45em;background:var(--brass);color:#241602}
+.card .copies span{padding:0 .45em;background:rgba(7,6,13,.95);color:var(--parchment);box-shadow:inset 0 0 0 1px var(--brass)}
+.card.copystack.tapped .copies{top:50%;translate:-50% -50%;rotate:-90deg}
+.card.copystack.attacking:not(.tapped) .copies{top:1px}  /* (under its "attacking" label) */
 .card.landstack .stackup{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:10px;font-weight:600;background:rgba(0,0,0,.72);margin:0 4px;border-radius:0;padding:1px 0}
 .card.landstack.tapped .stackn{transform:rotate(-90deg)}
 .card.landstack.tapped .stackup{left:50%;right:auto;top:50%;bottom:auto;margin:0;padding:1px 6px;white-space:nowrap;transform:translate(-50%,-50%) rotate(-90deg)}
@@ -802,6 +809,7 @@ body.nomotion #peekBtn{animation:none}
   main#play.lt .ohead .ocount ~ .ocount:not(.lands):not(.drawn){display:none}  /* (the rest is in the middle, or on the piles) */
   #myPlate .row{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none} #myPlate #handCount{order:-1} #myPlate :empty{display:none}
   /* (the battlefield: the whole mat but the name plate's strip along its outer edge) */
+  main#play.lt :is(.oframe,#myFrame){overflow:clip!important}  /* (clip, not hidden: hidden can still be scrolled from inside, sliding the whole mat) */
   main#play.lt .oframe .obf,main#play.lt #myFrame #bf{position:absolute;inset:8px 8px 40px;width:auto;height:auto;min-height:0;margin:0;border:0;border-radius:0;background:none}
   main#play.lt [data-fy="1"] .obf{inset:40px 8px 8px}
   main#play.lt #bf .card,main#play.lt .obf .card{--w:var(--cw)}
@@ -1213,7 +1221,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#8f7bff}
           <div class="pile" id="gyPile" data-drop="gy" title="Graveyard"></div>
           <div class="pile" id="exPile" data-drop="ex" title="Exile"></div>
         </div>
-        <div class="row" style="justify-content:space-between"><span id="landChip" class="chip"></span><span id="drawChip" class="chip"></span><span class="hint" id="handCount"></span></div>
+        <div class="row" style="justify-content:space-between"><span id="landChip" class="chip"></span><span id="drawChip" class="chip"></span><button type="button" id="tidyBtn" class="btn small" title="Sort your battlefield: creatures in front, then other permanents, then lands">Tidy</button><span class="hint" id="handCount"></span></div>
         <div id="czone" data-drop="cz"></div>
         <div id="ctrlBox"></div>  <!-- (below the piles, so a long commander damage list at a big table doesn't push them out of view) -->
         <div id="dungeonBox"></div>
@@ -1888,7 +1896,7 @@ const conns = {}, calls = {};
 let table = { tv:0, fmt:"cmdr", started:false, gameId:"", turnSeat:0, turnNum:0, phase:0, firstSeat:0, order:[], at:0, monarch:0, initiative:0, day:"", spells:0, turnAt:0, round:0, rules:{} };
 const settings = { autoUntap:store.get("kt-dig-untap", "1") === "1", autoDraw:store.get("kt-dig-draw", "1") === "1", autoMana:store.get("kt-dig-mana", "1") === "1", sounds:store.get("kt-dig-sounds", "1") === "1",
                    turnAlert:store.get("kt-dig-alert", "1") === "1", hoverPop:store.get("kt-dig-pop", "1") === "1", logPop:store.get("kt-dig-logpop", "1") === "1",
-                   stackLands:store.get("kt-dig-stack", "1") === "1", motion:store.get("kt-dig-motion", "1") === "1", tts:store.get("kt-dig-tts", "0") === "1" };
+                   stackLands:store.get("kt-dig-stack", "1") === "1", stackCopies:store.get("kt-dig-copies", "1") === "1", motion:store.get("kt-dig-motion", "1") === "1", tts:store.get("kt-dig-tts", "0") === "1" };
 let deckIds = [], cmdrIds = [], cmdrFromDeck = [], sideIds = [], deckName = "", deckFoils = {};
 // (the deck's foil copies: as many of a card's copies as the list marked foil or etched come out that way)
 function dealFoils(list){
@@ -1918,11 +1926,13 @@ function pubCard(c, onBf = false){
            own:c.owner || 0, att:c.att || "", atk:c.atk || 0, aw:c.atk ? c.aw || "" : "", blk:c.blk || "", at:c.at || 0, ...(c.mana?.length ? { mana:c.mana } : {}), ...((c.kw?.length || (onBf && kwGrants(c).length)) ? { kw:[...(c.kw || []).map(x => ({ n:x.n, eot:!!x.eot })), ...(onBf ? kwGrants(c) : [])] } : {}),
            ...(onBf ? { bu:buffList(c) } : {}) };
 }
+// (g: the stack each card is in, if any: see landStacks)
+function pubBf(list){ const g = new Map([...landStacks(list)].flatMap(([k, cs]) => cs.map(c => [c.iid, k]))); return list.map(c => { const p = pubCard(c, true), k = g.get(c.iid); return k ? { ...p, g:k } : p; }); }
 function pub(){
   const z = me.zones;
   return { name:me.name, life:me.life, poison:me.poison, energy:me.energy, exp:me.exp, cmd:me.cmd, mana:me.mana, lands:me.lands, drawn:me.drawn || 0,
            lib:z.lib.length, hand:z.hand.length, handShown:me.revealHand ? z.hand.map(c => pubCard(c)) : null,
-           bf:z.bf.map(c => pubCard(c, true)), gy:z.gy.map(c => pubCard(c)), ex:z.ex.map(c => pubCard(c)), cz:z.cz.map(c => pubCard(c)), st:(z.st || []).map(c => pubCard(c)), gameId:me.gameId, arrows:me.arrows || [], deck:deckName, out:!!me.out,
+           bf:pubBf(z.bf), gy:z.gy.map(c => pubCard(c)), ex:z.ex.map(c => pubCard(c)), cz:z.cz.map(c => pubCard(c)), st:(z.st || []).map(c => pubCard(c)), gameId:me.gameId, arrows:me.arrows || [], deck:deckName, out:!!me.out,
            dungeon:{ room:me.dungeon?.room || "", done:me.dungeon?.done || 0 }, libTop:me.topRevealed && z.lib[0] ? pubCard(z.lib[0]) : null, turns:me.turns || 0, picking:!!me.picking, searching:!!me.searching, shuffles:me.shuffles || 0, atkN:me.atkN || 0 };
 }
 let pushTimer = null;
@@ -1932,6 +1942,7 @@ let undoStack = [], lastSnap = null, noUndo = 0;
 const snapOf = () => JSON.stringify({ zones:me.zones, life:me.life, poison:me.poison, energy:me.energy, exp:me.exp, cmd:me.cmd, mana:me.mana, lands:me.lands, drawn:me.drawn || 0, arrows:me.arrows, revealHand:me.revealHand });
 function withoutUndo(fn){ noUndo++; try { return fn(); } finally { noUndo--; } }
 function changed(){
+  settleStacks();
   const now = snapOf();
   if (lastSnap && now !== lastSnap && !noUndo) { undoStack.push(lastSnap); if (undoStack.length > 30) undoStack.shift(); }
   lastSnap = now;
@@ -2235,7 +2246,7 @@ function cleanPub(st){
     img:typeof c.img === "string" && /^https:\/\/cards\.scryfall\.io\//.test(c.img) ? c.img : "", x:clamp(+c.x || 0, 0, 2), y:clamp(+c.y || 0, 0, 1), tapped:!!c.tapped,
     fd:!!c.fd, tok:!!c.tok, cmdr:!!c.cmdr, tax:clamp(+c.tax || 0, 0, 99), fin:c.fin === "f" || c.fin === "e" ? c.fin : "", own:clamp(+c.own || 0, 0, MAX), att:String(c.att || "").slice(0, 20),
     atk:clamp(+c.atk || 0, 0, MAX), aw:String(c.aw || "").slice(0, 20), blk:String(c.blk || "").slice(0, 20), at:+c.at || 0, mana:Array.isArray(c.mana) ? COLORS.filter(k => c.mana.includes(k)) : [], kw:cleanKw(c.kw),
-    bu:Array.isArray(c.bu) ? c.bu.slice(0, 6).map(x => String(x).slice(0, 60)) : [], col:String(c.col || "").replace(/[^WUBRG]/g, "").slice(0, 5),
+    bu:Array.isArray(c.bu) ? c.bu.slice(0, 6).map(x => String(x).slice(0, 60)) : [], col:String(c.col || "").replace(/[^WUBRG]/g, "").slice(0, 5), ...(typeof c.g === "string" && c.g ? { g:c.g.slice(0, 40) } : {}),
     ...(typeof c.pt === "string" ? { pt:c.pt.slice(0, 16), ptDir:clamp(Math.sign(+c.ptDir || 0), -1, 1) } : {}), ctr:c.ctr && typeof c.ctr === "object" ? Object.fromEntries(Object.entries(c.ctr).slice(0, 8).map(([k, v]) => [String(k).slice(0, 20), clamp(+v || 0, -999, 999)])) : {}
   } : null).filter(Boolean);
   const num = (v, a, b) => clamp(Math.round(+v || 0), a, b);
@@ -2727,7 +2738,7 @@ function castSpell(iid, target){
 function ping(t){ const m = { type:"ping", iid:t.card || "", seat:t.seat || 0 }; broadcast(m); showPing(mySeat, m); }
 function showPing(from, m){
   const iid = String(m.iid || "").slice(0, 20), seat = clamp(+m.seat || 0, 0, MAX);
-  const target = iid ? document.querySelector(`.card[data-iid="${CSS.escape(iid)}"]`) : seat === mySeat ? $("#me") : document.querySelector(`.opp[data-seat="${seat}"]`);
+  const target = iid ? onTable(iid) || document.querySelector(`.card[data-iid="${CSS.escape(iid)}"]`) : seat === mySeat ? $("#me") : document.querySelector(`.opp[data-seat="${seat}"]`);
   if (target) { target.classList.remove("pinged"); void target.offsetWidth; target.classList.add("pinged"); setTimeout(() => target.classList.remove("pinged"), 2600); }
   const mine = seat === mySeat || (iid && findCard(iid));
   if (mine && from !== mySeat) cue("target");
@@ -2893,6 +2904,7 @@ const isCreature = c => c.fd || /\bCreature\b/.test(typeOf(cardOf(c), c.face || 
 // (a card's keywords: printed ones, plus key terms given to it on the table, "until end of turn" or for as long as it's out)
 const kwGiven = c => (c.kw || []).map(x => typeof x === "string" ? x : x.n).filter(Boolean);
 const kwOf = c => { const k = cards.get(c.id); return c.fd ? kwGiven(c) : [...(k?.card_faces?.[c.face || 0]?.keywords || k?.keywords || []), ...kwGiven(c)]; };
+const freeAtk = e => { const l = (e.dataset.mem || e.dataset.iid || "").split(" "), hit = new Set([me.zones.bf, ...Object.values(players).map(p => p.bf || [])].flat().map(c => c.blk).filter(Boolean)); return l.find(i => !hit.has(i)) || l[0]; };
 function setBlock(b, atk, seat){
   me.arrows = (me.arrows || []).filter(a => a.from !== b.iid);
   b.blk = atk.iid; b.atk = 0;  // (drawn as an arrow from the blocker to the attacker)
@@ -2906,7 +2918,7 @@ function clearArrows(){
   me.arrows = []; for (const c of me.zones.bf) { c.atk = 0; c.blk = ""; }
   say("cleared their arrows."); changed();
 }
-$("#clearArrowsBtn").onclick = clearArrows;
+$("#clearArrowsBtn").onclick = clearArrows; $("#tidyBtn").onclick = tidyBoard;
 $("#logBtn").onclick = () => {
   document.body.classList.toggle("panel-open"); $("#logWrap").scrollTop = $("#logWrap").scrollHeight;
   unread = 0; $("#logNew").classList.add("hidden"); $("#feed").replaceChildren();
@@ -2986,23 +2998,36 @@ function manaFromTag(c, k){
   if (!COLORS.includes(k) || c.tapped) return;
   c.tapped = true; changed();
 }
-function tapFromStack(name, n){
-  const g = stackOf(name), up = g.filter(c => !c.tapped).slice(0, n);
+function tapFromStack(key, n){
+  const g = stackOf(key), up = g.filter(c => !c.tapped).slice(0, n), name = g[0] ? nameOf(g[0]) : key;
   if (!up.length) { toast(`All your ${name}s are tapped. Right-click to untap.`); return; }
   for (const c of up) c.tapped = true;
   if (up.length > 1) say(`tapped ${up.length} ${name}s.`);
   changed();
 }
-function untapFromStack(name, n){ const down = stackOf(name).filter(c => c.tapped).slice(0, n); for (const c of down) c.tapped = false; if (down.length > 1) say(`untapped ${down.length} ${name}s.`); changed(); }
-function stackMenu(name, x, y){
-  const g = stackOf(name), up = g.filter(c => !c.tapped).length, down = g.length - up;
-  const items = [{ head:`${name} ×${g.length} (${up} untapped)` }];
-  for (const n of [1, 2, 3, 4, 5].filter(n => n <= up)) items.push({ label:`Tap ${n}`, fn:() => tapFromStack(name, n) });
-  if (up > 5) items.push({ label:"Tap how many...", fn:() => askNumber(`Tap how many ${name}s?`, 6, v => tapFromStack(name, v)) });
-  if (up > 1) items.push({ label:`Tap all ${up}`, fn:() => tapFromStack(name, up) });
-  if (down) items.push("-", { label:"Untap 1", fn:() => untapFromStack(name, 1) }, ...(down > 1 ? [{ label:`Untap all ${down}`, fn:() => untapFromStack(name, down) }] : []));
-  items.push("-", { label:"More for one of them (move, sacrifice...)...", fn:() => cardMenu(g[0].iid, x, y) },
-    { label:"Show lands one by one (stop stacking)", fn:() => { settings.stackLands = false; store.set("kt-dig-stack", "0"); render(); toast("Lands are shown one by one. Turn stacking back on in Help."); } });
+function untapFromStack(key, n){ const down = stackOf(key).filter(c => c.tapped).slice(0, n); for (const c of down) c.tapped = false; if (down.length > 1) say(`untapped ${down.length} ${nameOf(down[0])}s.`); changed(); }
+// "1, 2, 3, 4, 5, how many..., all 8", as menu lines
+const howMany = (n, label, ask, fn) => [...(n > 1 ? [{ label:label(`all ${n}`), fn:() => fn(n) }] : []), ...[1, 2, 3, 4, 5].filter(i => i < n || n === 1).map(i => ({ label:label(i), fn:() => fn(i) })), ...(n > 6 ? [{ label:label("how many..."), fn:() => askNumber(ask, 6, v => fn(Math.min(v, n))) }] : [])];
+// (the ones that attack come from the end of the stack, so the stack itself stays put)
+const canAttack = g => g.filter(c => !c.tapped && !c.atk && !atkPlan?.has(c.iid)).reverse();
+function attackWithStack(key, seat, aw, n){
+  const cs = canAttack(stackOf(key)).slice(0, n); if (!atkPlan) startAttack(); if (!atkPlan) return;
+  for (const c of cs) planAttack(c.iid, seat, aw);
+}
+function stackMenu(key, x, y){
+  const g = stackOf(key); if (!g.length) return;
+  const up = g.filter(c => !c.tapped).length, down = g.length - up, name = nameOf(g[0]), land = isPile(key), items = [{ head:`${name} ×${g.length} (${up} untapped)` }];
+  if (table.started && table.turnSeat === mySeat && isCreature(g[0]) && canAttack(g).length) {
+    for (const s of presentSeats().filter(s => s !== mySeat && !isOut(s))) items.push({ label:`Attack ${nm(s)} with...`, fn:() => openMenu(x, y, [{ head:`Attack ${nm(s)} with how many?` }, ...howMany(canAttack(g).length, v => `Attack with ${v}`, `Attack ${nm(s)} with how many?`, v => attackWithStack(key, s, "", v))]) });
+    items.push("-");
+  }
+  for (const n of [1, 2, 3, 4, 5].filter(n => n <= up)) items.push({ label:`Tap ${n}`, fn:() => tapFromStack(key, n) });
+  if (up > 5) items.push({ label:"Tap how many...", fn:() => askNumber(`Tap how many ${name}s?`, 6, v => tapFromStack(key, v)) });
+  if (up > 1) items.push({ label:`Tap all ${up}`, fn:() => tapFromStack(key, up) });
+  if (down) items.push("-", { label:"Untap 1", fn:() => untapFromStack(key, 1) }, ...(down > 1 ? [{ label:`Untap all ${down}`, fn:() => untapFromStack(key, down) }] : []));
+  items.push("-", { label:"Pick several (move, counters...)...", fn:() => askNumber(`Pick how many ${name}s?`, g.length, v => { picked.clear(); for (const c of g.slice(-v)) picked.add(c.iid); showPicked(); if (picked.size > 1) pickedMenu(x, y); else cardMenu(g[g.length - 1].iid, x, y); }) },
+    { label:"More for one of them (move, sacrifice...)...", fn:() => cardMenu(g[g.length - 1].iid, x, y) },
+    { label:`Show ${land ? "lands" : "copies"} one by one (stop stacking)`, fn:() => { setStacking(land ? "stackLands" : "stackCopies", false); toast(`${land ? "Lands" : "Copies"} are shown one by one. Turn stacking back on in Help.`); } });
   openMenu(x, y, items);
 }
 function untapAll(){ for (const c of me.zones.bf) c.tapped = false; say("untapped everything."); changed(); }
@@ -3164,20 +3189,105 @@ let ctrlSeat = 0;  // (whose battlefield is being drawn, to mark cards owned by 
 /* Basic lands of the same kind stack into one pile with a count, so they take the room of one card: shown untapped
    while any of them is, with how many are untapped. Click your stack to tap one; right-click to tap or
    untap several, or all. A land with counters, attachments, in combat, or owned by another player stays on its own. (Help turns stacking off.) */
-function landStacks(list, seat = ctrlSeat){
-  const byIid = new Map(list.map(c => [c.iid, c])), groups = new Map();
-  if (!settings.stackLands) return groups;
-  for (const c of list) {
-    if (c.fd || c.att || c.atk || c.blk || Object.keys(c.ctr || {}).length || c.mana?.length || c.kw?.length || list.some(x => x.att === c.iid)) continue;
-    const own = c.owner || c.own; if (own && own !== seat) continue;  // (another player's land stays on its own, marked as theirs)
-    const name = c.name || nameOf(c);
-    if (!/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(name)) continue;
-    if (!groups.has(name)) groups.set(name, []); groups.get(name).push(c);
+/* Other identical cards (tokens, copies of a creature) stack too, as one card marked ×8 with how many are tapped; one
+   that differs in any way (its counters, buffs, key terms, whom it attacks) stands on its own, beside the stack.
+   Whoever controls the cards decides what stacks, and every screen shows it the same (g: the stack a card is in). */
+function landStacks(list){
+  const groups = new Map(), add = (k, c) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); };
+  if (list !== me?.zones?.bf) { for (const c of list) if (c.g) add(c.g, c); }
+  else {
+    const hosts = new Set([list, ...Object.entries(players).filter(([s]) => +s !== mySeat).map(([, p]) => p.bf || [])].flat().map(x => x.att).filter(Boolean)), alike = new Map();
+    for (const c of list) {
+      if (c.fd || c.att || c.blk || c.cmdr || hosts.has(c.iid) || (c.owner && c.owner !== mySeat)) continue;  // (another player's card stays on its own, marked as theirs)
+      const name = nameOf(c), ctr = Object.entries(c.ctr || {}).filter(([, v]) => v).sort();
+      if (/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(name) && !c.atk && !Object.keys(c.ctr || {}).length && !c.mana?.length && !c.kw?.length) { if (settings.stackLands) add(name, c); continue; }
+      if (!settings.stackCopies) continue;
+      const k = JSON.stringify([c.id, name, !!c.tok, c.fin || "", ctr, showPt(c)?.str || "", buffList(c), c.kw || [], kwGrants(c), c.mana || [], c.atk || 0, c.atk ? c.aw || "" : "", c.aura || 0, c.kwa || 0, c.gave || 0, c.renowned || 0]);
+      if (!alike.has(k)) alike.set(k, []); alike.get(k).push(c);
+    }
+    for (const g of alike.values()) if (g.length > 1) groups.set(g[0].iid, g);
   }
   for (const [k, v] of groups) if (v.length < 2) groups.delete(k);
   return groups;
 }
-const stackOf = name => landStacks(me.zones.bf, mySeat).get(name) || [];
+const stackOf = key => landStacks(me.zones.bf).get(key) || [];
+const isPile = name => /^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(name);  // (a stack of basic lands: its tapped ones lie in a second pile)
+// (the cards one picture on your battlefield stands for)
+const stackCards = e => stackOf(e.dataset.stack).filter(c => !e.dataset.pile || c.tapped === (e.dataset.pile === "tapped"));
+// A card on a battlefield, or the stack it's in
+const onTable = iid => { const q = CSS.escape(iid); return document.querySelector(`:is(#bf,.obf) .card[data-iid="${q}"]:not(.ghost)`) || document.querySelector(`:is(#bf,.obf) .card[data-mem~="${q}"]:not(.ghost)`); };
+/* Where stacks stay: every card in one has the stack's place. When a stack splits (three of eight attack, one gets a
+   counter) the bigger part stays put and the rest goes to the nearest free spot; one you dragged stays where you put it. */
+let stackWas = new Map();
+function settleStacks(){
+  if (!me || me.watch) return;
+  const bf = me.zones.bf, groups = [...landStacks(bf).values()], inG = new Set(groups.flat()), units = [...groups, ...bf.filter(c => !c.att && !inG.has(c)).map(c => [c])];
+  const from = new Map();  // (the stack it was -> what it is now)
+  for (const u of units) {
+    const was = u.map(c => stackWas.get(c.iid)).filter(Boolean), moved = u.find(c => { const w = stackWas.get(c.iid); return w && (w.x !== c.x || w.y !== c.y); });
+    if (moved) u.pos = { x:moved.x, y:moved.y };
+    else if (was.length) { const n = k => was.filter(w => w.k === k).length, top = was.reduce((a, b) => n(b.k) > n(a.k) ? b : a); if (!from.has(top.k)) from.set(top.k, { w:top, us:[] }); from.get(top.k).us.push(u); }
+    else u.pos = { x:u[0].x, y:u[0].y };
+  }
+  const late = [];
+  for (const { w, us } of from.values()) { us.sort((a, b) => b.length - a.length); us[0].pos = { x:w.x, y:w.y }; late.push(...us.slice(1).map(u => [u, w])); }
+  for (const [u, w] of late) u.pos = nearSpot(w, u, units.filter(v => v.pos));
+  stackWas = new Map();
+  units.forEach((u, i) => { for (const c of u) { c.x = u.pos.x; c.y = u.pos.y; stackWas.set(c.iid, { k:i, ...u.pos }); } });
+}
+// The room a card or stack takes, in card widths from its left edge: a tapped card lies sideways around its middle
+const spread = u => { const up = u.some(c => !c.tapped), down = u.some(c => c.tapped); return u.length > 1 && isPile(nameOf(u[0])) && up && down ? [0, 2.7] : up ? [0, 1] : [-.2, 1.2]; };
+function nearSpot(w, u, others){
+  const bf = $("#bf"), W = (bf.clientWidth || 900) / spanOf(bf), H = bf.clientHeight || 400, cw = cardW(bf), ch = cw * 1.397, [l, r] = spread(u), spots = [];
+  for (let i = -24; i <= 24; i++) for (const j of [0, -1, 1, -2, 2]) { const x = w.x + i * cw * .35 / W, y = w.y + j * (ch + 8) / H; if (x + l * cw / W >= 0 && x + r * cw / W <= spanOf(bf) && y >= 0 && y <= 1 - ch / H) spots.push({ x, y, d:Math.hypot(i * .35, j * 4) }); }
+  const free = p => others.every(o => { const [a, b] = spread(o); return p.x + r * cw / W < o.pos.x + a * cw / W + 3 / W || p.x + l * cw / W > o.pos.x + b * cw / W - 3 / W || Math.abs(p.y - o.pos.y) * H > ch * .9; });
+  const at = spots.sort((a, b) => a.d - b.d).find(p => free(p) && Math.abs(clearOfPiles(p.x, p.y).x - p.x) < .001);
+  return at ? { x:at.x, y:at.y } : { x:clampX(w.x + cw * .3 / W), y:clamp(w.y + .05, 0, 1 - ch / H) };
+}
+// Stacking on or off (Help, or a stack's menu): turned off, the cards of each stack spread out
+function setStacking(key, on){
+  if (!me || me.watch) { settings[key] = on; render(); return; }
+  settings[key] = true; const was = [...landStacks(me.zones.bf)].filter(([k]) => isPile(k) === (key === "stackLands")).map(([, g]) => g);
+  settings[key] = on; store.set(key === "stackLands" ? "kt-dig-stack" : "kt-dig-copies", on ? "1" : "0");
+  if (!on) for (const g of was) for (const c of g.slice(1)) Object.assign(c, freeSpot(c));
+  stackWas = new Map(); withoutUndo(changed);
+}
+/* Tidy: your battlefield in rows, creatures in front, then your other permanents, then lands along your edge, each row
+   by name; stacks stay stacked and attachments go with their card. Rows keep clear of your piles and the middle box,
+   lands share a row with your other permanents when there's no room for three, and cards overlap only when they have to. Undo puts everything back. */
+function tidyBoard(){
+  const bf = $("#bf"), list = me.zones.bf; if (!list.length) { toast("Nothing on your battlefield to tidy."); return; }
+  settleStacks(); picked.clear();
+  const groups = [...landStacks(list).values()], inG = new Set(groups.flat()), ids = new Set(list.map(c => c.iid)), units = [...groups, ...list.filter(c => !inG.has(c) && !(c.att && ids.has(c.att))).map(c => [c])];
+  const n = layoutN(), base = n === 1 || n === 2 ? 2 : 1, R = bf.getBoundingClientRect(), W = R.width / base, H = R.height, cw = cardW(bf), ch = cw * 1.397, strip = Math.max(16, Math.round(cw * .17));
+  const walls = n ? ["#side", "#czone", "#libPile", "#gyPile", "#exPile"].map(q => $(q)?.getBoundingClientRect()).filter(p => p?.width).map(p => ({ l:p.left - R.left - 6, r:p.right - R.left + 6, t:p.top - R.top - 4, b:p.bottom - R.top + 4 })) : [];
+  const tucked = u => { let k = 0, now = [u[0].iid]; for (let i = 0; i < 9 && now.length; i++) { now = list.filter(c => now.includes(c.att)).map(c => c.iid); k += now.length; } return k * strip; };
+  const kind = u => isCreature(u[0]) ? 2 : isLand(cardOf(u[0])) ? 0 : 1, rows = [0, 1, 2].map(k => units.filter(u => kind(u) === k).sort((a, b) => nameOf(a[0]).localeCompare(nameOf(b[0])) || b.length - a.length));
+  const tryIt = (f, wide, share) => {
+    const out = []; let bottom = H - 2;
+    for (const us of share ? [[...rows[1], ...rows[0]], rows[2]] : rows) {
+      if (!us.length) continue;
+      let x = 2, extra = Math.max(0, ...us.map(tucked)), top = bottom - ch;
+      for (const [i, u] of us.entries()) {
+        const [a, b] = spread(u), w = (b - a) * cw; if (share && i && kind(u) !== kind(us[i - 1])) x += cw * .5;
+        for (let k = 0; k < 60; k++) {
+          if (x + w > wide) { x = 2; bottom = top - extra - 9; top = bottom - ch; if (top < -H * 3) return { out, top }; }
+          const hit = walls.find(p => x < p.r && x + w > p.l && top - extra < p.b && top + ch > p.t); if (!hit) break;
+          x = hit.r;
+        }
+        out.push([u, x - a * cw, top]); x += w * f + (f === 1 ? cw * .12 : 0);
+      }
+      bottom = top - extra - 9;
+    }
+    return { out, top:bottom + 9 };
+  };
+  let best = null;
+  // (short of room: lands share a row with the other permanents, and only after that do cards overlap)
+  for (const f of [1, .75, .5, .32]) for (const share of [false, true]) for (const wide of n === 2 ? [W * .74, R.width] : [R.width]) { if (best) break; const t = tryIt(f, wide - 2, share); if (t.top >= 0) best = t; }
+  if (!best) { best = tryIt(.32, R.width - 2, true); const k = (H - ch) / (H - ch - best.top); for (const o of best.out) o[2] = H - ch - (H - ch - o[2]) * k; }  // (more than fits: the rows overlap too)
+  for (const [u, x, y] of best.out) for (const c of u) { c.x = clamp(x / W, 0, 2); c.y = clamp(y / H, 0, 1); }
+  stackWas = new Map(); say("tidied their battlefield."); changed();
+}
 function drawBattlefield(box, list, opts){
   setSpan(box, list, !!opts?.mine);
   const byIid = new Map(list.map(c => [c.iid, c]));
@@ -3185,17 +3295,25 @@ function drawBattlefield(box, list, opts){
   // (what the whole tuck is on: an Aura on an Equipment goes with the creature wearing it)
   const hostOf = c => { let h = c; for (let i = 0; i < 9 && hosted(h); i++) h = byIid.get(h.att); return h; };
   const stacks = landStacks(list), inStack = new Map();
-  for (const [name, g] of stacks) for (const c of g) inStack.set(c.iid, { name, g });
+  for (const [key, g] of stacks) for (const c of g) inStack.set(c.iid, { key, g, name:c.name || nameOf(c) });
   for (const c of [...list.filter(hosted), ...list.filter(c => !hosted(c))]) {
     const st = inStack.get(c.iid);
     if (st) {
       if (st.g[0] !== c) continue;  // (the stack is drawn once, where its first land is)
+      if (!isPile(st.key)) {
+        // (identical cards: one card, marked with how many there are and how many of them are tapped)
+        const down = st.g.filter(x => x.tapped).length, n = st.g.length, was = c.tapped; c.tapped = down === n; const e = cardEl(c, opts); c.tapped = was;
+        e.classList.add("copystack"); e.dataset.stack = st.key; e.dataset.mem = st.g.map(x => x.iid).join(" ");
+        e.title = `${st.name} ×${n}${down ? `, ${down} tapped` : ""}.${opts?.mine ? ` Click to ${down === n ? "untap" : "tap"} one; right-click to tap or attack with several.` : ""}`;
+        e.append(el("span", { className:"copies" }, el("b", { textContent:`×${n}` }), down ? el("span", { textContent:down === n ? "all tapped" : `${down} tapped` }) : null));
+        box.append(e); place(e, c); continue;
+      }
       // (untapped ones in one pile, tapped ones in a second pile beside it, each with its count)
       const up = st.g.filter(x => !x.tapped).length, down = st.g.length - up;
       for (const [n, tapped] of [[up, false], [down, true]]) {
         if (!n) continue;
         const e = cardEl({ ...c, tapped }, opts);
-        e.classList.add("landstack"); e.dataset.stack = st.name; e.dataset.pile = tapped ? "tapped" : "untapped";
+        e.classList.add("landstack"); e.dataset.stack = st.key; e.dataset.mem = st.g.filter(x => x.tapped === tapped).map(x => x.iid).join(" "); e.dataset.pile = tapped ? "tapped" : "untapped";
         e.title = `${st.name}: ${n} ${tapped ? "tapped" : "untapped"} (${st.g.length} in all).${opts?.mine ? ` Click to ${tapped ? "untap" : "tap"} one; right-click for more.` : ""}`;
         e.append(el("span", { className:"stackn", textContent:`×${n}` }), el("span", { className:"stackup", textContent:`${n} ${tapped ? "tapped" : "untapped"}` }));
         box.append(e); place(e, c);
@@ -3303,6 +3421,7 @@ function snapCards(){
     const r = e.getBoundingClientRect(); if (!r.width) continue;
     m.set(e.dataset.iid, { x:r.left + r.width / 2, y:r.top + r.height / 2, w:e.offsetWidth, h:e.offsetHeight, img:getComputedStyle(e).backgroundImage, seat:+(e.closest(".opp")?.dataset.seat || mySeat),
       zone:e.closest("#bf, .obf") ? "bf" : "", hand:!!e.closest("#hand"), tap:e.classList.contains("tapped"), ctr:e.querySelector(".ctrs")?.textContent || "", pt:e.querySelector(".pt")?.textContent || "" });
+    for (const i of (e.dataset.mem || "").split(" ")) if (i && !m.has(i)) m.set(i, m.get(e.dataset.iid));
   }
   return m;
 }
@@ -3421,7 +3540,7 @@ function comet(d, color, len, x, y){
 }
 // While you pick a target, the arrow follows your pointer
 function drawAim(e){
-  const from = targeting && document.querySelector(`#bf .card[data-iid="${CSS.escape(targeting.iid)}"]`); let g = $("#aim");
+  const from = targeting && onTable(targeting.iid); let g = $("#aim");
   if (!from || !e) { g?.remove(); return; }
   const { d } = arrowPath(from.getBoundingClientRect(), { left:e.clientX, top:e.clientY, width:0, height:0 }), c = SEAT_HEX[mySeat - 1];
   if (!g) { g = svgEl("g", { id:"aim" }); g.append(svgEl("path", { stroke:c }), svgEl("circle", { r:3.5, stroke:c })); $("#arrows").append(g); }
@@ -3433,14 +3552,15 @@ function drawArrows(){
   if (!defs.childElementCount) [...SEAT_HEX, ATK].forEach((c, i) => defs.insertAdjacentHTML("beforeend",
     `<marker id="ah${i + 1}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:${c}"/></marker>`));
   [...svg.children].forEach(x => { if (x !== defs && x.id !== "aim") x.remove(); });
-  const at = iid => document.querySelector(`#bf .card[data-iid="${CSS.escape(iid)}"], .obf .card[data-iid="${CSS.escape(iid)}"]`);
+  const at = onTable;
   const line = (a, b, color, cls) => {
+    const key = `${a.dataset.iid || a.id || a.closest("[data-seat]")?.dataset.seat}>${b.dataset.iid || b.id || b.closest("[data-seat]")?.dataset.seat}|${cls}`;
+    if (drawn.has(key) && (a.dataset.mem || b.dataset.mem)) return; drawn.add(key);  // (a stack's arrows are one)
     const { d, x2, y2, len } = arrowPath(a.getBoundingClientRect(), b.getBoundingClientRect()), link = cls === "link", moving = motionOK() && !link;
     const p = svgEl("path", { d, stroke:color, class:cls || null }); if (!link && !moving) p.setAttribute("marker-end", `url(#ah${[...SEAT_HEX, ATK].indexOf(color) + 1})`);
     svg.append(p);
     if (moving) svg.append(comet(d, color, len, x2, y2));
     // (a new arrow draws itself from the card to its target)
-    const key = `${a.dataset.iid || a.id || a.closest("[data-seat]")?.dataset.seat}>${b.dataset.iid || b.id || b.closest("[data-seat]")?.dataset.seat}|${cls}`; drawn.add(key);
     if (!seenArrows.has(key) && motionOK()) { const n = p.getTotalLength(); p.animate([{ strokeDasharray:`${n}`, strokeDashoffset:`${n}` }, { strokeDasharray:`${n}`, strokeDashoffset:"0" }], { duration:380, easing:"ease-out" }); }
   };
   const drawn = new Set();
@@ -3855,7 +3975,7 @@ function pickTarget(e){
   }
   const src = findCard(t.iid); if (!src || src.z !== "bf") return;
   if (t.kind === "block") {
-    const atk = cardIid && seatOfCard !== mySeat ? (players[seatOfCard]?.bf || []).find(x => x.iid === cardIid && x.atk) : null;
+    const atk = cardIid && seatOfCard !== mySeat ? (players[seatOfCard]?.bf || []).find(x => x.iid === freeAtk(ce) && x.atk) : null;
     if (!atk) { toast("Pick a creature that's attacking."); return; }
     setBlock(src.c, atk, seatOfCard); return;
   }
@@ -3881,7 +4001,7 @@ function attachSpot(d, e){
   let h = list.find(y => y.iid === x.dataset.iid); for (let i = 0; i < 9 && h?.att && list.some(y => y.iid === h.att); i++) h = list.find(y => y.iid === h.att);  // (over a tucked card: the card it's on)
   if (!h || h.iid === d.iid) return null;
   const ht = typeOf(cardOf(h), h.face || 0); if (!aura && !(/\bFortification\b/.test(type) ? /\bLand\b/.test(ht) : isCreature(h) || !ht)) return null;
-  x = document.querySelector(`:is(#bf,.obf) .card[data-iid="${CSS.escape(h.iid)}"]`) || x;
+  x = onTable(h.iid) || x;
   return { c, h, seat, x, name:h.fd ? "face-down card" : h.name || nameOf(h) };
 }
 function showAttach(a){
@@ -3899,7 +4019,7 @@ document.addEventListener("pointerdown", e => {
   const ce = e.target.closest?.(".card.mine"); if (!ce || e.button !== 0 || !$("#modal").classList.contains("hidden")) return;
   const iid = ce.dataset.iid, zone = ce.dataset.zone; if (!iid) return;
   drag = { iid, zone, el:ce, sx:e.clientX, sy:e.clientY, moved:false, ghost:null };
-  longPress = setTimeout(() => { if (drag && !drag.moved) { const d = drag; drag = null; cardMenu(d.iid, e.clientX, e.clientY); } }, 550);
+  longPress = setTimeout(() => { if (drag && !drag.moved) { const d = drag; drag = null; if (d.zone === "bf" && d.el.dataset.stack) stackMenu(d.el.dataset.stack, e.clientX, e.clientY); else cardMenu(d.iid, e.clientX, e.clientY); } }, 550);
 });
 document.addEventListener("pointermove", e => {
   if (!drag) return;
@@ -3944,11 +4064,11 @@ document.addEventListener("pointerup", e => {
   const tag = !d.moved && d.zone === "bf" && e.target.closest?.(".mtag");
   if (tag) { const f = findCard(d.iid); if (f) manaFromTag(f.c, tag.dataset.mana); return; }
   if (!d.moved && d.el.dataset.stack && d.zone === "bf" && (e.shiftKey || e.ctrlKey || e.metaKey)) {
-    const pile = stackOf(d.el.dataset.stack).filter(x => String(x.tapped) === String(d.el.dataset.pile === "tapped")), on = pile.every(x => picked.has(x.iid));
+    const pile = stackCards(d.el), on = pile.every(x => picked.has(x.iid));
     for (const x of pile) on ? picked.delete(x.iid) : picked.add(x.iid); showPicked(); pickHint(); return;
   }
   if (!d.moved && d.el.dataset.stack && d.zone === "bf" && picked.size > 1 && stackOf(d.el.dataset.stack).some(x => picked.has(x.iid))) { tapPicked(); return; }
-  if (!d.moved) { if (d.el.dataset.stack && d.zone === "bf") { if (d.el.dataset.pile === "tapped") untapFromStack(d.el.dataset.stack, 1); else tapFromStack(d.el.dataset.stack, 1); } else clickCard(d.iid, d.zone, e); return; }
+  if (!d.moved) { if (d.el.dataset.stack && d.zone === "bf") { if (stackCards(d.el).every(x => x.tapped)) untapFromStack(d.el.dataset.stack, 1); else tapFromStack(d.el.dataset.stack, 1); } else clickCard(d.iid, d.zone, e); return; }
   if (on) {
     if (d.zone === "hand") castSpell(d.iid, { card:on.h.iid, text:`${on.seat === mySeat ? "their own" : nm(on.seat) + "'s"} ${on.name}` });
     else if (on.c.att === on.h.iid) render(); else attachTo(on.c, on.h.iid, on.seat, on.name);
@@ -3979,11 +4099,11 @@ document.addEventListener("pointerup", e => {
   if (atkPlan && d.zone === "bf" && !document.elementsFromPoint(e.clientX, e.clientY).some(x => x.dataset?.drop?.startsWith("atk:"))) {
     const under = document.elementsFromPoint(e.clientX, e.clientY), o = under.map(x => x.closest?.(".opp[data-seat]")).find(Boolean);
     const w = o && under.map(x => x.closest?.(".obf .card[data-iid]")).find(Boolean), wc = w && (players[+o.dataset.seat]?.bf || []).find(c => c.iid === w.dataset.iid);
-    if (o) { planAttack(d.iid, +o.dataset.seat, wc && isWalker(wc) ? wc.iid : ""); return; }
+    if (o) { planDrop(d, +o.dataset.seat, wc && isWalker(wc) ? wc.iid : "", e); return; }
   }
   const t = dropTarget(e); if (!t) return;
   const to = t.dataset.drop;
-  if (to.startsWith("atk:")) { const [, seat, w] = to.split(":"); if (d.zone === "bf" && atkPlan) planAttack(d.iid, +seat, w || ""); return; }
+  if (to.startsWith("atk:")) { const [, seat, w] = to.split(":"); if (d.zone === "bf" && atkPlan) planDrop(d, +seat, w || "", e); return; }
   if (to === "bf") {
     const r = t.getBoundingClientRect(), cw = cardW(t), S = spanOf(t);
     let x = (e.clientX - d.dx - r.left) / r.width * S, y = (e.clientY - d.dy - r.top) / r.height;
@@ -4030,7 +4150,7 @@ const pickedCards = () => me.zones.bf.filter(c => picked.has(c.iid));
 function showPicked(){
   for (const id of [...picked]) if (!me.zones.bf.some(c => c.iid === id)) picked.delete(id);
   for (const e of document.querySelectorAll("#bf .card[data-iid]")) {
-    const stack = e.dataset.stack ? stackOf(e.dataset.stack).filter(c => String(c.tapped) === String(e.dataset.pile === "tapped")) : null;
+    const stack = e.dataset.stack ? stackCards(e) : null;
     e.classList.toggle("picked", stack ? stack.some(c => picked.has(c.iid)) : picked.has(e.dataset.iid));
   }
 }
@@ -4087,7 +4207,7 @@ document.addEventListener("pointerup", e => {
   if (!b.add) picked.clear();
   for (const ce of document.querySelectorAll("#bf .card[data-iid]")) {
     const c = ce.getBoundingClientRect(); if (c.right < r.left || c.left > r.right || c.bottom < r.top || c.top > r.bottom) continue;
-    if (ce.dataset.stack) { for (const x of stackOf(ce.dataset.stack).filter(x => String(x.tapped) === String(ce.dataset.pile === "tapped"))) picked.add(x.iid); }
+    if (ce.dataset.stack) { for (const x of stackCards(ce)) picked.add(x.iid); }
     else picked.add(ce.dataset.iid);
   }
   showPicked(); pickHint();
@@ -4123,14 +4243,14 @@ document.addEventListener("contextmenu", e => {
   if (dc && !me.watch) { e.preventDefault(); theirCardMenu(+dc.dataset.seat, dc.dataset.iid, e.clientX, e.clientY); return; }
   const oc = e.target.closest?.(".opp .card");
   if (!oc && e.target.closest?.(".opp") && !me.watch && table.started) { e.preventDefault(); oppMenu(+e.target.closest(".opp").dataset.seat, e.clientX, e.clientY); return; }
-  if (oc && oc.dataset.iid) { e.preventDefault(); theirCardMenu(+oc.closest(".opp").dataset.seat, oc.dataset.iid, e.clientX, e.clientY); return; }
+  if (oc && oc.dataset.iid) { e.preventDefault(); theirCardMenu(+oc.closest(".opp").dataset.seat, oc.dataset.mem ? freeAtk(oc) : oc.dataset.iid, e.clientX, e.clientY); return; }
   const cell = e.target.closest?.(".hubcell[data-seat]"); if (cell && !me.watch && table.started) { e.preventDefault(); oppMenu(+cell.dataset.seat, e.clientX, e.clientY); return; }
   if (e.target.closest?.("#bf, #myFrame, #myPlate")) { e.preventDefault(); matMenu(e.clientX, e.clientY); }
 });
 // Your own mat: every tool in the Table menu, and your library's search, right where you click
 function matMenu(x, y){
   const from = id => () => $(id).onclick({ currentTarget:{ getBoundingClientRect:() => ({ left:x, bottom:y - 4 }) } });  // (a tool with a menu of its own opens it here)
-  openMenu(x, y, [{ head:"Your mat" }, { label:"Untap everything (U)", fn:untapAll }, { label:"Draw a card", fn:() => $("#drawBtn").click() }, { label:"Roll dice...", fn:from("#rollBtn") },
+  openMenu(x, y, [{ head:"Your mat" }, { label:"Untap everything (U)", fn:untapAll }, { label:"Tidy your battlefield", fn:tidyBoard }, { label:"Draw a card", fn:() => $("#drawBtn").click() }, { label:"Roll dice...", fn:from("#rollBtn") },
     { label:"Create a token...", fn:tokenDialog }, { label:"Search your library...", fn:searchLib }, "-", { label:"Group effects...", fn:() => $("#fxBtn").click() },
     { label:"Turn order...", fn:() => $("#orderBtn").click() }, { label:"Monarch, initiative, day and night...", fn:from("#desigBtn") }, "-",
     { label:"Log & chat", fn:() => { if (!document.body.classList.contains("panel-open")) $("#logBtn").click(); } }, { label:"Change your playmat...", fn:() => $("#matBtn").click() }]);
@@ -4271,7 +4391,7 @@ function openMenu(x, y, items){
   }
   m.classList.remove("hidden");
   const r = m.getBoundingClientRect();
-  m.style.left = Math.min(x, innerWidth - r.width - 8) + "px"; m.style.top = Math.min(y, innerHeight - r.height - 8) + "px";
+  m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px"; m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
   m.querySelector("button")?.focus();
 }
 function closeMenu(){ $("#menu").classList.add("hidden"); }
@@ -5077,6 +5197,13 @@ function startAttack(){
   atkAt = new Map(me.zones.bf.filter(c => c.atk && c.aw).map(c => [c.iid, c.aw]));
   renderAtkBar();
 }
+// (a stack dropped on a player: how many of them attack)
+function planDrop(d, seat, aw, e){
+  const key = d.el.dataset.stack, n = key ? canAttack(stackOf(key)).length : 0;
+  if (n < 2) { planAttack(n ? canAttack(stackOf(key))[0].iid : d.iid, seat, aw); return; }
+  const who = aw ? walkerName(seat, aw) : nm(seat);
+  openMenu(e.clientX, e.clientY, [{ head:`Attack ${who} with how many?` }, ...howMany(n, v => `Attack with ${v}`, `Attack ${who} with how many?`, v => attackWithStack(key, seat, aw, v))]);
+}
 function planAttack(iid, seat, aw = ""){
   const c = me.zones.bf.find(x => x.iid === iid); if (!c) return;
   if (seat && aw) atkAt.set(iid, aw); else atkAt.delete(iid);
@@ -5129,10 +5256,12 @@ function renderAtkBar(){
     bar.dataset.sig = sig; bar.classList.toggle("mid", mid); bar.removeAttribute("style");
     const send = el("button", { type:"button", className:"btn small primary", textContent:`Send the attack (${atkPlan.size})` }); send.onclick = confirmAttack;
     const cancel = el("button", { type:"button", className:"btn small", textContent:"Cancel" }); cancel.onclick = () => { atkPlan = null; renderAtkBar(); };
+    const keyOf = new Map([...landStacks(me.zones.bf)].flatMap(([k, g]) => g.map(c => [c.iid, k])));
     const whom = foes.filter(s => [...atkPlan.values()].includes(s)).map(nm).join(" and ");
     bar.replaceChildren(...foes.map(s => {
       const mine = me.zones.bf.filter(c => atkPlan.get(c.iid) === s && !atkAt.has(c.iid)), rest = able.filter(c => atkPlan.get(c.iid) !== s || atkAt.has(c.iid));
-      const stay = c => { const x = el("button", { type:"button", textContent:`${nameOf(c)} ×`, ariaLabel:`${nameOf(c)} stays home` }); x.onclick = () => planAttack(c.iid, 0); return x; };
+      const chip = cs => { const n = cs.length > 1 ? ` (${cs.length})` : "", x = el("button", { type:"button", textContent:`${nameOf(cs[0])}${n} ×`, ariaLabel:`${nameOf(cs[0])}${n} stays home` }); x.onclick = () => { for (const c of cs) planAttack(c.iid, 0); }; return x; };
+      const stay = l => { const g = new Map(); for (const c of l) { const k = keyOf.get(c.iid) || c.iid; g.set(k, [...(g.get(k) || []), c]); } return [...g.values()].map(chip); };  // (one chip for the ones out of the same stack)
       // (each planeswalker and battle of theirs: its own target, apart from the player)
       const pws = (players[s]?.bf || []).filter(isWalker).map(w => {
         const at = me.zones.bf.filter(c => atkAt.get(c.iid) === w.iid), loy = w.ctr?.loyalty ?? w.ctr?.defense;
@@ -5140,13 +5269,13 @@ function renderAtkBar(){
         allW.onclick = () => { for (const c of able) { atkPlan.set(c.iid, s); atkAt.set(c.iid, w.iid); } renderAtkBar(); };
         const t = el("div", { className:"atkpw", title:`Drag creatures here to attack ${nm(s)}'s ${w.name}` },
           el("b", { textContent:`${w.name}${loy != null ? ` (${loy})` : ""}` }),
-          at.length ? el("div", { className:"chips" }, ...at.map(stay)) : el("span", { className:"hint", textContent:"Drop creatures here" }), able.some(c => atkAt.get(c.iid) !== w.iid) ? allW : "");
+          at.length ? el("div", { className:"chips" }, ...stay(at)) : el("span", { className:"hint", textContent:"Drop creatures here" }), able.some(c => atkAt.get(c.iid) !== w.iid) ? allW : "");
         t.dataset.drop = `atk:${s}:${w.iid}`; return t;
       });
       const all = el("button", { type:"button", className:"atkall", textContent:"Send everything here", title:`Every creature of yours that can attack goes at ${nm(s)}` });
       all.onclick = () => { for (const c of able) { atkPlan.set(c.iid, s); atkAt.delete(c.iid); } renderAtkBar(); };
       const box = el("div", { className:"atkdrop", title:`Drag creatures here to attack ${nm(s)}` }, el("b", { textContent:`Attack ${nm(s)}` }),
-        mine.length ? el("div", { className:"chips" }, ...mine.map(stay))
+        mine.length ? el("div", { className:"chips" }, ...stay(mine))
           : el("span", { className:"hint", textContent:mid ? "Drop creatures on this mat" : "Drag creatures here" }), mid && rest.length ? all : "",
         pws.length ? el("div", { className:"atkpws" }, el("span", { className:"hint", textContent:"Or a planeswalker or battle:" }), ...pws) : "");
       box.dataset.drop = `atk:${s}`; box.style.borderColor = SEAT_HEX[s - 1]; return box;
@@ -5160,7 +5289,7 @@ function renderAtkBar(){
   for (const o of document.querySelectorAll(".opp[data-seat]")) o.classList.toggle("atkt", mid && foes.includes(+o.dataset.seat));
   for (const e of document.querySelectorAll(".opp .obf .card[data-iid]")) e.classList.toggle("atkw", walkers.includes(e.dataset.iid));
   placeAtkBar();
-  document.querySelectorAll("#bf .card").forEach(x => x.classList.toggle("planatk", atkPlan.has(x.dataset.iid)));
+  document.querySelectorAll("#bf .card").forEach(x => x.classList.toggle("planatk", (x.dataset.mem || x.dataset.iid || "").split(" ").some(i => atkPlan.has(i))));
 }
 function confirmAttack(){
   // (marks the attackers and draws their arrows, for everyone to see; tapping them, damage and the rest are by hand)
@@ -5173,7 +5302,7 @@ function confirmAttack(){
     c.atk = s; c.aw = aw; c.blk = ""; me.arrows.push(aw ? { from:c.iid, card:aw } : { from:c.iid, player:s });
     const who = aw ? `${nm(s)}'s ${walkerName(s, aw)}` : nm(s); (by[who] = by[who] || []).push(nameOf(c));
   }
-  for (const [who, list] of Object.entries(by)) say(`attacked ${who} with ${list.join(", ")}.`);
+  for (const [who, list] of Object.entries(by)) say(`attacked ${who} with ${[...new Set(list)].map(n => { const k = list.filter(x => x === n).length; return k > 1 ? `${k} ${n}s` : n; }).join(", ")}.`);
   if (!Object.keys(by).length) say("isn't attacking.");
   atkPlan = null; renderAtkBar(); changed();
 }
@@ -5385,7 +5514,7 @@ function renderDefend(){
    blocker steps out toward the attacker it blocks; when the damage lands, each blocked attacker slams into its
    blockers, every creature that took damage shakes with the damage over it, and the ones that died fade and grey
    before they go to the graveyard. */
-const cardAt = iid => document.querySelector(`#bf .card[data-iid="${CSS.escape(iid)}"], .obf .card[data-iid="${CSS.escape(iid)}"]`);
+const cardAt = onTable;
 const centerOf = e => { const r = e.getBoundingClientRect(); return { x:r.left + r.width / 2, y:r.top + r.height / 2 }; };
 let seenAtk = new Set(), seenBlk = new Set();
 function combatMoves(){
@@ -5987,7 +6116,7 @@ $("#leaveBtn").onclick = () => {
   setTimeout(() => { try { peer.destroy(); } catch {} location.href = location.pathname; }, 400);
 };
 $("#helpBtn").onclick = () => {
-  const s = (key, label) => { const cb = el("input", { type:"checkbox", checked:settings[key] }); cb.onchange = () => { settings[key] = cb.checked; store.set(`kt-dig-${{ autoUntap:"untap", autoDraw:"draw", autoMana:"mana", turnAlert:"alert", hoverPop:"pop", logPop:"logpop", sounds:"sounds", stackLands:"stack" }[key]}`, cb.checked ? "1" : "0"); if (key === "turnAlert") askAlerts(); if (key === "stackLands") render(); }; return el("label", { style:"display:flex;gap:8px;align-items:center;margin:4px 0" }, cb, label); };
+  const s = (key, label) => { const cb = el("input", { type:"checkbox", checked:settings[key] }); cb.onchange = () => { settings[key] = cb.checked; store.set(`kt-dig-${{ autoUntap:"untap", autoDraw:"draw", autoMana:"mana", turnAlert:"alert", hoverPop:"pop", logPop:"logpop", sounds:"sounds", stackLands:"stack", stackCopies:"copies" }[key]}`, cb.checked ? "1" : "0"); if (key === "turnAlert") askAlerts(); if (key === "stackLands" || key === "stackCopies") setStacking(key, cb.checked); }; return el("label", { style:"display:flex;gap:8px;align-items:center;margin:4px 0" }, cb, label); };
   openModal("How to play", el("div", {},
     el("p", { innerHTML:"<b>Drag</b> cards between your hand, battlefield, library, graveyard, exile and command zone (hold Shift when dropping on the library to put it on the bottom). <b>Click</b> a card on the battlefield to tap or untap it. <b>Double-click</b> a card in hand to play it. <b>Right-click</b> (or press and hold) a card or your library for everything else: counters, transform, face down, tokens, scry, surveil, mill, search, reveal." }),
     el("p", { innerHTML:"<b>Keys:</b> U untap all, T tap the card you're pointing at. (Drawing is a double-click on your library, so it can't happen by accident.)" }),
@@ -5997,12 +6126,14 @@ $("#helpBtn").onclick = () => {
     el("p", { innerHTML:"<b>Other players:</b> a card that does something to them (\"each opponent draws a card\", \"each player discards a card\", like Cut a Deal) has it in its right-click menu, and offers it when it resolves; <b>Group effects</b> does the same for anything else. Discards and sacrifices let each player choose. <b>Terms</b> lists Magic's keywords and terms, and viewing a card shows the ones on it." }),
     el("p", { innerHTML:"<b>Out of the game:</b> at 0 life (or the poison or commander damage limit) you're asked whether you're out, and <b>Concede</b> is always there. Players who are out are skipped in turn order." }),
     el("p", { innerHTML:"<b>House rules</b> (friendly mulligans, starting life, table agreements) are picked before the first game. <b>Monarch...</b> tracks the monarch, the initiative, and day and night. In 60-card games, <b>Sideboard</b> swaps cards between games. The lobby checks your deck against the format." }),
+    el("p", { innerHTML:"<b>Stacks and Tidy</b>: identical cards and tokens show as one card marked ×8, with how many are tapped. Click it to tap one; right-click to tap or attack with as many as you say; dropped on a player during combat, it asks how many attack. One that changes (a counter, a buff) stands beside the stack. <b>Tidy</b>, on your name plate, sorts your battlefield: creatures in front, then other permanents, then lands. Undo puts it back." }),
     el("p", { innerHTML:"<b>Combat</b>: everything is by hand, as at a real table. On your turn, <b>Go to combat</b> in the middle of the table outlines every other player's mat; drag each attacker onto the mat of the player it attacks (or onto a planeswalker or battle), then <b>Send the attack</b>: that marks them and draws their arrows for everyone, and nothing else. The player attacked sees who's coming; to block, right-click an attacker and pick <b>Block it with</b>. Tap your creatures, change life totals and move what died yourselves, then <b>End combat</b>. Nothing untaps or draws for you at the start of your turn. Right-click a card for <b>Buffs (not counters)</b>. Drag an Equipment or Aura onto a card to <b>attach</b> it; drag it off to take it back. Creatures fighting each other is up to you. Arrows clear when the turn passes, or with <b>Clear arrows</b>. <b>Roll dice</b> has every die. Right-click your library, graveyard or exile for everything cards do to them. Basic lands of one kind stack: click a stack to tap one, right-click for more. The clocks at the top count the game and the turn; <b>House rules</b> can set a turn time limit." }),
     el("p", { innerHTML:"Right-click an empty spot on your mat for every tool, or use the <b>Table</b> and <b>Game</b> menus at the top (U untaps everything, Ctrl+Z takes back your last moves). <b>Log &amp; chat</b> opens at the top right, and while it's closed new lines pop up for a few seconds. Click an empty part of another player's battlefield (or <b>Zoom in</b>) to see it up close; click again or press Esc to go back. Anyone can watch a table by ticking <b>Just watch</b> in the lobby." }),
     el("h3", { textContent:"Settings" }),
     s("hoverPop", "Enlarge a card when I point at it"),
     s("logPop", "Pop up new log and chat lines for a few seconds while the log is closed"),
     s("stackLands", "Stack basic lands of the same kind (click a stack to tap one, right-click for more)"),
+    s("stackCopies", "Stack identical cards and tokens (click a stack to tap one, right-click for more)"),
     s("sounds", "Sounds: cards drawn, played, tapped and moved, life changes, dice, shuffles, my turn, being attacked or targeted, and chat"),
     s("turnAlert", "Alert me (a chime and a notification) when my turn starts and this tab is in the background")));
 };
