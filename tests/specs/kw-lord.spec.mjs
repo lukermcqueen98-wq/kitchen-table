@@ -13,7 +13,7 @@ const button = (page, name) => page.locator(".modal").getByRole("button", { name
 test("key terms a card gives your creatures while it's out: on every creature it reaches, for everyone, gone when it leaves", async () => {
   test.setTimeout(120000);
   const browser = await launchBrowser();
-  const a = await newPlayer(browser), b = await newPlayer(browser);
+  const a = await newPlayer(browser, { oneByOne:true }), b = await newPlayer(browser, { oneByOne:true });
   await a.goto(`${BASE}/play.html?kt-test`);
   await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty"); await a.fill("#deckIn", DECK); await a.click("#joinBtn");
   await expect(a.locator("#table")).toBeVisible({ timeout:15000 });

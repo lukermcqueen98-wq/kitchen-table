@@ -4,7 +4,7 @@ import { BASE } from "../support/global-setup.mjs";
 
 test("digital table: a card dropped next to another snaps beside it, lined up; away from cards it stays where it's dropped", async () => {
   test.setTimeout(90000);
-  const browser = await launchBrowser(); const a = await newPlayer(browser);
+  const browser = await launchBrowser(); const a = await newPlayer(browser, { oneByOne:true });
   await a.goto(`${BASE}/play.html?kt-test&dock`);
   await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty"); await a.fill("#deckIn", "60 Gamma Card"); await a.click("#joinBtn");  // (no basic lands: two of those would stack into one pile)
   await expect(a.locator("#table")).toBeVisible({ timeout:15000 });

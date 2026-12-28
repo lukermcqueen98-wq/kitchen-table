@@ -498,7 +498,7 @@ test("digital table: when a game ends, each player picks the same deck or a new 
 test("digital table: attacking by hand, each creature at its own opponent (arrows)", async () => {
   test.setTimeout(150000);
   const browser = await launchBrowser();
-  const [a, b, c] = [await newPlayer(browser), await newPlayer(browser), await newPlayer(browser)];
+  const [a, b, c] = [await newPlayer(browser, { oneByOne:true }), await newPlayer(browser, { oneByOne:true }), await newPlayer(browser, { oneByOne:true })];
   for (const [i, p] of [a, b, c].entries()) {
     const room = i ? new URL(a.url()).searchParams.get("room") : "";
     await p.goto(`${BASE}/play.html?kt-test${room ? "&room=" + room : ""}`);
@@ -608,7 +608,7 @@ test("digital table: inspecting shows both sides of a two-sided card, and cards 
 test("digital table: +1/+0, +0/+1, -1/-0 and -0/-1 counters change power and toughness", async () => {
   test.setTimeout(90000);
   const browser = await launchBrowser();
-  const a = await newPlayer(browser), b = await newPlayer(browser);
+  const a = await newPlayer(browser, { oneByOne:true }), b = await newPlayer(browser, { oneByOne:true });
   await a.goto(`${BASE}/play.html?kt-test`);
   await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty"); await a.fill("#deckIn", "30 Gamma Card\n30 Forest"); await a.click("#joinBtn");
   await expect(a.locator("#table")).toBeVisible({ timeout:15000 });

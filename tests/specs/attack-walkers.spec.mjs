@@ -13,7 +13,7 @@ const addWalker = page => ktp(page, () => { const k = [...ktPlay.cards.values()]
 test("attacking: each planeswalker or battle is its own target, apart from its player", async () => {
   test.setTimeout(120000);
   const browser = await launchBrowser();
-  const a = await newPlayer(browser), b = await newPlayer(browser);
+  const a = await newPlayer(browser, { oneByOne:true }), b = await newPlayer(browser, { oneByOne:true });
   for (const p of [a, b]) await p.addInitScript(() => {});
   await a.goto(`${BASE}/play.html?kt-test`);
   await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty"); await a.fill("#deckIn", DECK); await a.click("#joinBtn");

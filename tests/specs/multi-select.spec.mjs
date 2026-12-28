@@ -7,7 +7,7 @@ const put = (page, spots) => ktp(page, spots => spots.map(([x, y]) => { const c 
 
 test("digital table: pick several cards (a box, or Ctrl-click), tap them all with one click, and a menu for all of them", async () => {
   test.setTimeout(120000);
-  const browser = await launchBrowser(); const [a, b] = [await newPlayer(browser), await newPlayer(browser)];
+  const browser = await launchBrowser(); const [a, b] = [await newPlayer(browser, { oneByOne:true }), await newPlayer(browser, { oneByOne:true })];
   let room = "";
   for (const [i, p] of [a, b].entries()) {
     await p.goto(`${BASE}/play.html?kt-test&dock${room ? "&room=" + room : ""}`);
