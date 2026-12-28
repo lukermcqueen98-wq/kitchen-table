@@ -180,11 +180,11 @@ header .tlogo .c1{transform:rotate(-24deg);animation:fanL 6s ease-in-out infinit
 header .tlogo .c2{transform:rotate(24deg);animation:fanR 6s ease-in-out infinite}
 /* The table, alive: a soft light drifts slowly across the wood, and the mat of the player whose turn it is breathes
    (all still with Game › Animations off) */
-main#play.lt::after{content:"";grid-row:1 / 4;grid-column:1 / -1;margin:-19px -7px;border-radius:18px;z-index:-1;pointer-events:none;
+main#play.lt::after{content:"";grid-area:1/1/3/3;margin:-7px;border-radius:18px;z-index:-1;pointer-events:none;
   background:radial-gradient(40% 55% at 50% 50%,rgba(255,226,160,.13),transparent 70%) 0 0/250% 250% no-repeat;mix-blend-mode:screen;animation:tableLight 38s ease-in-out infinite alternate}
 @keyframes tableLight{0%{background-position:0% 10%}33%{background-position:90% 30%}66%{background-position:30% 95%}100%{background-position:100% 70%}}
 .opp.turn .oframe,#me.turn #myFrame{animation:turnBreath 4s ease-in-out infinite}
-@keyframes turnBreath{50%{box-shadow:0 0 34px 6px rgba(255,207,90,.32)}}
+@keyframes turnBreath{50%{box-shadow:0 0 0 5px var(--brass),0 0 34px 10px rgba(255,207,90,.5)}}
 #turnSparks{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;display:none}
 #turnSparks.on{display:block}
 #turnSparks .ring{position:absolute;inset:0}
@@ -350,7 +350,7 @@ body.nomotion .dungeon .droom.here{animation:none}
 .dungeon .dinit{position:absolute;left:50%;top:2%;translate:-50% 0;padding:0 6px;border-radius:999px;background:#ffcf5a;color:#241602;font:800 9px/15px var(--sans);white-space:nowrap}
 .dungeon .dfoot{position:absolute;left:4%;right:4%;bottom:1.5%;text-align:center;font:700 9px/14px var(--sans);color:#efe9ff;background:rgba(15,9,30,.82);border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dungeon .btn{position:absolute;right:-4px;bottom:-12px;padding:2px 10px;font-size:11px}
-.opiles .dungeon{width:min(170px,calc((var(--fw,400px) / var(--ba,2) - 10px) * .718))}
+.opiles .dungeon{width:150px}
 .ocz .card{--w:52px;position:relative}
 /* Your area: battlefield over your hand, and your side panel (life, piles, command zone...) down the whole right edge */
 #me{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"bf side" "hand side";min-height:0;margin:8px;border:1px solid var(--felt-edge);border-radius:10px;background:rgba(0,0,0,.12);overflow:hidden}
@@ -386,30 +386,14 @@ body.nomotion .dungeon .droom.here{animation:none}
 .ocmd.mid{position:static;max-width:none;background:none;padding:0 4px;font-size:12px;border-left:3px solid var(--pc,#888);border-radius:0}
 .ocmd b{border:1px solid var(--pc,#888);border-left-width:4px;border-radius:7px;padding:0 6px;color:var(--parchment)}
 .ocmd b.danger{background:#ff7d9c;border-color:#ff7d9c;color:#2a0a14}
-main#play.lt [data-slot^="T"] .ocmd{top:6px;left:auto;right:6px}
-main#play.lt [data-slot="L"] .ocmd,main#play.lt [data-slot="BR"] .ocmd{top:6px}
-main#play.lt [data-slot="R"] .ocmd{top:auto;bottom:6px}
 .orderlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .orderlist li{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--felt-edge);border-radius:10px}
 .orderlist li b{flex:1}
-/* The middle of the long table, the same two lines whatever is in them (so the boards never move): your life over
-   your counters; the steps of the turn over the one thing to do next; then, in Commander, the damage grid */
-main#play.lt #side{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"life acts row" "ctrl acts row";grid-template-rows:46px 44px;row-gap:6px;align-content:start;column-gap:10px;align-items:center;justify-items:start;container-type:inline-size}
-main#play.lt #side .lifebox{grid-area:life} main#play.lt #actsRow{grid-area:acts}
-main#play.lt #side .row{grid-area:row;justify-self:end} main#play.lt #ctrlBox{grid-area:ctrl;justify-content:flex-start;max-width:190px}
-main#play.lt #myBadges,main#play.lt #dungeonBox{grid-column:1 / -1}
-main#play.lt #handCount{display:none}  /* (your hand is right there) */
-#actsRow{display:none}
-main#play.lt #side #actsRow{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:6px 10px;box-sizing:border-box;align-self:stretch;padding:0;border:0;background:none;border-radius:0;overflow:hidden;justify-self:stretch}  /* (the two buttons go one over the other when there isn't room side by side) */
-main#play.lt #side .row{flex-direction:column;align-items:flex-end;gap:4px;padding:0;border:0;background:none;border-radius:0}
-main#play.lt #side .row #combatNote{white-space:nowrap}
-main#play.lt #side .row #combatNote:empty{display:none}
-#actsRow .btn{flex:none;height:40px;padding:0 20px;font-size:15px;border-radius:999px;white-space:nowrap}
+#actsRow .btn{flex:none;height:34px;padding:0 18px;font-size:14px;border-radius:999px;white-space:nowrap}
 #actsRow .btn.primary{font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #actsRow #combatNote{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #actsRow #combatNote:empty{display:none}
-@container (max-width:700px){ main#play.lt #side #landChip,main#play.lt #side #drawChip{display:none} }
-@container (max-width:520px){ #actsRow #endTurnBtn{display:none} }
+
 /* (its height is the two lines' (46px + 6px + 44px), set outright rather than as a share of them, which could come out as
    nothing and pile every row onto one line; it never pushes the boards) */
   padding:3px 10px !important;border-radius:12px !important;font-size:12px;line-height:1;overflow:hidden}
@@ -464,6 +448,7 @@ body.panel-open aside#panel{display:flex}
 body:not(.cmd-open) #cmdTrack.float{translate:calc(100% + 24px) 0;visibility:hidden}
 #cmdTrack .ct-head{display:flex;flex-direction:column;gap:6px}
 #cmdTrack h3{margin:0;font-size:15px}
+#cmdTrack .ct-title{display:flex;align-items:center;justify-content:space-between}
 #cmdTrack .ct-tabs{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);align-self:flex-start}
 #cmdTrack .ct-tab{border:0;background:none;color:inherit;font:inherit;font-size:13px;padding:3px 12px;border-radius:999px;cursor:pointer}
 #cmdTrack .ct-tab.on{background:#ffcf5a;color:#241a05;font-weight:700}
@@ -736,154 +721,119 @@ body.nomotion #peekBtn{animation:none}
   main#play.r5{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto minmax(0,2.4fr);grid-template-areas:"L2 T R1" "L1 hub R2" "bar bar bar" "me me me"}
   main#play.r4 #hub,main#play.r5 #hub{grid-area:hub;display:flex;align-items:center;justify-content:center;min-height:0}
 }
-/* Long table (the default): a wooden table with one playmat per player. You always have the near mat; the others sit
-   around it in turn order (the next player at your left end, then across, then your right end). Every battlefield is
-   the same shape (--ba, width over height, from its owner's seat) with cards a fixed share of its width, so a card
-   sits in the same spot on every screen; each opponent's battlefield, piles and command zone face their seat. A slim
-   strip across the middle holds whose turn it is and your life and counters; your hand sits below the table. */
+/* The table (the default): a felt table in four quarters, one per player, filling the window: you at the bottom left,
+   then clockwise in turn order (two players: a half each). Every card stands the right way up for you. Each mat is laid
+   out from its owner's seat and mirrored toward the middle (data-fx, data-fy: left-right, top-bottom), so a card its
+   owner puts beside their piles is beside their piles on every screen, and the box in the middle never hides it.
+   --cw a card, --pw a pile, --hubY how far the piles sit from the middle line (see sizeBoards). */
 @media (min-width:901px){
-  main#play.lt{--ba:2;display:grid;gap:10px;padding:34px 20px 32px;isolation:isolate;justify-content:center;align-content:start;
-    grid-template-columns:minmax(0,.38fr) minmax(0,1fr) minmax(0,.38fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr) auto;
-    grid-template-areas:"L T R" "L mid R" "L me R" "bar bar bar"}
-  main#play.lt4{grid-template-columns:minmax(0,.38fr) repeat(2,minmax(0,.5fr)) minmax(0,.38fr);grid-template-areas:"L T1 T2 R" "L mid mid R" "L me me R" "bar bar bar bar"}
-  main#play.lt5{grid-template-columns:minmax(0,.38fr) repeat(2,minmax(0,.5fr)) minmax(0,.38fr);grid-template-areas:"L T1 T2 R" "L mid mid R" "L me BR R" "bar bar bar bar"}
-  /* (the wood: under the mats and the middle strip, not the hand) */
-  /* (the table: green felt with a fine nap and a pool of light, inside a padded brown leather rail with gold stitching;
-     it reaches a little further out than the mats, never moving them) */
-  main#play.lt::before{content:"";grid-row:1 / 4;grid-column:1 / -1;margin:-31px -19px;border-radius:28px;z-index:-1;border:12px solid transparent;
+  main#play.lt{display:grid;gap:12px;padding:20px;isolation:isolate;overflow:hidden;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-template-areas:"TL TR" "me BR"}
+  main#play.lt0,main#play.lt1{grid-template-areas:"TL TL" "me me"}
+  /* (green felt with a fine nap and a pool of light, inside a padded brown leather rail with gold stitching) */
+  main#play.lt::before{content:"";grid-area:1/1/3/3;margin:-17px;border-radius:26px;z-index:-1;border:10px solid transparent;
     background:radial-gradient(ellipse 55% 50% at 50% 48%,rgba(220,255,210,.13),transparent 75%) padding-box,
       repeating-radial-gradient(circle at 17% 23%,rgba(255,255,255,.025) 0 1px,transparent 1px 3px) padding-box,
       repeating-radial-gradient(circle at 71% 64%,rgba(0,0,0,.05) 0 1px,transparent 1px 4px) padding-box,
       radial-gradient(ellipse at 50% 50%,#2f6e43,#18432a 70%,#0f2e1c) padding-box,
       radial-gradient(ellipse 80% 60% at 30% 20%,rgba(255,220,180,.16),transparent 60%) border-box,
       linear-gradient(180deg,#6a3f27,#4a2a18 60%,#5a3520) border-box;
-    outline:2px dashed rgba(255,207,90,.6);outline-offset:-7px;box-shadow:inset 0 8px 22px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45),0 24px 60px rgba(0,0,0,.6)}
+    outline:2px dashed rgba(255,207,90,.6);outline-offset:-6px;box-shadow:inset 0 8px 22px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45)}
   main#play.lt #opps{display:contents}
-  main#play.lt [data-slot="L"]{grid-area:L} main#play.lt [data-slot="R"]{grid-area:R} main#play.lt [data-slot="T"]{grid-area:T}
-  main#play.lt [data-slot="T1"]{grid-area:T1} main#play.lt [data-slot="T2"]{grid-area:T2} main#play.lt [data-slot="BR"]{grid-area:BR}
-  /* (each mat: rounded, tinted with its player's color; gold while it's their turn) */
-  main#play.lt .opp,main#play.lt #me,main#play.lt .oppwait{position:relative;min-width:0;min-height:0;margin:0;border-radius:14px;overflow:hidden;
-    border:1px solid rgba(0,0,0,.45);background:radial-gradient(ellipse at 50% 45%,var(--mat,#3b2a5c),#120b22 125%);box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.08)}
-  main#play.lt #me{grid-area:me;display:block;container-type:size;border:2px solid #e8dcb5;isolation:isolate}
-  main#play.lt .opp{isolation:isolate}
-  main#play.lt .opp.turn,main#play.lt #me.turn{border:2px solid var(--brass);box-shadow:0 0 0 2px rgba(255,207,90,.35),inset 0 0 40px rgba(0,0,0,.5)}
-  /* (a seat is bare table: the playmat in it carries the tint, the edge and the gold of your turn) */
-  main#play.lt .opp,main#play.lt #me,main#play.lt .opp.turn,main#play.lt #me.turn{border:0;background:none;box-shadow:none;overflow:visible}
-  body.myturn main#play.lt #me{box-shadow:none}
-  main#play.lt .oframe,main#play.lt #myFrame{border-radius:12px;outline:1px solid rgba(0,0,0,.45);background:radial-gradient(ellipse at 50% 45%,var(--mat,#3b2a5c),#120b22 125%);box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.45)}
-  main#play.lt #myFrame{outline:2px solid #e8dcb5}
-  main#play.lt .opp.turn .oframe,main#play.lt #me.turn #myFrame{outline:2px solid var(--brass);box-shadow:0 0 0 4px rgba(255,207,90,.35),0 0 26px rgba(255,207,90,.3),inset 0 0 40px rgba(0,0,0,.5)}
-  main#play.lt .oppwait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-style:dashed;--mat:#2a1f45}
-  main#play.lt .oppwait b{font:700 20px var(--serif)}
-  /* (an open seat: bare table with a dashed outline of the playmat that goes there, the same size as everyone's) */
-  main#play.lt .oppwait{border:0;background:none;box-shadow:none;display:grid;place-items:center;overflow:visible}
-  main#play.lt .waitmat{--pw:min(calc(var(--fw,400px) * .095),calc((var(--fw,400px) / var(--ba) - 26px) / 4.2));--colw:calc(var(--pw) * 2 + 30px);
-    width:calc(var(--fw,400px) + var(--colw));height:calc(var(--fw,400px) / var(--ba));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-    border:2px dashed rgba(232,220,181,.35);border-radius:12px;background:radial-gradient(ellipse at 50% 45%,rgba(42,31,69,.85),rgba(18,11,34,.85) 125%)}
-  main#play.lt [data-slot="L"] .waitmat,main#play.lt [data-slot="R"] .waitmat{width:calc(var(--fw,400px) / var(--ba));height:calc(var(--fw,400px) + var(--colw))}
-  /* (name plates: a pill on the owner's edge of the mat; the end seats' at the bottom) */
-  main#play.lt .ohead{position:absolute;left:50%;top:-28px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;
-    max-width:calc(100% - 12px);overflow:hidden;padding:3px 12px;border:1px solid var(--felt-edge);border-radius:999px;background:rgba(15,9,30,.92);font-size:12px}
-  main#play.lt [data-slot="L"] .ohead,main#play.lt [data-slot="R"] .ohead,main#play.lt [data-slot="BR"] .ohead{top:auto;bottom:-28px}
+  main#play.lt [data-slot="TL"]{grid-area:TL} main#play.lt [data-slot="TR"]{grid-area:TR} main#play.lt [data-slot="BR"]{grid-area:BR}
+  main#play.lt .opp,main#play.lt #me,main#play.lt .oppwait,main#play.lt .opp.turn,main#play.lt #me.turn{position:relative;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;isolation:isolate}
+  main#play.lt #me{grid-area:me;display:block}
+  main#play.lt .obody{position:absolute;inset:0}
+  /* (each mat outlined in its player's color, always; whose turn it is adds a gold ring around that) */
+  main#play.lt .oframe,main#play.lt #myFrame{position:absolute;inset:0;display:block;isolation:isolate;overflow:hidden;border-radius:12px;outline:3px solid var(--pc,#888);outline-offset:-1px;
+    background:radial-gradient(ellipse at 50% 45%,var(--mat,#3b2a5c),#120b22 125%);box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.35)}
+  main#play.lt .opp.turn .oframe,main#play.lt #me.turn #myFrame{box-shadow:0 0 0 5px var(--brass),0 0 26px 4px rgba(255,207,90,.45),inset 0 0 40px rgba(0,0,0,.5)}
+  /* (an open seat: a dashed outline of the mat that goes there) */
+  main#play.lt .waitmat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:2px dashed rgba(232,220,181,.35);border-radius:12px;background:radial-gradient(ellipse at 50% 45%,rgba(42,31,69,.6),rgba(18,11,34,.6) 125%)}
+  main#play.lt .waitmat b{font:700 20px var(--serif)}
+  /* (name plates: in the mat's outer corner, on a strip of its own the cards stay out of) */
+  main#play.lt .ohead,#myPlate{position:absolute;left:8px;bottom:5px;z-index:4;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;max-width:62%;overflow:hidden;padding:2px 12px;
+    border:1px solid var(--felt-edge);border-radius:999px;background:rgba(15,9,30,.92);font-size:12px;box-sizing:border-box;height:28px}
+  main#play.lt [data-fy="1"] .ohead{bottom:auto;top:5px}
+  main#play.lt [data-fx="1"] .ohead{left:auto;right:8px}
+  main#play.lt .obody ~ .ohead{left:auto;right:8px;max-width:36%;height:auto} main#play.lt [data-fx="1"] .obody ~ .ohead{right:auto;left:8px}  /* (a hand they're showing: the other end) */
   main#play.lt .ohead .oname{order:1} main#play.lt .ohead .olife{order:2;margin-left:0;font-size:18px} main#play.lt .ohead .ocount,main#play.lt .ohead .badge{order:3}
-  main#play.lt .ohead .ocount ~ .ocount:not(.lands):not(.drawn){display:none}  /* (the plate: name, life and hand, like across a real table) */
-  main#play.lt .obody{position:absolute;inset:0;container-type:size}  /* (the plate sits on the wood just outside the mat) */
-  /* (each battlefield the same shape, as big as fits its mat, turned to face its owner) */
-  /* (each seat: a strip as long as its mat (from its owner's side) and as deep as a board; the board, the same size for
-     everyone, sits in the middle of it, and the piles at the owner's right-hand end of the mat) */
-  main#play.lt .oframe,main#play.lt #myFrame{position:absolute;left:50%;top:50%;display:block;width:calc(var(--fw,400px) + var(--colw));height:calc(var(--fw,400px) / var(--ba));transform:translate(-50%,-50%);
-    isolation:isolate;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.35)}
-  main#play.lt [data-slot^="T"] .oframe{transform:translate(-50%,-50%) rotate(180deg)}
-  main#play.lt [data-slot="L"] .oframe{transform:translate(-50%,-50%) rotate(90deg)}
-  main#play.lt [data-slot="R"] .oframe{transform:translate(-50%,-50%) rotate(-90deg)}
-  /* (the piles at the right-hand edge of every mat, from its owner's seat: command zone, library and exile down the edge,
-     the graveyard beside exile; --pw is a pile's width, small enough that three stack in a board's depth) */
-  main#play.lt .oframe,main#play.lt #myFrame{--pw:min(calc(var(--fw,400px) * .095),calc((var(--fw,400px) / var(--ba) - 26px) / 4.2));--ph:calc(var(--pw) * 1.397 + 8px);--colw:calc(var(--pw) * 2 + 30px)}
-  main#play.lt .oframe .obf,main#play.lt #myFrame #bf{position:absolute;top:0;bottom:0;left:0;width:calc(var(--fw,400px) + var(--colw));container-type:inline-size;border-radius:8px}
-  main#play.lt #bf .card,main#play.lt .obf .card{--w:9cqw}  /* (a little smaller than they were, so more fit on a mat) */
+  main#play.lt .ohead .ocount ~ .ocount:not(.lands):not(.drawn){display:none}  /* (the rest is in the middle, or on the piles) */
+  #myPlate .row{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none} #myPlate #handCount{order:-1} #myPlate :empty{display:none}
+  /* (the battlefield: the whole mat but the name plate's strip along its outer edge) */
+  main#play.lt .oframe .obf,main#play.lt #myFrame #bf{position:absolute;inset:6px 6px 36px;width:auto;height:auto;min-height:0;margin:0;border-radius:8px}
+  main#play.lt [data-fy="1"] .obf{inset:36px 6px 6px}
+  main#play.lt #bf .card,main#play.lt .obf .card{--w:var(--cw)}
+  /* (the piles against the middle lines: commander and library nearest the middle, exile and graveyard behind them) */
+  main#play.lt .oframe,main#play.lt #myFrame{--ph:calc(var(--pw) * 1.397 + 8px);--colw:calc(var(--pw) + 14px)}
   main#play.lt .oframe .opiles{display:contents}
-  main#play.lt .p-cz,main#play.lt .p-lib,main#play.lt .p-gy,main#play.lt .p-ex,main#play.lt .p-dun,
-  main#play.lt #myFrame #czone,main#play.lt #myFrame #libPile,main#play.lt #myFrame #gyPile,main#play.lt #myFrame #exPile{position:absolute;z-index:3;margin:0}
-  main#play.lt .p-cz,main#play.lt #myFrame #czone{right:4px;top:0}
-  main#play.lt .p-lib,main#play.lt #myFrame #libPile{right:4px;top:calc(var(--ph) + 4px)}
-  main#play.lt .p-ex,main#play.lt #myFrame #exPile{right:4px;bottom:0}
-  main#play.lt .p-gy,main#play.lt #myFrame #gyPile{right:calc(var(--pw) + 18px);bottom:0}
-  main#play.lt .p-dun{right:calc(var(--pw) * 2 + 32px);bottom:0}
-  main#play.lt #myFrame .dungeon.p-dun{position:absolute;z-index:4;width:min(170px,calc((var(--fw,400px) / var(--ba,2) - 10px) * .718))}
-  main#play.lt .opiles .dungeon.p-dun{position:absolute;z-index:4}
+  main#play.lt :is(.p-cz,.p-lib,.p-gy,.p-ex,.p-dun),main#play.lt #myFrame :is(#czone,#libPile,#gyPile,#exPile){position:absolute;z-index:3;margin:0;inset:auto;
+    --px:6px;--py:var(--hubY,6px);right:var(--px);top:var(--py)}
+  main#play.lt .p-lib,main#play.lt #myFrame #libPile{--px:calc(var(--colw) + 6px)}
+  main#play.lt .p-gy,main#play.lt #myFrame #gyPile{--px:calc(var(--colw) + 6px);--py:calc(var(--hubY,6px) + var(--ph) + 4px)}
+  main#play.lt .p-ex,main#play.lt #myFrame #exPile{--py:calc(var(--hubY,6px) + var(--ph) + 4px)}
+  main#play.lt .p-dun,main#play.lt #myFrame .dungeon.p-dun{--px:calc(var(--colw) * 2 + 10px);width:var(--dw,150px);z-index:4}
+  main#play.lt [data-fx="1"] :is(.p-cz,.p-lib,.p-gy,.p-ex,.p-dun){right:auto;left:var(--px)}
+  main#play.lt [data-fy="1"] :is(.p-cz,.p-lib,.p-gy,.p-ex,.p-dun){top:auto;bottom:var(--py)}
   main#play.lt .oframe .opile,main#play.lt #myFrame .pile{background:rgba(15,9,30,.75);padding:3px;width:auto}
   main#play.lt .opile .card,main#play.lt .opile .ph,main#play.lt .pile .card,main#play.lt .pile .ph{--w:var(--pw);width:var(--pw);margin:0}
   /* (a pile's name and count sit on the card) */
   main#play.lt .opilelbl,main#play.lt .pilelbl{position:absolute;left:3px;right:3px;bottom:5px;z-index:2;text-align:center;font-size:clamp(6px,calc((var(--pw) - 4px) / 5.6),11px);line-height:1.15;padding:1px 0;background:rgba(15,9,30,.8);border-radius:4px;white-space:nowrap;overflow:hidden}
   main#play.lt .opilelbl .n,main#play.lt .pilelbl .n{display:block;font-size:1.25em;font-weight:800}
-  main#play.lt .oframe .ocz,main#play.lt #myFrame #czone{min-height:var(--ph);min-width:calc(var(--pw) + 10px);border:1px solid var(--felt-edge);border-radius:8px;background:rgba(15,9,30,.6);flex-direction:row;padding:4px}
+  main#play.lt .oframe .ocz,main#play.lt #myFrame #czone{box-sizing:border-box;min-height:var(--ph);min-width:calc(var(--pw) + 8px);border:1px solid var(--brass);border-radius:8px;background:rgba(15,9,30,.6);flex-direction:row;padding:3px}
   main#play.lt #myFrame #czone::before{display:none}
   main#play.lt #side #myPiles{display:none}
   main#play.lt .ocz .card,main#play.lt #czone .card{--w:var(--pw)}
-  /* (the middle strip: whose turn it is, and your life and counters) */
-  main#play.lt #side{grid-area:mid;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;padding:0;border:0;background:none;overflow:visible;min-height:0}
-  main#play.lt #side>*{flex-shrink:1;min-width:0;max-width:100%;background:rgba(15,9,30,.9);border:1px solid rgba(0,0,0,.5);border-radius:999px;padding:3px 12px}
+  main#play.lt .ocz .card ~ .card,main#play.lt #czone .card ~ .card{margin-left:calc(var(--pw) * -.62)}  /* (partners overlap, in the room of one) */
+  /* (the middle: everyone's life in their own corner, with the commander damage they've taken; what to do next between) */
+  main#play.lt #side{grid-area:1/1/3/3;place-self:center;z-index:6;box-sizing:border-box;width:460px;display:grid;gap:5px;padding:7px;border:2px solid var(--brass);border-radius:16px;background:rgba(18,10,34,.97);box-shadow:0 8px 30px rgba(0,0,0,.6);overflow:visible;
+    grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:var(--hc,80px) var(--ha,36px) var(--hc,80px);grid-template-areas:"TL TR" "acts acts" "me BR"}
+  main#play.lt0 #side,main#play.lt1 #side{width:340px;grid-template-areas:"TL TL" "acts acts" "me me"}
+  main#play.lt0 #side{grid-template-rows:0 var(--ha,36px) var(--hc,80px)}
+  main#play.lt2 #side{grid-template-areas:"TL TR" "acts acts" "me me"}
   main#play.lt #side>:empty{display:none}
-  main#play.lt #turnToken{display:inline-flex;align-items:center;flex:none;box-sizing:border-box;height:40px;border-radius:999px;background:var(--brass);color:#241602;font-weight:800;font-size:15px;padding:0 24px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-  main#play.lt #side .lifebox{order:1;gap:8px}
-  main#play.lt #side .lifebox output{font-size:24px}
-  main#play.lt #side .row{order:3;gap:10px}
-  /* (your counters and everyone's commander damage: a line each, one line however many there are (it scrolls sideways),
-     so the middle of the table is always the same size and the boards never move) */
-  main#play.lt #ctrlBox{order:4;box-sizing:border-box;height:36px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:safe center;gap:4px 14px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
-  main#play.lt #ctrlBox::-webkit-scrollbar{display:none}
-  main#play.lt #ctrlBox .ocmd.mid{flex:none;flex-wrap:nowrap}
-  main#play.lt #ctrlBox .cmdsep{flex:none;align-self:stretch;width:1px;background:var(--felt-edge);margin:2px 0}
-  main#play.lt #ctrlBox .ctrlhead{display:none}
-  main#play.lt #ctrlBox .ctrl{gap:6px}
-  main#play.lt #dungeonBox{order:5}
-  main#play.lt #combatBar{display:none}  /* (its note is in the middle strip) */
-  /* (your hand, like Arena: docked at the bottom with just the tops showing; point at it and it rises) */
-  main#play.lt #handWrap{position:fixed;left:50%;bottom:0;z-index:50;max-width:calc(100vw - 40px);padding:0 16px;border:0;background:none;
-    transform:translate(-50%,calc(100% - 62px));transition:transform .18s ease-out;pointer-events:auto}
+  .hubcell{min-width:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:4px 9px;border-radius:10px;background:rgba(255,255,255,.05);border-top:3px solid var(--pc,#888);overflow:hidden}
+  .hubcell.turn{box-shadow:0 0 0 2px var(--brass)}
+  .hubcell.is-out{opacity:.5}
+  #hubMe{grid-area:me}
+  .hubcell .htop{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;white-space:nowrap;min-width:0}
+  .hubcell .htop b{color:var(--pc);filter:brightness(1.3);overflow:hidden;text-overflow:ellipsis}
+  .hubcell .htop .hturn{color:var(--brass)} .hubcell .htop .hpoison{margin-left:auto;color:#9be08f}
+  .hubcell .hlife{font:700 26px/1 var(--serif)}
+  .hubcell .hchips{display:flex;gap:4px;height:20px;overflow:hidden;font-size:12px}
+  .hubcell .hchip{display:inline-flex;align-items:center;gap:4px;height:20px;box-sizing:border-box;padding:0 6px 0 2px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-weight:700}
+  .hubcell button.hchip{cursor:pointer} .hubcell button.hchip:hover{background:rgba(255,207,90,.22)}
+  .hubcell .hchip.zero{opacity:.55} .hubcell .hchip.danger{background:rgba(255,90,122,.28);color:#ff9ab0}
+  .hubcell .hchip i{width:15px;height:15px;border-radius:50%;background:#2a1d45 50% 25%/cover;box-shadow:0 0 0 1.5px var(--cc)}
+  main#play.lt #side .lifebox{justify-content:flex-start;gap:8px}
+  main#play.lt #side .lifebox output{font-size:26px;min-width:1.6ch}
+  main#play.lt #side .lifebox button{width:24px;height:24px;border-radius:50%;border:1px solid var(--brass)}
+  main#play.lt #ctrlBox{margin-left:auto;display:flex;flex-direction:row;gap:8px;min-width:0;font-size:12px}
+  main#play.lt #ctrlBox .ctrl{gap:4px;padding:0} main#play.lt #ctrlBox .ctrl button{width:18px;height:18px;font-size:13px}
+  main#play.lt #actsRow{grid-area:acts;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+  main#play.lt #turnToken{display:inline-flex;align-items:center;height:100%;box-sizing:border-box;border-radius:999px;background:var(--brass);color:#241602;font-weight:800;font-size:14px;padding:0 20px;white-space:nowrap;overflow:hidden}
+  main#play.lt #turnToken.hidden{display:none}
+  main#play.lt #combatBar{display:none}  /* (its note is on your name plate) */
+  /* (your hand, like Arena: docked at the bottom of your mat with just the tops showing; point at it and it rises) */
+  main#play.lt #handWrap{position:fixed;left:var(--hx,50%);bottom:0;z-index:50;padding:0 16px;border:0;background:none;
+    transform:translate(-50%,calc(100% - 56px));transition:transform .18s ease-out;pointer-events:auto}
   main#play.lt #handWrap:hover,main#play.lt #handWrap:focus-within,main#play.lt #handWrap:has(.drop){transform:translate(-50%,-6px)}
   main#play.lt #handWrap>.hint{display:none}
-  main#play.lt #hand{min-height:0;overflow:visible;padding:14px 0 0;justify-content:center;filter:drop-shadow(0 -6px 18px rgba(0,0,0,.55))}
-  main#play.lt #hand .card{--w:124px;margin-right:-34px}
+  main#play.lt #hand{min-height:0;overflow:visible;flex-wrap:nowrap;padding:14px 0 0;justify-content:center;filter:drop-shadow(0 -6px 18px rgba(0,0,0,.55))}
+  main#play.lt #hand .card{--w:124px;flex:none;margin-right:calc(var(--hstep,90px) - 124px)}
+  main#play.lt #hand .card:last-child{margin-right:0}
   main#play.lt #hand .card:hover{transform:translateY(-18px) scale(1.06);z-index:5}
   /* (the tests click cards in your hand: there it stays a strip under the table, unless a test asks for &dock) */
   body.handstrip main#play.lt #handWrap{position:static;grid-column:1 / -1;transform:none;border:1px solid var(--felt-edge);border-radius:12px;background:rgba(15,9,30,.88)}
-  /* (the tests click cards in your hand: there it stays a strip under the table, unless a test asks for &dock) */
-  body.handstrip main#play.lt #handWrap{position:static;grid-column:1 / -1;transform:none;border:1px solid var(--felt-edge);border-radius:12px;background:rgba(15,9,30,.88)}
-  body.handstrip main#play.lt{padding-bottom:10px}
+  body.handstrip main#play.lt #hand{flex-wrap:wrap}
+  /* (new log lines: over the middle line at the left, clear of the cards along the mats' outer edges) */
+  body.quad #feed{left:26px;bottom:calc(50vh - 24px);max-width:min(400px,calc(50vw - 270px))}
+  #myPlate .pip{width:10px;height:10px;border-radius:50%;flex:none;display:block!important}
+  main#play.lt .landstack .stackup{white-space:nowrap;font-size:clamp(7px,calc(var(--cw) / 8),11px)}
+  /* (the log and chat: a box over the table's corner, only while it's open) */
+  body.quad.panel-open aside#panel{top:58px;right:12px;bottom:auto;width:370px;height:min(560px,calc(100vh - 80px));border:2px solid var(--brass);border-radius:14px;background:rgba(20,12,40,.98);box-shadow:0 12px 40px rgba(0,0,0,.7);overflow:hidden}
 }
+@media (min-width:901px) and (max-height:800px){ main#play.lt{--hc:66px;--ha:32px} main#play.lt #side .lifebox output,.hubcell .hlife{font-size:21px} .hubcell{padding:2px 9px} .hubcell .hchips,.hubcell .hchip{height:17px} .hubcell .htop{line-height:15px} main#play.lt #side .lifebox button{width:20px;height:20px} main#play.lt #actsRow .btn{height:30px} }
 #turnToken{display:none}
-/* The space beside the table, when there is some: every table tool and game setting as a button on the left (instead
-   of the Table and Game menus), and the card you point at with the log and chat on the right (instead of pop-ups) */
-#dock{display:none}
-body.docked #dock{position:fixed;z-index:41;left:10px;top:60px;bottom:10px;width:var(--rail,180px);box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:8px;overflow-y:auto;scrollbar-width:thin;
-  border-radius:14px;background:rgba(15,9,30,.94);border:1px solid var(--felt-edge)}
-#dock .dhead{margin:8px 4px 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-#dock .dhead:first-child{margin-top:2px}
-#dock .mhead{padding:0 4px 4px;font-size:12px;color:var(--muted)}
-#dock .mitem{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;width:100%;min-height:36px;padding:4px 10px;border-radius:9px;text-align:left;font-size:13px;white-space:normal}
-#dock .mitem.hidden{display:none}
-#dock .mitem[data-key]::after{content:attr(data-key);flex:none;padding:1px 6px;border-radius:5px;border:1px solid var(--felt-edge);background:rgba(0,0,0,.35);color:var(--muted);font-size:10px;font-weight:600}
-body.docked details.tmenu,body.docked #logBtn,body.rails #feed,body.docked #panelClose{display:none}
-body.docked aside#panel{display:flex;left:auto;right:10px;top:60px;bottom:10px;width:var(--rail,180px);box-sizing:border-box;z-index:41;border:1px solid var(--felt-edge);border-radius:14px;box-shadow:none;background:rgba(15,9,30,.94);overflow:hidden}
-body.docked #chatForm{flex-wrap:wrap}
-body.docked #chatForm input{min-width:0;flex:1 1 100%}
-/* Full screen, where the table fills the width: the same two panels slide out over the table's ends from a tab on
-   each edge, and back */
-.sidetab{display:none}
-body.slide .sidetab{display:flex;align-items:center;gap:6px;position:fixed;z-index:63;top:50%;writing-mode:vertical-rl;padding:14px 5px;border:1px solid var(--brass);background:rgba(20,12,40,.96);color:var(--parchment);
-  font-size:13px;font-weight:700;font-family:inherit;letter-spacing:.04em;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.55);transition:translate .2s ease-out,background .15s}
-body.slide .sidetab:hover{background:rgba(255,207,90,.2)}
-body.slide #dockTab{left:0;translate:0 -50%;border-left:0;border-radius:0 10px 10px 0}
-body.slide #logTab{right:0;translate:0 -50%;border-right:0;border-radius:10px 0 0 10px}
-body.slide.dock-open #dockTab{translate:calc(var(--rail) + 14px) -50%}
-body.slide.panel-open #logTab{translate:calc(-1 * var(--rail) - 14px) -50%}
-body.slide #logTab #logNew{margin:4px 0 0;padding:6px 0}
-body.slide #dock,body.slide aside#panel{z-index:62;box-shadow:0 12px 40px rgba(0,0,0,.7);transition:translate .2s ease-out,visibility .2s;visibility:hidden}
-body.slide #dock{translate:calc(-100% - 16px) 0}
-body.slide aside#panel{translate:calc(100% + 16px) 0}
-body.slide.dock-open #dock,body.slide.panel-open aside#panel{translate:0 0;visibility:visible}
-body.nomotion.slide :is(#dock,aside#panel,.sidetab){transition:none}
 /* Attacking at the long table: the middle walks you through it, and every other mat is a place to drop attackers */
 #atkBar.mid{position:fixed;inset:0;z-index:55;display:block;padding:0;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:none;animation:none}
 #atkBar.mid>*{position:fixed;pointer-events:auto;box-sizing:border-box}
@@ -901,7 +851,7 @@ body.nomotion.slide :is(#dock,aside#panel,.sidetab){transition:none}
 .atkgo .sum{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .atkgo .sum small{color:var(--muted);font-size:12px}
 .atkgo .btn{flex:none;height:34px;padding:0 16px;border-radius:999px;white-space:nowrap}
-.opp.atkt .oframe{outline:3px dashed var(--pc,#ff9d6b);outline-offset:-3px}
+main#play.lt .opp.atkt .oframe{outline-style:dashed;outline-width:4px}
 body.nomotion #atkBar .atkside{animation:none}
 /* Being attacked at the long table: who, with what, and your choices, in the middle (your mat is outlined) */
 /* Being attacked: the attackers big, over the attacker's own mat (see renderDefend) */
@@ -942,9 +892,8 @@ body.nomotion #atkBar .atkside{animation:none}
 #defendBox.pill{transform:translateX(-50%);width:auto;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;justify-content:center;padding:6px 8px 6px 14px;border-radius:14px;white-space:nowrap}
 #defendBox.pill b{color:#ff8a8a}
 main#play.lt .ohead .badge.cmd{display:none}  /* (at the long table it's in the middle, once someone has taken some) */
-@media (max-height:800px){ #dock .mitem{min-height:29px;padding:2px 10px} #dock .dhead{margin-top:5px} }
 .opp .obf .card.atkw{outline:3px dashed #ff9d6b;outline-offset:2px}
-body.attacked #myFrame{outline:3px solid var(--danger);outline-offset:-3px;box-shadow:0 0 18px rgba(255,125,156,.55)}
+body.attacked main#play.lt #myFrame{box-shadow:inset 0 0 0 4px var(--danger),inset 0 0 34px rgba(255,90,120,.5)}
 /* (motion for everything that opens: dialogs pop, menus drop, combat boxes slide in, buttons give when pressed) */
 @keyframes fadeIn{from{opacity:0}}
 @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
@@ -1220,11 +1169,7 @@ body.nomotion :is(.rolldie svg,.rollfx.coin .rolldie svg,.rollfx.landed .rolldie
   </aside>
 </section>
 
-<nav id="dock" aria-label="Table tools and game settings"></nav>
-
-<button type="button" class="sidetab" id="dockTab" aria-controls="dock" aria-expanded="false">Tools</button>
 <button type="button" id="cmdTab" class="hidden" aria-controls="cmdTrack" aria-expanded="false"><span class="ct-open">Commander damage</span><span class="ct-close">Close ›</span><span id="cmdBadge" class="hidden"></span></button>
-<button type="button" class="sidetab" id="logTab" aria-controls="panel" aria-expanded="false">Log &amp; chat</button>
 <ul id="feed" aria-hidden="true"></ul>
 <div id="menu" class="hidden" role="menu"></div>
 <div id="pop" class="hidden" aria-hidden="true"><span id="popFace"><img id="popImg" alt=""><i class="sheen"></i></span><img id="popImg2" alt="" class="hidden"><div id="popTerms" class="hidden"></div></div>
@@ -2827,11 +2772,12 @@ function draw(n = 1, quiet = false){
 }
 // Where a card lands on the battlefield when it isn't dropped somewhere: the next free spot, lands on a lower row
 /* Long table: the whole playmat is your battlefield, except under your piles (command zone, library, graveyard,
-   exile): a card put there slides left until it's clear of them. (Every mat has its piles in the same places.) */
+   exile) and the box in the middle: a card put there slides left until it's clear of them. (Every mat has its piles in
+   the same places, seen from its owner's corner.) */
 function clearOfPiles(x, y){
   const bf = $("#bf"); if (!bf || !$("#play").classList.contains("lt") || !bf.clientWidth) return { x, y };
   const r = bf.getBoundingClientRect(), cw = cardW(bf), ch = cw * 1.397;
-  const piles = ["#czone", "#libPile", "#gyPile", "#exPile"].map(q => $(q)?.getBoundingClientRect()).filter(p => p?.width);
+  const piles = ["#side", "#czone", "#libPile", "#gyPile", "#exPile"].map(q => $(q)?.getBoundingClientRect()).filter(p => p?.width);
   for (let i = 0; i < 4; i++) {
     const L = r.left + x * r.width, T = r.top + y * r.height;
     const p = piles.find(p => L < p.right && L + cw > p.left && T < p.bottom && T + ch > p.top); if (!p) break;
@@ -2843,6 +2789,14 @@ function freeSpot(c){
   const bf = $("#bf"), w = bf.clientWidth || 900, h = bf.clientHeight || 400, cw = cardW(bf);
   const dx = (cw + 10) / w, dy = (cw * 88 / 63 * 0.45) / h;  // (rows overlap a little, like a real table)
   const land = isLand(cardOf(c)), y = land ? 0.6 : 0.04;
+  // (at the table: creatures and the rest along your edge, lands behind them, then whichever row has room)
+  if ($("#play").classList.contains("lt") && bf.clientWidth) {
+    const ch = cw * 88 / 63, bottom = 1 - (ch + 4) / h, up = (ch + 8) / h, rows = [0, 1, 2].map(i => bottom - i * up).filter(v => v >= 0);
+    for (const i of land ? [1, 2, 0] : [0, 2, 1]) for (let x = 0.01; rows[i] !== undefined && x < 1 - dx; x += dx) {
+      const yy = rows[i], at = clearOfPiles(x, yy);
+      if (Math.abs(at.x - x) < 0.001 && !me.zones.bf.some(o => Math.abs(o.x - x) < dx * 0.7 && Math.abs(o.y - yy) < up * 0.7)) return { x, y:yy };
+    }
+  }
   for (let row = 0; row < 3; row++) for (let x = 0.01; x < 1 - dx; x += dx) {
     const yy = y + row * dy;
     if (!me.zones.bf.some(o => Math.abs(o.x - x) < dx * 0.7 && Math.abs(o.y - yy) < dy * 0.7)) return { x, y:yy };
@@ -3232,7 +3186,7 @@ function drawBattlefield(box, list, opts){
         e.append(el("span", { className:"stackn", textContent:`×${n}` }), el("span", { className:"stackup", textContent:`${n} ${tapped ? "tapped" : "untapped"}` }));
         box.append(e); place(e, c);
         // (a tapped card lies sideways: set clear of the untapped pile)
-        if (tapped && up) { const w = e.offsetWidth || 84; e.style.left = `calc(min(${c.x * 100}%, 100% - var(--w) * 2.5) + ${Math.round(w * 1.5)}px)`; }
+        if (tapped && up) { const w = e.offsetWidth || parseFloat($("#play").style.getPropertyValue("--cw")) || 84; e.style[flipOf(e).fx ? "right" : "left"] = `calc(min(${c.x * 100}%, 100% - var(--w) * 2.5) + ${Math.round(w * 1.5)}px)`; }
       }
       continue;
     }
@@ -3241,42 +3195,31 @@ function drawBattlefield(box, list, opts){
     if (host) {
       /* An attachment peeks out from behind its card, up and to the right (a bit more for each one), with its name
          on the part that shows; below the card instead when there's no room above. Pointing at it brings it forward. */
-      const n = list.filter(x => x.att === host.iid).indexOf(c) + 1, w = e.offsetWidth || 84;
-      const peek = 0.46 * w * n, above = host.y * (box.clientHeight || 400) >= peek;
-      e.style.left = `calc(${host.x * 100}% + ${0.16 * w * n}px)`;
-      e.style.top = `calc(${host.y * 100}% ${above ? "-" : "+"} ${peek}px)`;
+      const n = list.filter(x => x.att === host.iid).indexOf(c) + 1, w = e.offsetWidth || parseFloat($("#play").style.getPropertyValue("--cw")) || 84;  // (every mat is the same size: yours stands in for one not on the page yet)
+      const { fx, fy } = flipOf(e), H = box.clientHeight || $("#bf").clientHeight || 400, peek = 0.46 * w * n, above = (fy ? H * (1 - host.y) - w * 1.397 : host.y * H) >= peek;
+      e.style[fx ? "right" : "left"] = `calc(${host.x * 100}% ${fx ? "-" : "+"} ${0.16 * w * n}px)`;
+      e.style[fy ? "bottom" : "top"] = `calc(${host.y * 100}% ${above === fy ? "+" : "-"} ${peek}px)`;
       e.style.zIndex = String(-n); e.classList.add("attached");  // (each one further back, so every name shows)
       e.append(el("span", { className:`attname ${above ? "top" : "bottom"}`, textContent:c.fd ? "Face-down card" : c.name || nameOf(c) }));
     }
     else place(e, c);
   }
 }
-/* Long table: every battlefield the same size (--fw, its width from its owner's seat): the biggest that fits every mat,
-   so a board and its cards look the same on every screen */
+/* The table's quarters are sized by the grid; this sets what goes in them, the same on every mat: a card (--cw: a share
+   of the mat's width, or of its depth on a shallow one), a pile (--pw), how far the piles stay off the middle line so
+   the box in the middle doesn't cover them (--hubY), and where your hand sits and how closely its cards overlap. */
 function sizeBoards(){
-  const play = $("#play");
-  if (!play.classList.contains("lt")) { play.style.removeProperty("grid-template-columns"); play.style.removeProperty("grid-template-rows"); placeRails(); return; }
-  /* Every mat the same size (fw: the battlefield's width; the mat is that plus the pile column, and fw / A deep),
-     the biggest that fits: the seats across and on your side upright, the end seats turned sideways and running the
-     table's depth. Each seat is then exactly its mat, so the mats fill the table with slight borders between them
-     and line up edge to edge; the wood wraps them, with the name plates on it. */
-  const cs = getComputedStyle(play), g = parseFloat(cs.rowGap) || 12, P = 0;  // (name plates sit on the wood outside the mats)
-  const Wa = play.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const bar = $("#combatBar"), barH = bar && !bar.classList.contains("hidden") ? bar.offsetHeight + g : g;
-  const hw = $("#handWrap"), handH = hw && hw.parentElement === play && getComputedStyle(hw).position === "static" ? hw.offsetHeight + g : 0;  // (the hand as a strip under the table)
-  const Ha = play.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - barH - handH;
-  const side = $("#side"), top = side?.getBoundingClientRect().top || 0, kids = side ? [...side.children].filter(e => e.offsetParent && e.id !== "cmdGrid") : [];  // (the grid only fills the lines the rest make)
-  // (in whole pixels: measured from the layout it sizes, a fraction of a pixel would otherwise creep in and nudge the boards)
-  const m = Math.ceil(Math.max(44, ...kids.map(e => e.getBoundingClientRect().bottom - top + 4))), cols = play.classList.contains("lt4") || play.classList.contains("lt5") ? 2 : 1;
-  // (the mats' shape: as deep as the table allows, so the seats across and on your side fill its depth too)
-  const shape = fw => Math.min(3, Math.max(1.5, 2 * fw / (Ha - P - m - 2 * g)));
-  const matW = (fw, A) => { const pw = Math.min(fw * .095, (fw / A - 26) / 4.2); return fw + pw * 2 + 30; };
-  const fits = fw => { const A = shape(fw), H = fw / A, W = matW(fw, A); return 2 * H + cols * W + (cols + 1) * g <= Wa && 2 * H + P + m + 2 * g <= Ha && W + P <= Ha; };
-  let lo = 120, hi = 3000; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (fits(mid)) lo = mid; else hi = mid; }
-  const fw = lo, A = shape(fw), H = Math.floor(fw / A), W = Math.ceil(matW(fw, A)), midRow = Math.max(m, W + P - 2 * H - P - 2 * g);
-  play.style.setProperty("--fw", `${fw}px`); play.style.setProperty("--ba", `${A}`);
-  play.style.gridTemplateColumns = `${H}px ${cols === 2 ? `${W}px ${W}px` : `${W}px`} ${H}px`;
-  play.style.gridTemplateRows = `${H + P}px ${midRow}px ${H}px auto`;
+  const play = $("#play"), set = (k, v) => play.style.setProperty(k, `${Math.round(v)}px`);
+  if (!play.classList.contains("lt")) { for (const k of ["--cw", "--pw", "--hubY", "--dw", "--hx", "--hstep"]) play.style.removeProperty(k); return; }
+  const f = $("#myFrame")?.getBoundingClientRect(), side = $("#side"); if (!f?.width) return;
+  const w = f.width - 12, h = f.height - 42, cw = Math.max(28, Math.min(w * .095, h * .215));
+  const halves = /\blt[01]\b/.test(play.className), hub = side.getBoundingClientRect();
+  const hubY = halves ? 6 : Math.max(6, hub.bottom - f.top + 6), room = f.height - hubY - 40;
+  const pw = Math.max(20, Math.min(cw * .84, (room - 20) / 2 / 1.397));
+  set("--cw", cw); set("--pw", pw); set("--hubY", hubY); set("--dw", Math.min(170, room * .7));
+  const plate = $("#myPlate").getBoundingClientRect(), n = me?.zones?.hand.length || 1, l = plate.right + 8, r = f.right - 8, step = n > 1 ? clamp((r - l - 124 - 32) / (n - 1), 14, 90) : 90;
+  const mid = f.left + f.width / 2, half = ((n - 1) * step + 124 + 32) / 2;  // (in the middle of your mat, or as near as your name plate lets it)
+  set("--hx", Math.max(mid, l + half)); set("--hstep", step);
   requestAnimationFrame(placeSides);
 }
 addEventListener("resize", () => requestAnimationFrame(sizeBoards));
@@ -3414,7 +3357,7 @@ function whereWent(iid, seat){
   const o = document.querySelector(`.opp[data-seat="${seat}"]`); return o?.querySelector(".ohead") || o;
 }
 const bumpEl = e => { if (!e) return; e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); };
-const NUM_SEL = ".pilelbl .n, .opile, .ohead .ocount, #side output:not(#lifeOut), #side .ctrl b, #side .chip";
+const NUM_SEL = ".pilelbl .n, .opile, .ohead .ocount, #side output:not(#lifeOut), #side .ctrl b, #side .chip, #myPlate .chip";
 function snapNums(){
   const m = new Map(), seen = {};
   for (const e of document.querySelectorAll(NUM_SEL)) {
@@ -3437,7 +3380,7 @@ function bumpLife(was){
   if (!motionOK()) return;
   for (const [s, v] of lifeNow()) {
     const w = was.get(s); if (w == null || w === v) continue;
-    const e = s === mySeat ? $("#lifeOut") : document.querySelector(`.opp[data-seat="${s}"] .olife`); if (!e) continue;
+    const e = lifeEl(+s); if (!e) continue;
     e.animate([{ scale:"1" }, { scale:"1.35", color:v < w ? "#ff7d9c" : "#7dffb0", offset:.3 }, { scale:"1" }], { duration:520, easing:"ease-out" });
   }
 }
@@ -3465,7 +3408,7 @@ function drawArrows(){
   for (const [s, p] of Object.entries(players)) {
     const color = SEAT_HEX[s - 1];
     for (const a of p.arrows || []) {
-      const from = at(a.from), to = a.card ? at(a.card) : a.player ? (+a.player === mySeat ? $("#lifeOut") : document.querySelector(`.opp[data-seat="${a.player}"] .olife`)) : null;
+      const from = at(a.from), to = a.card ? at(a.card) : a.player ? lifeEl(+a.player) : null;
       if (from && to) line(from, to, color, "", "ah" + s);
     }
     for (const c of p.bf || []) if (c.att && !(p.bf || []).some(x => x.iid === c.att)) { const a = at(c.iid), b = at(c.att); if (a && b) line(a, b, color, "link", ""); }
@@ -3478,7 +3421,12 @@ addEventListener("resize", () => requestAnimationFrame(drawArrows));
 let wasDesk = matchMedia("(min-width:901px)").matches;
 addEventListener("resize", () => { const d = matchMedia("(min-width:901px)").matches; if (d !== wasDesk && me) { wasDesk = d; render(); } });
 // (kept inside its battlefield: a card placed near the edge on a bigger screen still shows whole)
-function place(e, c){ e.style.left = `min(${c.x * 100}%, 100% - var(--w))`; e.style.top = `min(${c.y * 100}%, 100% - var(--w) * 1.397)`; }
+// (on a mat across the table from its owner's corner, measured from the other side: see the table's CSS)
+const flipOf = e => { const o = e?.closest?.("[data-slot]"); return { fx:o?.dataset.fx === "1", fy:o?.dataset.fy === "1" }; };
+function place(e, c){
+  const { fx, fy } = flipOf(e);
+  e.style[fx ? "right" : "left"] = `min(${c.x * 100}%, 100% - var(--w))`; e.style[fy ? "bottom" : "top"] = `min(${c.y * 100}%, 100% - var(--w) * 1.397)`;
+}
 // How wide a card is on a battlefield right now, in px
 function cardW(box){
   const c = box.querySelector(":scope > .card:not(.attached)"); if (c?.offsetWidth) return c.offsetWidth;
@@ -3506,26 +3454,57 @@ function setMyCmd(c, key, v){
   v = Math.max(0, v); const d = v - (me.cmd[key] || 0); if (!d) return; me.cmd[key] = v; me.life -= d;
   say(`${d > 0 ? "took" : "undid"} ${Math.abs(d)} commander damage from ${c.name} (${nm(c.s)}).`); changed();
 }
+// Every commander at the table, on the battlefield or in its command zone, with its picture
+function cmdrsOut(seats){
+  const zones = s => s === mySeat && !me.watch ? [...me.zones.cz, ...me.zones.bf] : [...(players[s]?.cz || []), ...(players[s]?.bf || [])];
+  return seats.flatMap(s => zones(s).filter(c => c.cmdr).map(c => ({ s, iid:c.iid, name:String(c.name || nameOf(c)), img:cmdArt(s === mySeat && !me.watch ? imgOf(cardOf(c), c.face || 0) : c.img) })));
+}
+const openCmd = on => { const cl = document.body.classList; cl.toggle("cmd-open", on); if (cl.contains("cmd-open")) cl.remove("panel-open"); $("#cmdTab").ariaExpanded = String(cl.contains("cmd-open")); };
+/* The box in the middle of the table: each player's life in their own corner of it, with a chip for each commander
+   that has damaged them (yours lists every commander against you: click one to change it) */
+function renderHubCells(){
+  const side = $("#side"), lt = $("#play").classList.contains("lt"); side.querySelectorAll(".hubcell:not(#hubMe)").forEach(x => x.remove()); if (!lt) return;
+  const seats = [mySeat, ...[...document.querySelectorAll(".opp[data-seat]")].map(o => +o.dataset.seat)], on = !!FORMATS[table.fmt]?.cmdr, cmdrs = on ? cmdrsOut(seats) : [], lethal = ruleNum("cmdrDmg");
+  const chips = s => {
+    const took = (s === mySeat ? me.cmd : players[s]?.cmd) || {}, mine = s === mySeat;
+    return el("div", { className:"hchips" }, ...cmdrs.filter(c => c.s !== s && (mine || took[`${c.s}:${c.iid}`] > 0)).map(c => {
+      const v = took[`${c.s}:${c.iid}`] || 0, label = `${v} commander damage from ${nm(c.s)}'s ${c.name}`;
+      const b = el("button", { type:"button", className:"hchip" + (v >= lethal - 5 ? " danger" : "") + (v ? "" : " zero"), title:`${label} (${lethal} knocks ${mine ? "you" : "them"} out): click for the tracker`, ariaLabel:label }, el("i"), String(v));
+      b.style.setProperty("--cc", SEAT_HEX[c.s - 1]); if (c.img) b.firstChild.style.backgroundImage = `url("${c.img}")`;
+      b.onclick = () => { cmdView = mine ? "you" : "all"; openCmd(true); renderCmdTrack(); }; return b;
+    }));
+  };
+  const turn = s => table.started && table.turnSeat === s;
+  const m = $("#hubMe"); m.style.setProperty("--pc", SEAT_HEX[mySeat - 1]); m.classList.toggle("turn", turn(mySeat)); m.classList.toggle("is-out", !!me.out);
+  m.querySelector(".hchips")?.remove(); if (on) m.append(chips(mySeat));
+  for (const o of document.querySelectorAll(".opp[data-seat]")) {
+    const s = +o.dataset.seat, p = players[s], cell = el("div", { className:"hubcell" + (turn(s) ? " turn" : "") + (p.out ? " is-out" : "") },
+      el("div", { className:"htop" }, el("b", { textContent:p.name }), p.out ? el("span", { className:"hint", textContent:"Out" }) : turn(s) ? el("span", { className:"hturn", textContent:"their turn" }) : null, p.poison ? el("span", { className:"hpoison", textContent:`Poison ${p.poison}` }) : null),
+      el("span", { className:"hlife", title:`${p.name}'s life`, textContent:p.life }), on ? chips(s) : null);
+    cell.dataset.seat = s; cell.style.gridArea = o.dataset.slot; cell.style.setProperty("--pc", SEAT_HEX[s - 1]); side.append(cell);
+  }
+}
+// (where a player's life shows: in the middle of the table, or on their name plate on a small screen)
+const lifeEl = s => s === mySeat ? $("#lifeOut") : document.querySelector(`.hubcell[data-seat="${s}"] .hlife`) || document.querySelector(`.opp[data-seat="${s}"] .olife`);
 function renderCmdTrack(){
   const t = $("#cmdTrack"), tab = $("#cmdTab"), cl = document.body.classList, on = !!(me && FORMATS[table.fmt]?.cmdr);
-  $("#zoom").classList.toggle("hidden", on);
+  $("#zoom").classList.toggle("hidden", on || (cl.contains("quad") && settings.hoverPop));
   if (!on) { t.classList.add("hidden"); tab.classList.add("hidden"); cl.remove("cmd-open"); return; }
-  const rails = cl.contains("rails");
-  if (rails && t.parentElement !== $("#panel")) $("#panelClose").after(t); else if (!rails && t.parentElement !== document.body) document.body.append(t);
-  t.classList.remove("hidden"); t.classList.toggle("float", !rails); tab.classList.toggle("hidden", rails); if (rails) cl.remove("cmd-open");
-  const all = [mySeat, ...seatsAfter(mySeat, presentSeats()).filter(s => s !== mySeat)];
-  const cz = s => s === mySeat ? [...me.zones.cz, ...me.zones.bf] : [...(players[s]?.cz || []), ...(players[s]?.bf || [])];
+  const quad = $("#play").classList.contains("lt");  // (at the table it opens from the damage in the middle; elsewhere from its tab)
+  if (t.parentElement !== document.body) document.body.append(t);
+  t.classList.remove("hidden"); t.classList.add("float"); tab.classList.toggle("hidden", quad);
+  const all = [mySeat, ...seatsAfter(mySeat, presentSeats()).filter(s => s !== mySeat)], cmdrs = cmdrsOut(all);
   const tookOf = s => s === mySeat ? me.cmd || {} : players[s]?.cmd || {};
-  const cmdrs = all.flatMap(s => cz(s).filter(c => c.cmdr).map(c => ({ s, iid:c.iid, name:String(c.name || nameOf(c)), img:cmdArt(s === mySeat ? imgOf(cardOf(c), c.face || 0) : c.img) })));
   const lethal = ruleNum("cmdrDmg"), who = s => s === mySeat ? "You" : players[s]?.name || `Seat ${s}`, short = n => n.split(",")[0];
   const hits = all.flatMap(s => cmdrs.filter(c => c.s !== s).map(c => ({ s, c, v:tookOf(s)[`${c.s}:${c.iid}`] || 0 })));
   const top = Math.max(0, ...hits.map(h => h.v)), view = me.watch ? "all" : cmdView;
-  const sig = JSON.stringify([view, rails, cmdrs, hits.map(h => h.v), lethal, all.map(who), me.watch]);
+  const sig = JSON.stringify([view, quad, cmdrs, hits.map(h => h.v), lethal, all.map(who), me.watch]);
   $("#cmdBadge").textContent = top || ""; $("#cmdBadge").classList.toggle("danger", top >= lethal - 5); $("#cmdBadge").classList.toggle("hidden", !top);
   if (t.dataset.sig === sig) return; t.dataset.sig = sig;
   const art = c => { const a = el("span", { className:"ct-art", title:`${who(c.s) === "You" ? "Your" : who(c.s) + "'s"} ${c.name}` }); if (c.img) a.style.backgroundImage = `url("${c.img}")`; a.style.setProperty("--pc", SEAT_HEX[c.s - 1]); return a; };
   const tabBtn = (k, label) => { const b = el("button", { type:"button", className:"ct-tab" + (view === k ? " on" : ""), textContent:label, ariaPressed:String(view === k) }); b.onclick = () => { cmdView = k; renderCmdTrack(); }; return b; };
-  const head = el("div", { className:"ct-head" }, el("h3", { textContent:"Commander damage" }), me.watch ? "" : el("div", { className:"ct-tabs" }, tabBtn("you", "You"), tabBtn("all", "Everyone")));
+  const shut = el("button", { type:"button", className:"ct-pm", textContent:"✕", ariaLabel:"Close commander damage" }); shut.onclick = () => openCmd(false);
+  const head = el("div", { className:"ct-head" }, el("div", { className:"ct-title" }, el("h3", { textContent:"Commander damage" }), quad ? shut : ""), me.watch ? "" : el("div", { className:"ct-tabs" }, tabBtn("you", "You"), tabBtn("all", "Everyone")));
   const body = [];
   if (view === "you") {
     const foes = cmdrs.filter(c => c.s !== mySeat);
@@ -3560,7 +3539,8 @@ function renderCmdTrack(){
   for (const h of near) body.push(el("p", { className:"ct-warn", textContent:`⚠ ${h.s === mySeat ? "You've" : who(h.s) + " has"} taken ${h.v} from ${who(h.c.s) === "You" ? "your" : who(h.c.s) + "'s"} ${short(h.c.name)}` }));
   t.replaceChildren(head, ...body);
 }
-$("#cmdTab").onclick = () => { const cl = document.body.classList; cl.toggle("cmd-open"); cl.remove("panel-open", "dock-open"); $("#cmdTab").ariaExpanded = String(cl.contains("cmd-open")); sideTabs(); };
+$("#cmdTab").onclick = () => openCmd();
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#play").classList.contains("lt")) { openCmd(false); document.body.classList.remove("panel-open"); } });
 $("#logBtn").addEventListener("click", () => document.body.classList.remove("cmd-open"));
 function editCmdDamage(c, key){
   const out = el("b", { textContent:me.cmd[key] || 0, style:"min-width:40px;text-align:center;font-size:22px" });
@@ -3577,12 +3557,12 @@ function renderOpps(){
   // Round table: each board's place around you (L1 is on your left, next in turn order; see the CSS)
   const POS = [[], ["T"], ["L", "R"], ["L", "T", "R"], ["L1", "L2", "R1", "R2"], ["L1", "L2", "T", "R1", "R2"]][order.length];
   const round = !lt && order.length > 0 && !!POS && !me.watch;  // (alone at the table: your board fills it)
-  // Long table: each player's place, in turn order from your left (see the CSS); with five opponents one shares your side
-  // (the same four seats for 1 to 3 opponents, the empty ones open; four or five: two across, the fifth beside you)
-  const SLOTS = [[], ["T"], ["L", "R"], ["L", "T", "R"], ["L", "T1", "T2", "R"], ["L", "T1", "T2", "R", "BR"]][order.length];
+  // The table: each player's place, clockwise in turn order from you at the bottom left (see the CSS)
+  const SLOTS = order.length < 2 ? ["TL"] : ["TL", "TR", "BR"], FLIP = { TL:[0, 1], TR:[1, 1], BR:[1, 0] };
+  document.body.classList.toggle("quad", lt);
   $("#play").className = lt ? `lt lt${order.length}` : round ? `round r${order.length}` : "";
   const hw = $("#handWrap"); if (lt ? hw.parentElement === $("#me") : hw.parentElement !== $("#me")) (lt ? $("#play") : $("#me")).append(hw);
-  // (long table: your side panel becomes the middle strip; your piles and command zone go on your mat)
+  // (at the table: your side panel becomes the box in the middle; your piles, command zone and name plate go on your mat)
   const side = $("#side");
   if (lt && side.parentElement === $("#me")) {
     $("#play").append(side);
@@ -3590,15 +3570,19 @@ function renderOpps(){
     // (the one thing to do next: go to combat and end your turn, or whose turn it is)
     const endC = el("button", { type:"button", id:"endCombatBtn", className:"btn small primary hidden", textContent:"End combat", title:"Your attackers leave combat and their arrows go" }); endC.onclick = endCombat;
     const end = el("button", { type:"button", id:"endTurnBtn", className:"btn small", textContent:"End my turn", title:"Pass the turn to the next player" }); end.onclick = () => $("#nextTurn").click();
-    side.append(el("div", { id:"actsRow" }, el("span", { id:"turnToken", role:"status" }), $("#attackBtn"), endC, end)); side.querySelector(".row").append($("#combatNote"));
+    side.append(el("div", { id:"actsRow" }, el("span", { id:"turnToken", role:"status" }), $("#attackBtn"), endC, end),
+      el("div", { id:"hubMe", className:"hubcell" }, el("div", { className:"htop" }, el("b", { textContent:"You" }), $("#ctrlBox")), side.querySelector(".lifebox")));
+    const row = side.querySelector(".row"); row.append($("#combatNote")); $("#me").append(el("div", { id:"myPlate" }, el("span", { className:"pip" }), el("b", { textContent:"You" }), row, $("#myBadges")));
   }
   if (!lt && side.parentElement !== $("#me")) {
-    $("#me").prepend($("#bf")); $("#me").append(side); side.querySelector(".lifebox").after($("#myPiles")); $("#myPiles").append($("#libPile"), $("#gyPile"), $("#exPile")); $("#ctrlBox").before($("#czone"));
+    $("#me").prepend($("#bf")); $("#me").append(side); $("#myPiles").append($("#libPile"), $("#gyPile"), $("#exPile"));
+    side.append($("#myBadges"), $("#hubMe .lifebox"), $("#myPiles"), $("#myPlate .row"), $("#czone"), $("#ctrlBox"), $("#dungeonBox"));
     $("#combatBar").append($("#combatNote")); document.querySelector(".topbar .grp").append($("#attackBtn"));
-    $("#myFrame")?.remove(); $("#actsRow")?.remove();
+    for (const id of ["#myFrame", "#actsRow", "#hubMe", "#myPlate"]) $(id)?.remove();
   }
   if (lt) {
     // (whose turn it is, in the middle of the table)
+    $("#me").style.setProperty("--pc", SEAT_HEX[mySeat - 1]); $("#myPlate .pip").style.background = SEAT_HEX[mySeat - 1];
     $("#me").style.setProperty("--mat", `color-mix(in srgb, ${SEAT_HEX[mySeat - 1]} 32%, #1a1030)`);
     const myTurn = table.started && table.turnSeat === mySeat && !me.out;
     $("#turnToken").textContent = !table.started ? "Waiting to start" : table.turnSeat === mySeat ? "Your turn" : `${nm(table.turnSeat)} is up`;
@@ -3606,16 +3590,17 @@ function renderOpps(){
     const fighting = !me.watch && me.zones.bf.some(c => c.atk);  // (your attackers are out: End combat takes them out of it)
     $("#endCombatBtn").classList.toggle("hidden", !fighting); $("#endTurnBtn").classList.toggle("hidden", !myTurn || fighting); $("#attackBtn").classList.toggle("primary", !fighting);
   }
-  // (only seated players have a playmat; alone before the game, the seat across from you asks for players)
-  if (lt && !order.length && !table.started) {
-    const o = el("div", { className:"oppwait" }), w = el("div", { className:"waitmat" }); o.dataset.slot = "T"; o.append(w);
+  // (before the game, a seat still open asks for players: across from you when you're alone, or the fourth corner)
+  if (lt && !table.started && (!order.length || (order.length === 2 && FORMATS[table.fmt].max > 3))) {
+    const o = el("div", { className:"oppwait" }), w = el("div", { className:"waitmat" }); o.dataset.slot = order.length ? "BR" : "TL"; o.append(w);
     const copy = el("button", { type:"button", className:"btn primary", textContent:"Copy invite link" }); copy.onclick = () => $("#copyLink").click();
-    w.append(el("b", { textContent:"Waiting for players" }), el("span", { className:"hint", textContent:"Share your invite link: whoever joins sits across from you." }), copy);
+    w.append(el("b", { textContent:order.length ? "Open seat" : "Waiting for players" }), el("span", { className:"hint", textContent:"Share your invite link: whoever joins sits here." }), copy);
     box.append(o);
   }
   for (const s of order) {
     const p = players[s]; ctrlSeat = s;
     const o = el("div", { className:"opp" + (table.turnSeat === s ? " turn" : "") + (p.out ? " is-out" : "") + (p.away ? " away" : "") }); o.dataset.seat = s;
+    if (lt) { const at = SLOTS[order.indexOf(s)]; o.dataset.slot = at; [o.dataset.fx, o.dataset.fy] = FLIP[at]; o.style.setProperty("--pc", SEAT_HEX[s - 1]); o.style.setProperty("--mat", `color-mix(in srgb, ${SEAT_HEX[s - 1]} 32%, #1a1030)`); }
     const pip = el("span", { className:"pip" }); pip.style.background = SEAT_HEX[s - 1];
     // The top of their library, while they play with it revealed (Future Sight, Courser of Kruphix...)
     const libTopOf = p => { const b = el("div", { className:"opile", title:`The top card of ${p.name}'s library (revealed)` }); const e = cardEl(p.libTop, { small:true }); e.style.position = "relative"; b.append(e, el("span", { className:"opilelbl", textContent:"Library top" })); return b; };
@@ -3643,23 +3628,22 @@ function renderOpps(){
       p.out ? el("span", { className:"badge out", textContent:"Out" }) : null,
       el("span", { className:"olife", title:"Life", textContent:p.life })));
     const cz = el("div", { className:"ocz" }); for (const c of p.cz) cz.append(cardEl(c, { small:true, cz:true }));
-    const bfEl = el("div", { className:"obf" });
+    const bfEl = el("div", { className:"obf" }); o.append(bfEl);  // (in its seat first: which corner decides how its cards are placed)
     drawBattlefield(bfEl, p.bf, { small:true });
-    // (oframe: their battlefield and piles, turned to face their seat at the long table)
+    // (oframe: their battlefield and piles)
     // (at the long table their library sits with their other piles)
     const libOf = () => { const b = el("div", { className:"opile lib" + (p.lib ? "" : " empty"), title:`${p.name}'s library: ${p.lib} cards (right-click for more)` }); b.append(p.lib ? el("div", { className:"card back", style:"position:relative" }) : el("div", { className:"ph" }), el("span", { className:"opilelbl" }, "Library ", el("span", { className:"n", textContent:p.lib }))); return b; };
     const libPile = p.libTop ? libTopOf(p) : lt ? libOf() : null, gyPile = pileOf(p.gy, "gy"), exPile = pileOf(p.ex, "ex"), dun = dungeonCard(s, p.dungeon, false);
-    // (at the long table each pile has its place at the right-hand edge of their mat: p-cz, p-lib, p-gy, p-ex)
+    // (at the table each pile has its place by the middle of it: p-cz, p-lib, p-gy, p-ex)
     cz.classList.add("p-cz"); libPile?.classList.add("p-lib"); gyPile.classList.add("p-gy"); exPile.classList.add("p-ex"); dun?.classList.add("p-dun");
     const frameEl = el("div", { className:"oframe" }, lt ? null : p.cz.length ? cz : null, bfEl,
       el("div", { className:"opiles" }, libPile, gyPile, exPile, dun), lt && p.cz.length ? cz : null);
     o.append(el("div", { className:"obody" }, frameEl));
     if (p.handShown) o.append(el("div", { className:"ohead" }, el("span", { className:"hint", textContent:"Revealed hand:" }), ...p.handShown.map(c => { const e = cardEl(c, { small:true }); e.style.position = "relative"; e.style.setProperty("--w", "40px"); return e; })));
     if (round) o.dataset.pos = POS[order.indexOf(s)];
-    if (lt) { o.dataset.slot = SLOTS[order.indexOf(s)]; o.style.setProperty("--mat", `color-mix(in srgb, ${SEAT_HEX[s - 1]} 32%, #1a1030)`); }
     // Commander damage this player has taken, for everyone: a chip per commander that's hit them, in its player's color
     // (with the commander's name too when one player has two, partners), red when they're close to being knocked out
-    // (at the long table these sit in the middle of the table instead: see renderMine)
+    // (at the table these sit in the middle instead: see renderHubCells)
     const hits = cmdHits(p);
     if (hits.length && !lt) o.append(el("div", { className:"ocmd", title:`Commander damage ${p.name} has taken (${ruleNum("cmdrDmg")} from one commander knocks them out)` },
       el("span", { textContent:"Cmdr dmg" }), ...hits));
@@ -3705,7 +3689,7 @@ function renderMine(){
   };
   ctrl("Poison", () => me.poison, v => { me.poison = v; }, ruleNum("poison"));
   if (me.energy || settings.showEnergy) ctrl("Energy", () => me.energy, v => { me.energy = v; });
-  renderCmdTrack();
+  renderCmdTrack(); renderHubCells();
   // (your Undercity card: at the long table on your own mat, beside your graveyard, where everyone else's sits on
   // theirs; elsewhere in your panel)
   const db = $("#dungeonBox"); db.innerHTML = ""; $("#myFrame .dungeon")?.remove();
@@ -3797,7 +3781,7 @@ function startTargeting(kind, iid){
 function stopTargeting(){ targeting = null; document.body.classList.remove("targeting"); $("#toast").classList.add("hidden"); }
 function pickTarget(e){
   const t = targeting; stopTargeting();
-  const ce = e.target.closest?.(".card"), oppEl = e.target.closest?.(".opp");
+  const ce = e.target.closest?.(".card"), oppEl = e.target.closest?.(".opp, .hubcell[data-seat]");
   const cardIid = ce && (ce.closest("#bf") || ce.closest(".obf")) ? ce.dataset.iid : "";
   const seatOfCard = ce?.closest(".opp")?.dataset.seat ? +ce.closest(".opp").dataset.seat : mySeat;
   const targetName = cardIid ? (seatOfCard === mySeat ? nameOf(findCard(cardIid).c) : findPub(cardIid)?.name || "a card") : "";
@@ -3886,10 +3870,9 @@ document.addEventListener("pointerup", e => {
   const onOpp = !atkPlan && (d.zone === "bf" || d.zone === "hand") && document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest?.(".opp[data-seat]")).find(Boolean);
   if (onOpp) {
     const seat = +onOpp.dataset.seat, obf = onOpp.querySelector(".obf"), f = findCard(d.iid); if (!f || !obf) return;
-    // (where on their battlefield, their way up: the card's top left corner, as a share of it)
-    const m = new DOMMatrix(getComputedStyle(onOpp.querySelector(".oframe")).transform), a = Math.atan2(m.b, m.a), r = obf.getBoundingClientRect(), w = obf.offsetWidth, h = obf.offsetHeight;
-    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), lx = dx * Math.cos(-a) - dy * Math.sin(-a), ly = dx * Math.sin(-a) + dy * Math.cos(-a), cw = cardW(obf);
-    const at = [+((lx + w / 2 - cw / 2) / w).toFixed(3), +((ly + h / 2 - cw * 0.7) / h).toFixed(3)];
+    // (where on their battlefield, from their own corner: the card's near corner, as a share of it)
+    const { fx, fy } = flipOf(obf), r = obf.getBoundingClientRect(), cw = cardW(obf), px = e.clientX - r.left, py = e.clientY - r.top;
+    const at = [+(((fx ? r.width - px : px) - cw / 2) / r.width).toFixed(3), +(((fy ? r.height - py : py) - cw * 0.7) / r.height).toFixed(3)];
     if (d.zone === "bf" && picked.has(d.iid) && picked.size > 1) {
       const n = picked.size;
       openModal(`Give ${n} cards to ${nm(seat)}?`, el("p", { textContent:`${nm(seat)} takes control of all ${n} picked cards (${listNames(pickedCards())}), where you dropped them. You can't undo this; they can give them back.` }),
@@ -4053,8 +4036,17 @@ document.addEventListener("contextmenu", e => {
   const oc = e.target.closest?.(".opp .card");
   if (!oc && e.target.closest?.(".opp") && !me.watch && table.started) { e.preventDefault(); oppMenu(+e.target.closest(".opp").dataset.seat, e.clientX, e.clientY); return; }
   if (oc && oc.dataset.iid) { e.preventDefault(); theirCardMenu(+oc.closest(".opp").dataset.seat, oc.dataset.iid, e.clientX, e.clientY); return; }
-  if (e.target.closest?.("#bf")) { e.preventDefault(); openMenu(e.clientX, e.clientY, [{ label:"Untap all (U)", fn:untapAll }, { label:"Create a token...", fn:tokenDialog }]); }
+  const cell = e.target.closest?.(".hubcell[data-seat]"); if (cell && !me.watch && table.started) { e.preventDefault(); oppMenu(+cell.dataset.seat, e.clientX, e.clientY); return; }
+  if (e.target.closest?.("#bf, #myFrame, #myPlate")) { e.preventDefault(); matMenu(e.clientX, e.clientY); }
 });
+// Your own mat: every tool in the Table menu, and your library's search, right where you click
+function matMenu(x, y){
+  const from = id => () => $(id).onclick({ currentTarget:{ getBoundingClientRect:() => ({ left:x, bottom:y - 4 }) } });  // (a tool with a menu of its own opens it here)
+  openMenu(x, y, [{ head:"Your mat" }, { label:"Untap everything (U)", fn:untapAll }, { label:"Draw a card", fn:() => $("#drawBtn").click() }, { label:"Roll dice...", fn:from("#rollBtn") },
+    { label:"Create a token...", fn:tokenDialog }, { label:"Search your library...", fn:searchLib }, "-", { label:"Group effects...", fn:() => $("#fxBtn").click() },
+    { label:"Turn order...", fn:() => $("#orderBtn").click() }, { label:"Monarch, initiative, day and night...", fn:from("#desigBtn") }, "-",
+    { label:"Log & chat", fn:() => { if (!document.body.classList.contains("panel-open")) $("#logBtn").click(); } }, { label:"Change your playmat...", fn:() => $("#matBtn").click() }]);
+}
 // Drawing takes a double-click (or D, or dragging a card to your hand), so a stray click doesn't draw
 function libHint(){ if (me.zones.lib.length) toast("Double-click your library to draw. Right-click for more."); }
 $("#libPile").onclick = e => { if (!e.target.closest(".card")) libHint(); };
@@ -5003,13 +4995,11 @@ function planAttack(iid, seat, aw = ""){
   if (seat) atkPlan.set(iid, seat); else atkPlan.delete(iid);
   renderAtkBar();
 }
-// The slot in the middle of the long table that the attack and "you're being attacked" panels fill: everything to
-// the right of your life (which stays in view)
+// The slot the attack panel fills: over the top of the box in the middle, so your own life and counters stay in view
 function midSlot(){
-  const side = $("#side"), life = side?.querySelector(".lifebox"); if (!side || !life || !$("#play").classList.contains("lt")) return null;
-  const s = side.getBoundingClientRect(), l = life.getBoundingClientRect(); if (!s.width) return null;
-  const x = Math.max(l.right, $("#ctrlBox").getBoundingClientRect().right || 0) + 10;  // (your life and counters stay in view)
-  return { left:x, top:s.top, width:s.right - x, height:s.height };
+  const s = $("#play").classList.contains("lt") && $("#side").getBoundingClientRect(), mine = $("#hubMe")?.getBoundingClientRect(); if (!s?.width || !mine?.width) return null;
+  const width = Math.min(innerWidth - 16, Math.max(500, s.width)), height = Math.max(84, mine.top - s.top - 3);
+  return { left:s.left + s.width / 2 - width / 2, top:mine.top - 3 - height, width, height };
 }
 const putAt = (e, r) => { e.style.left = `${r.left}px`; e.style.top = `${r.top}px`; e.style.width = `${r.width}px`; e.style.height = `${r.height}px`; };
 function placeAtkBar(){
@@ -5019,7 +5009,7 @@ function placeAtkBar(){
     putAt(bar.querySelector(".atkside"), slot);
     for (const box of bar.querySelectorAll(".atkdrop")) {
       const f = document.querySelector(`.opp[data-seat="${box.dataset.drop.split(":")[1]}"] .oframe`)?.getBoundingClientRect(); if (!f?.width) continue;
-      box.style.left = `${f.left + f.width / 2}px`; box.style.top = `${f.top + f.height / 2}px`; box.style.maxWidth = `${Math.max(150, f.width - 24)}px`;
+      box.style.left = `${f.left + f.width / 2}px`; box.style.top = `${f.top + f.height * (f.top < innerHeight / 3 ? .4 : .6)}px`; box.style.maxWidth = `${Math.max(150, f.width - 24)}px`;
     }
     return;
   }
@@ -5101,57 +5091,18 @@ $("#attackBtn").onclick = () => { if (atkPlan) { atkPlan = null; renderAtkBar();
 addEventListener("resize", () => { if (atkPlan) renderAtkBar(); });
 /* Beside the table: with room to spare there (a wide screen), the Table and Game menus open out as a column of
    buttons on the left, and the log, chat and the card you point at stay open on the right */
-const fullMq = matchMedia("(display-mode: fullscreen)");
-const fullScreen = () => fullMq.matches || !!document.fullscreenElement || !!window.__ktFull;  // (F11, or a page gone full screen)
-function placeRails(){
-  const fr = [...document.querySelectorAll("#myFrame, .oframe, .waitmat")].map(e => e.getBoundingClientRect()).filter(r => r.width);
-  let w = 0, mode = "";
-  // (not with the hand as a strip under the table, as the tests have it: that runs the table's full width)
-  if ($("#play").classList.contains("lt") && fr.length && !$("#play").closest(".hidden") && !document.body.classList.contains("handstrip")) {
-    const gut = Math.min(Math.min(...fr.map(r => r.left)), innerWidth - Math.max(...fr.map(r => r.right))) - 14;  // (to the table's edge)
-    if (gut >= 168) { w = Math.min(gut - 20, 250); mode = "rails"; }
-    else if (fullScreen()) { w = 240; mode = "slide"; }  // (no room beside the table: the panels slide out over its ends)
-  }
-  const cl = document.body.classList, was = cl.contains("rails") ? "rails" : cl.contains("slide") ? "slide" : "", dock = $("#dock");
-  if (mode) document.body.style.setProperty("--rail", `${Math.round(w)}px`);
-  if (mode === was) return;
-  cl.toggle("rails", mode === "rails"); cl.toggle("slide", mode === "slide"); cl.toggle("docked", !!mode); cl.remove("dock-open", "panel-open"); sideTabs(); if (me) renderCmdTrack();
-  // (the hand docks or comes back as a strip under the table, which changes the room the mats have: size them again,
-  // once, rather than at the next redraw)
-  if (!!mode !== !!was && Date.now() - (placeRails.resized || 0) > 1000) { placeRails.resized = Date.now(); requestAnimationFrame(sizeBoards); }
-  if (mode === "slide") $("#logTab").append($("#logNew")); else $("#logBtn").append($("#logNew"));
-  if (!!mode === !!was) return;
-  const pops = [...document.querySelectorAll(".tmenu-pop")];
-  if (mode) {
-    document.querySelectorAll(".tmenu[open]").forEach(d => { d.open = false; });
-    pops.forEach((pop, i) => { const kids = [...pop.children]; kids.forEach(k => { k.dataset.pop = i; }); dock.append(el("span", { className:"dhead", textContent:pop.getAttribute("aria-label") === "Game" ? "This game" : "Table tools" }), ...kids); });
-  } else {
-    for (const k of [...dock.children]) if (k.dataset.pop !== undefined) pops[+k.dataset.pop].append(k);
-    dock.replaceChildren();
-  }
-}
-function sideTabs(){ const cl = document.body.classList; $("#dockTab").ariaExpanded = String(cl.contains("dock-open")); $("#logTab").ariaExpanded = String(cl.contains("panel-open")); }
-$("#dockTab").onclick = () => { document.body.classList.toggle("dock-open"); sideTabs(); };
-$("#logTab").onclick = () => { $("#logBtn").click(); sideTabs(); };
-// (a tool picked from the slide-out panel, or Esc, puts it away)
-$("#dock").addEventListener("click", e => { if (document.body.classList.contains("slide") && e.target.closest(".mitem")) { document.body.classList.remove("dock-open"); sideTabs(); } });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("slide")) { document.body.classList.remove("dock-open", "panel-open"); sideTabs(); } });
-fullMq.addEventListener("change", () => requestAnimationFrame(sizeBoards)); document.addEventListener("fullscreenchange", () => requestAnimationFrame(sizeBoards));
 /* Everyone's pointer, live, and the card they're dragging: a point over a playmat is sent as that mat's seat and where
-   on it (0 to 1 across and down, the mat's own way up), so it lands on the same spot of the same mat on every screen,
-   however each screen has the table turned. Off the mats (the middle, the hand) it isn't shown. */
+   on it (0 to 1 across and down, from its owner's corner), so it lands on the same spot of the same mat on every screen,
+   whichever corner that mat is in there. Off the mats (the middle, the hand) it isn't shown. */
 function matAt(x, y){
   const f = document.elementsFromPoint(x, y).map(e => e.closest?.("#myFrame, .opp[data-seat] .oframe")).find(Boolean); if (!f) return null;
-  const seat = f.id === "myFrame" ? mySeat : +f.closest(".opp").dataset.seat, m = new DOMMatrix(getComputedStyle(f).transform), a = Math.atan2(m.b, m.a);
-  const r = f.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), w = f.offsetWidth, h = f.offsetHeight;
-  const lx = dx * Math.cos(-a) - dy * Math.sin(-a), ly = dx * Math.sin(-a) + dy * Math.cos(-a);
-  return { f:seat, x:+((lx + w / 2) / w).toFixed(4), y:+((ly + h / 2) / h).toFixed(4) };
+  const seat = f.id === "myFrame" ? mySeat : +f.closest(".opp").dataset.seat, { fx, fy } = flipOf(f), r = f.getBoundingClientRect(), nx = (x - r.left) / r.width, ny = (y - r.top) / r.height;
+  return { f:seat, x:+(fx ? 1 - nx : nx).toFixed(4), y:+(fy ? 1 - ny : ny).toFixed(4) };
 }
 function matPoint(seat, nx, ny){
   const f = seat === mySeat ? (me.watch ? null : $("#myFrame")) : document.querySelector(`.opp[data-seat="${seat}"] .oframe`); if (!f) return null;
-  const m = new DOMMatrix(getComputedStyle(f).transform), a = Math.atan2(m.b, m.a), r = f.getBoundingClientRect(), w = f.offsetWidth, h = f.offsetHeight;
-  const lx = (nx - 0.5) * w, ly = (ny - 0.5) * h;
-  return { x:r.left + r.width / 2 + lx * Math.cos(a) - ly * Math.sin(a), y:r.top + r.height / 2 + lx * Math.sin(a) + ly * Math.cos(a), w:f.querySelector(".card:not(.back)")?.offsetWidth || 0 };
+  const { fx, fy } = flipOf(f), r = f.getBoundingClientRect();
+  return { x:r.left + (fx ? 1 - nx : nx) * r.width, y:r.top + (fy ? 1 - ny : ny) * r.height, w:f.querySelector(".card:not(.back)")?.offsetWidth || 0 };
 }
 let ptrSent = 0, ptrWas = "", ptrTimer = 0;
 function sendPointer(x, y, force){
@@ -5191,7 +5142,7 @@ function showPointer(s, msg){
   if (d) { p.card.style.backgroundImage = c?.img && !c.fd ? `url("${c.img}")` : ""; p.card.style.setProperty("--pw2", `${pt.w || 64}px`); }
   p.t = setTimeout(() => { p.el.classList.add("gone"); p.card.classList.add("hidden"); }, 4000);  // (gone quiet: hide it)
 }
-function placeSides(){ placeRails(); placeAtkBar(); placeDefend(); placeSparks(); }
+function placeSides(){ placeAtkBar(); placeDefend(); placeSparks(); }
 // The sparks: around the border of the mat of the player whose turn it is, each flying off its edge, out onto the wood
 function makeSparks(ring, wide){
   const out = [], n = 84, long = wide ? "tb" : "lr";
@@ -5263,7 +5214,7 @@ function renderDefend(){
   // (each card as big as fits: two rows on a wide mat, two across on a narrow one)
   const tiles = groups.reduce((n, g) => n + g.st.length, 0), wide = spot?.wide, pw = !spot ? Math.min(620, innerWidth - 32) : wide ? spot.f.width : Math.max(spot.f.width, 2 * 112 + 60);
   // (on a wide mat it may grow down over the middle, but never over your life and counters: the cards get smaller first)
-  const life = $("#side .lifebox")?.getBoundingClientRect(), roomH = spot ? (life?.height && life.top > spot.f.top ? life.top : innerHeight) - spot.f.top - 8 : 0;
+  const life = $("#side .lifebox")?.getBoundingClientRect(), roomH = spot ? (life?.height && life.top > spot.f.top && life.left < spot.f.right && life.right > spot.f.left ? life.top : innerHeight) - spot.f.top - 8 : 0;
   const w = !spot ? 96 : wide ? 150 : clamp(Math.floor((pw - 60) / 2), 84, 128);
   const tile = g => {
     const a = g.list[0], c = a.c, n = g.list.length, src = (c.img || "").replace("/small/", "/normal/"), bl = blockers(a);
@@ -5307,7 +5258,7 @@ function combatMoves(){
     e.animate([{ translate:"0 0" }, { translate:`${dx}px ${dy}px`, offset:.45 }, { translate:"0 0" }], { duration:520, easing:"cubic-bezier(.3,.7,.3,1)" }); };
   for (const { c } of now) {
     if (c.atk && !seenAtk.has(c.iid)) {
-      const e = cardAt(c.iid), t = c.atk === mySeat ? $("#lifeOut") : document.querySelector(`.opp[data-seat="${c.atk}"] .olife`);
+      const e = cardAt(c.iid), t = lifeEl(c.atk);
       if (e && t) { const tc = centerOf(t), d = Math.hypot(tc.x - centerOf(e).x, tc.y - centerOf(e).y) || 1; lunge(e, tc, Math.min(.35, 70 / d)); }
     }
     if (c.blk && !seenBlk.has(c.iid)) { const e = cardAt(c.iid), t = cardAt(c.blk); if (e && t) lunge(e, centerOf(t), .3); }
