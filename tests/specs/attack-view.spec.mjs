@@ -53,7 +53,7 @@ test("being attacked: the attackers shown big over the attacker's mat, the same 
   await browser.close();
 });
 
-test("Commander damage tracker: with no room for the right column, a tab on the right edge slides it out", async () => {
+test("Commander damage tracker: it opens from the chips in the middle box, and from a tab on a small screen", async () => {
   test.setTimeout(120000);
   const browser = await launchBrowser(), ps = []; let room = "";
   for (const name of ["Luke", "Rick"]) {
@@ -68,6 +68,11 @@ test("Commander damage tracker: with no room for the right column, a tab on the 
   const [luke, rick] = ps;
   await expect(luke.locator(".opp")).toHaveCount(1, { timeout:30000 });
   const tab = luke.locator("#cmdTab"), t = luke.locator("#cmdTrack");
+  // At the table: click your chips in the middle box; Esc or the ✕ closes it
+  await expect(tab).toBeHidden(); await expect(t).toBeHidden();
+  await luke.locator("#hubMe .hchip").first().click(); await expect(t).toBeVisible(); await luke.keyboard.press("Escape"); await expect(t).toBeHidden();
+  // A small screen: the tab on the right edge
+  await luke.setViewportSize({ width:800, height:900 });
   await expect(tab).toBeVisible(); await expect(tab.locator(".ct-open")).toHaveText("Commander damage"); await expect(t).toBeHidden();
   await tab.click(); await expect(t).toBeVisible(); await expect(tab).toHaveAttribute("aria-expanded", "true");
   await t.getByRole("button", { name:"One more: commander damage from Rick's Gamma Card" }).click();

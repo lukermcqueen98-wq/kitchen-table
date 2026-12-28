@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { launchBrowser, newPlayer, settle } from "../support/players.mjs";
 import { BASE } from "../support/global-setup.mjs";
 
-test("digital table: a count of the cards you've drawn this turn, under the land count, that everyone sees and that starts over each turn", async () => {
+test("digital table: a count of the cards you've drawn this turn, beside the land count, that everyone sees and that starts over each turn", async () => {
   test.setTimeout(120000);
   const browser = await launchBrowser(); const [a, b] = [await newPlayer(browser), await newPlayer(browser)];
   let room = "";
@@ -17,11 +17,11 @@ test("digital table: a count of the cards you've drawn this turn, under the land
   // The opening hand isn't a draw
   for (const p of [a, b]) await p.locator(".modal").getByRole("button", { name:"Keep", exact:true }).click();
   const chip = a.locator("#drawChip"); await expect(chip).toHaveText("Drawn 0");
-  // Right under the land count (shown when the side panel has room)
+  // Right beside the land count, on your name plate
   await a.setViewportSize({ width:1920, height:1080 }); await expect(a.locator("#landChip")).toBeVisible(); await expect(chip).toBeVisible();
   if (process.env.SHOT) await a.screenshot({ path:`${process.env.SHOT}-draw.png` });
-  // (measured once the chips' count-change pulse is over: both lined up on the right, the draw count below)
-  await expect.poll(async () => { const [l, d] = [await a.locator("#landChip").boundingBox(), await chip.boundingBox()]; return d.y > l.y + l.height - 1 && Math.abs(d.x + d.width - (l.x + l.width)) < 4; }, { timeout:5000 }).toBe(true);
+  // (measured once the chips' count-change pulse is over: side by side)
+  await expect.poll(async () => { const [l, d] = [await a.locator("#landChip").boundingBox(), await chip.boundingBox()]; return d.x > l.x + l.width - 1 && Math.abs(d.y - l.y) < 4; }, { timeout:5000 }).toBe(true);
   // Draw (a double-click on the library), then drag the top card of the library into the hand: 2
   await a.locator("#libPile").dblclick(); await expect(chip).toHaveText("Drawn 1");
   await a.evaluate(() => ktPlay.move(ktPlay.me.zones.lib[0].iid, "hand")); await expect(chip).toHaveText("Drawn 2");

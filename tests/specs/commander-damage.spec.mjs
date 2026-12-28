@@ -18,8 +18,8 @@ test("Commander on the digital table: everyone sees the commander damage each pl
   // (each player's first line at the table says their commander, the deck's bracket and its colors; Gamma Card is green and blue)
   await expect(luke.locator("#log")).toContainText("Rick sat down with Gamma Card (Bracket 2, blue, green).", { timeout:15000 });
   for (const p of ps) await expect(p.locator(".opp")).toHaveCount(2, { timeout:30000 });
-  // The tracker sits where the card viewer was (or slides out from the right edge on a smaller screen)
-  const track = async p => { if (await p.locator("#cmdTab").isVisible() && !(await p.evaluate(() => document.body.classList.contains("cmd-open")))) await p.click("#cmdTab"); return p.locator("#cmdTrack"); };
+  // The tracker opens from the chips in the middle box
+  const track = async p => { if (!await p.locator("#cmdTrack").isVisible()) await p.locator("#hubMe .hchip").first().click(); return p.locator("#cmdTrack"); };
   const view = async (p, name) => (await track(p)).getByRole("button", { name, exact:true }).click();
   for (const p of ps) await expect(p.locator("#zoom")).toBeHidden();
   // You: each other player's commander, none taken yet
@@ -38,7 +38,7 @@ test("Commander on the digital table: everyone sees the commander damage each pl
   await view(sam, "Everyone");
   await expect(chip(sam, "Rick took 18 from Luke's Gamma Card")).toContainText("18", { timeout:15000 });
   await expect(chip(sam, "Rick took 5 from your Gamma Card")).toContainText("5");
-  await expect(luke.locator(".opp .ocmd")).toHaveCount(0);  // (not on the mats at the long table)
+  await expect(luke.locator(".opp .ocmd")).toHaveCount(0);  // (in the middle box, not on the mats)
   // Luke changes his own with + under You: it changes his life too, and everyone sees it
   await view(luke, "You");
   const more = t.getByRole("button", { name:"One more: commander damage from Sam's Gamma Card" });

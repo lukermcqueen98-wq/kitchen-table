@@ -1,4 +1,4 @@
-/* Magic terms, shared by the webcam table (captions, the Terms tab) and the digital table (Terms):
+/* Magic terms, for the Terms window and the key terms on a card:
    [name, what it means, forms flag ("v": a verb, so "scries"/"scried" match too; "p": a noun with a plural)] */
 window.KT_KEYWORDS = [
   ["Deathtouch", "Any amount of damage this deals to a creature is enough to destroy it."],
@@ -125,7 +125,7 @@ window.KT_KEYWORDS = [
   ["Day and night", "If it's day and the active player casts no spells during their turn, it becomes night next turn. If it's night and a player casts two or more spells in a turn, it becomes day next turn."]
 ];
 
-/* More Magic terms for the Terms list (not lit up in webcam captions): [name, what it means, group]. Each is a short
+/* More Magic terms for the Terms list: [name, what it means, group]. Each is a short
    summary of the official rules (the reminder text, or the Comprehensive Rules), in plain words. */
 window.KT_GLOSSARY = [
   // Keyword abilities
@@ -481,7 +481,7 @@ window.KT_allTerms = () => {
 
 /* The Terms list, shared by both tables: a search box (names first, then words in the meanings), filters by group,
    an A to Z bar to jump around, and every term with its meaning right there (no clicking to open). Returns
-   { el, setQuery(text) }; el goes in a modal (digital table) or the Terms tab (webcam table). */
+   { el, setQuery(text) }; el goes in a modal. */
 window.KT_termsUI = (opts = {}) => {
   if (!document.getElementById("ktt-style")) {
     const st = document.createElement("style"); st.id = "ktt-style";

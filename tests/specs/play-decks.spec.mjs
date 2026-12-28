@@ -62,7 +62,7 @@ test("digital table: picking an official deck (Commander and 60-card), with desc
   await a.locator("#bf .card").click({ button:"right" });
   await a.locator(".modal").getByRole("button", { name:"Command zone", exact:true }).click();
   await expect(a.locator("#czone .card .tax")).toHaveText("Tax +2");
-  // Magic terms: the Terms window lists them (the same list as the webcam table's), searchable
+  // Magic terms: the Terms window lists them, searchable
   await tool(a, "#termsBtn");
   await expect(a.locator(".modal-card h2")).toHaveText("Magic terms");
   // (every term with its meaning showing, A to Z, filters by group, and no links to other sites)
