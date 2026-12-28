@@ -186,7 +186,7 @@ main#play.lt #side{animation:hubGlow 7s ease-in-out infinite alternate}
 main#play.lt .waitmat>*{animation:seatWait 3.6s ease-in-out var(--sync,0s) infinite alternate}
 @keyframes seatWait{from{opacity:.6}to{opacity:1}}
 main#play.lt :is(#bf,.obf) .card.attacking{animation:atkGlow 1.3s ease-in-out var(--sync,0s) infinite alternate}
-@keyframes atkGlow{from{filter:drop-shadow(0 0 2px rgba(255,80,80,.5))}to{filter:drop-shadow(0 0 11px rgba(255,80,80,.95))}}
+@keyframes atkGlow{from{filter:drop-shadow(0 0 2px rgba(255,95,162,.5))}to{filter:drop-shadow(0 0 11px rgba(255,95,162,.95))}}
 #atkBar.mid .atkgo .sum,#atkBar.mid .atkgo .sum b{white-space:normal;overflow:visible;line-height:1.25}
 main#play.lt #actsRow>*{animation:popIn .3s cubic-bezier(.2,.8,.3,1)}
 #menu:not(.hidden){animation:dropIn .16s ease-out}
@@ -551,7 +551,7 @@ body.watching #opps{flex:1 1 auto}
 @keyframes foilDrift{0%{background-position:12% 12%}100%{background-position:88% 88%}}
 :is(.card,#popFace).etched .sheen{animation-name:etchDrift}
 @keyframes etchDrift{0%{background-position:0 0,12% 12%}100%{background-position:0 0,88% 88%}}
-body.nomotion .sheen{animation:none !important}
+body.nomotion .sheen,body.nomotion .card.attachto{animation:none !important}
 #popFace{position:relative;display:block;flex:none;border-radius:4.75%/3.5%}
 .card.tapped{transform:rotate(90deg)}
 /* The back of a card: library piles and face-down cards */
@@ -561,12 +561,17 @@ body.nomotion .sheen{animation:none !important}
 #bf,.obf{isolation:isolate}  /* (attachments sit behind their card but in front of the battlefield) */
 .pinged{animation:ping 2.5s ease-out}
 @keyframes ping{0%,40%{box-shadow:0 0 0 4px #ff6b4a,0 0 22px 6px rgba(255,107,74,.7)}100%{box-shadow:none}}
-.card.attached{box-shadow:0 0 0 1px var(--brass),0 1px 3px rgba(0,0,0,.6)}
+.card.attached{box-shadow:0 0 0 1px #6f62c4,0 1px 3px rgba(0,0,0,.6)}
+.card.hashost:not(.attacking,.blocking,.theirs){box-shadow:0 0 0 1px #8f7bff,0 0 18px rgba(120,90,255,.5)}
+/* (an Aura or Equipment held over a card it can go on: let go to attach it) */
+.card.attachto{z-index:5;box-shadow:0 0 0 3px var(--brass),0 0 30px 6px rgba(143,123,255,.85) !important;animation:attachTo .9s ease-in-out infinite alternate}
+@keyframes attachTo{to{box-shadow:0 0 0 3px var(--brass),0 0 46px 14px rgba(143,123,255,1)}}
+#attachTag{position:fixed;z-index:91;translate:-50% 0;pointer-events:none;background:#07060d;border:1px solid var(--brass);color:var(--brass);font:700 12px/1.5 var(--sans);padding:2px 10px;white-space:nowrap}
 .card.attached:hover{z-index:4 !important}  /* (pointing at an attachment brings it in front of its card) */
-.card .attname{position:absolute;left:0;right:0;background:rgba(0,0,0,.86);color:var(--parchment);font:600 11px/15px var(--sans);padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.card .attname{position:absolute;left:0;right:0;background:#141127;color:var(--parchment);font:600 10.5px/var(--strip,16px) var(--sans);letter-spacing:-.03em;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .card .attname.top{top:0;border-radius:0}
 .card .attname.bottom{bottom:0;border-radius:0}
-.obf .card .attname{font-size:9px;line-height:12px;padding:0 3px}
+main#play:not(.lt) .obf .card .attname{font-size:9px;padding:0 3px}
 .card .pt{position:absolute;right:2px;bottom:2px;background:rgba(0,0,0,.85);border:1px solid var(--muted);color:var(--parchment);border-radius:0;padding:0 5px;font:700 12px/16px var(--sans);white-space:nowrap}
 .card .pt.up{border-color:#7fd08a;color:#aef0b6}
 .card .pt.down{border-color:var(--danger);color:#ffb3a1}
@@ -580,16 +585,25 @@ body.nomotion .sheen{animation:none !important}
 .card .lbl{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:9px;background:rgba(0,0,0,.7);padding:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .card.theirs{box-shadow:0 0 0 2px var(--own),0 1px 3px rgba(0,0,0,.6)}
 #arrows{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
-#arrows path{fill:none;stroke-width:4;stroke-linecap:round;opacity:.9}
-#arrows path.link{stroke-width:2;stroke-dasharray:6 5;opacity:.8}
+/* (Comet: a thin line with a light streaking along it to its target, the same light as the turn's; with Animations off,
+   a plain arrow. Magenta for an attack, otherwise in the color of the player who made it.) */
+#arrows path{fill:none;stroke-width:2;stroke-linecap:round;opacity:.6}
+#arrows .comet path{stroke-width:5;opacity:.85;stroke-dasharray:var(--l) 300;animation:comet var(--t) linear var(--d) infinite}
+#arrows .comet path.trail{stroke:#8f7bff;stroke-width:8;opacity:.35}
+#arrows .comet path.core{stroke:#fff;stroke-width:3;opacity:1}
+@keyframes comet{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:-115}}
+#arrows circle{fill:#fff;stroke-width:2}
+#arrows circle.ring{fill:none;transform-box:fill-box;transform-origin:center;animation:cometHit var(--t) ease-out var(--d) infinite}
+@keyframes cometHit{0%,80%{transform:scale(.3);opacity:0}84%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+#arrows path.link{stroke-width:1.5;stroke-dasharray:2 7;opacity:.8}
+body.nomotion #arrows path{stroke-width:3;opacity:.9}
 body.targeting,body.targeting .card{cursor:crosshair !important}
 body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--brass)}
 /* Combat */
-.card.attacking{box-shadow:0 0 0 3px #ff7d9c,0 0 14px 3px rgba(224,118,92,.75)}
+.card.attacking{box-shadow:0 0 0 3px #ff5fa2,0 0 14px 3px rgba(255,95,162,.6)}
 .card.blocking{box-shadow:0 0 0 3px #4a86c5,0 0 14px 3px rgba(74,134,197,.75)}
-.card .atk{position:absolute;left:-2px;right:-2px;top:-15px;font-size:10px;line-height:13px;text-align:center;color:#fff;background:#b3452f;border-radius:0;white-space:nowrap;overflow:hidden}
+.card .atk{position:absolute;left:-2px;right:-2px;top:-15px;font-size:10px;line-height:13px;text-align:center;color:#fff;background:#a3296a;border-radius:0;white-space:nowrap;overflow:hidden}
 .card .atk.blk{background:#2f5f94}
-#arrows path.blockline{stroke-width:3;stroke-dasharray:7 4}  /* (a block: dashed, in the blocker's color) */
 #combatBar{display:flex;align-items:center;gap:10px;margin:8px 8px 0;padding:4px 10px;border:1px solid var(--brass);border-radius:0;min-height:36px;background:rgba(0,0,0,.15)}  /* (only while creatures are attacking) */
 #combatNote{font-size:13px}
 .ghost{position:fixed;pointer-events:none;z-index:90;transition:none;box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,214,107,.35)}
@@ -3230,13 +3244,15 @@ function tidyBoard(){
   const bf = me.zones.bf, box = $("#bf"), H = box.clientHeight || 400, cw = cardW(box), ch = cw * 1.397, gap = 8, S = spanBase(true), wide = box.clientWidth || 900, W = wide / S;
   if (!bf.length) { toast("There's nothing on your battlefield to tidy."); return; }
   const ids = new Set(bf.map(c => c.iid)), lands = [...landStacks(bf, mySeat).values()], pileOf = new Map([...lands, ...copyStacks(bf)].flatMap(g => g.map(c => [c.iid, g])));
+  // (how many cards are tucked behind this one, an Aura on its Equipment included, and how much of each shows: see drawBattlefield)
+  const tucked = c => bf.filter(x => x.att === c.iid).reduce((n, x) => n + 1 + tucked(x), 0), strip = Math.max(16, Math.round(cw * .17));
   const groups = [[], [], []];  // (creatures, lands, the rest)
   for (const c of bf) {
     if (c.att && ids.has(c.att)) continue;
     const g = pileOf.get(c.iid); if (g && g[0] !== c) continue;
-    const n = bf.filter(x => x.att === c.iid).length, basic = lands.includes(g);
+    const n = tucked(c), basic = lands.includes(g);
     // (a tapped card lies sideways; a stack of basic lands shows its tapped ones beside it)
-    groups[isCreature(c) ? 0 : isLand(cardOf(c)) ? 1 : 2].push({ c, g, basic, w:basic ? cw * 2.7 : cw * 1.4 + 0.16 * cw * n, up:n ? 0.46 * cw * n + 4 : 0, name:nameOf(c) });
+    groups[isCreature(c) ? 0 : isLand(cardOf(c)) ? 1 : 2].push({ c, g, basic, w:basic ? cw * 2.7 : cw * 1.4, up:n ? strip * n + 4 : 0, name:nameOf(c) });
   }
   // (your commander first, stacks of basic lands before other lands, and cards of the same name side by side)
   for (const g of groups) { const first = new Map(); g.forEach((u, i) => { if (!first.has(u.name)) first.set(u.name, i); }); g.sort((a, b) => !!b.c.cmdr - !!a.c.cmdr || b.basic - a.basic || first.get(a.name) - first.get(b.name)); }
@@ -3272,6 +3288,8 @@ function drawBattlefield(box, list, opts){
   setSpan(box, list, !!opts?.mine);
   const byIid = new Map(list.map(c => [c.iid, c]));
   const hosted = c => c.att && byIid.has(c.att);
+  // (what the whole tuck is on: an Aura on an Equipment goes with the creature wearing it)
+  const hostOf = c => { let h = c; for (let i = 0; i < 9 && hosted(h); i++) h = byIid.get(h.att); return h; };
   const stacks = landStacks(list), inStack = new Map(), copies = new Map();
   for (const g of copyStacks(list)) for (const c of g) copies.set(c.iid, g);
   for (const [name, g] of stacks) for (const c of g) inStack.set(c.iid, { name, g });
@@ -3303,19 +3321,23 @@ function drawBattlefield(box, list, opts){
       e.append(el("span", { className:"stackn", textContent:`×${same.length}` }), el("span", { className:"stackup", textContent:down ? `${down} tapped` : "" }));
       box.append(e); place(e, c); continue;
     }
-    const e = cardEl(c, opts), host = hosted(c) ? byIid.get(c.att) : null;
+    const e = cardEl(c, opts), host = hosted(c) && hostOf(c) !== c ? hostOf(c) : null;
     box.append(e);
     if (host) {
-      /* An attachment peeks out from behind its card, up and to the right (a bit more for each one), with its name
-         on the part that shows; below the card instead when there's no room above. Pointing at it brings it forward. */
-      const n = list.filter(x => x.att === host.iid).indexOf(c) + 1, w = e.offsetWidth || parseFloat($("#play").style.getPropertyValue("--cw")) || 84;  // (every mat is the same size: yours stands in for one not on the page yet)
-      const { fx, fy } = flipOf(e), H = box.clientHeight || $("#bf").clientHeight || 400, peek = 0.46 * w * n, above = (fy ? H * (1 - host.y) - w * 1.397 : host.y * H) >= peek;
-      e.style[fx ? "right" : "left"] = `calc(${host.x / spanOf(box) * 100}% ${fx ? "-" : "+"} ${0.16 * w * n}px)`;
-      e.style[fy ? "bottom" : "top"] = `calc(${host.y * 100}% ${above === fy ? "+" : "-"} ${peek}px)`;
+      /* Tucked: attachments sit behind their card, straight above it, each one a name strip higher; below the card
+         instead when there's no room above. Pointing at one brings it forward. */
+      const tuck = list.filter(x => hosted(x) && hostOf(x) === host), n = tuck.indexOf(c) + 1, w = e.offsetWidth || parseFloat($("#play").style.getPropertyValue("--cw")) || 84;  // (every mat is the same size: yours stands in for one not on the page yet)
+      const { fx, fy } = flipOf(e), H = box.clientHeight || $("#bf").clientHeight || 400, small = !opts?.mine && !$("#play").classList.contains("lt");
+      const strip = small ? 12 : Math.max(16, Math.round(w * .17)), label = (host.atk || host.blk) && !host.tapped ? 14 : 0;  // (clear of its "attacking" label)
+      const top = fy ? H * (1 - host.y) - w * 1.397 : host.y * H, above = top >= strip * tuck.length + label, off = strip * n + (above ? label : 0);
+      e.style.setProperty("--strip", `${strip}px`);
+      // (kept on the mat the same way its card is: see place)
+      e.style[fx ? "right" : "left"] = `min(${host.x / spanOf(box) * 100}%, 100% - var(--w))`;
+      e.style[fy ? "bottom" : "top"] = `calc(min(${host.y * 100}%, 100% - var(--w) * 1.397) ${above === fy ? "+" : "-"} ${off}px)`;
       e.style.zIndex = String(-n); e.classList.add("attached");  // (each one further back, so every name shows)
       e.append(el("span", { className:`attname ${above ? "top" : "bottom"}`, textContent:c.fd ? "Face-down card" : c.name || nameOf(c) }));
     }
-    else place(e, c);
+    else { place(e, c); if (list.some(x => x.att === c.iid)) e.classList.add("hashost"); }
   }
 }
 /* The table's quarters are sized by the grid; this sets what goes in them, the same on every mat: a card (--cw: a share
@@ -3500,22 +3522,44 @@ function bumpLife(was){
 }
 /* Arrows: from a card to the card or player it targets, in the color of the player who drew it; and a dashed line
    from a card to another player's card it's attached to */
+const svgEl = (tag, at) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(at)) if (v != null) e.setAttribute(k, v); return e; };
+// The curve from the edge of one box to the edge of the other
+function arrowPath(a, b){
+  const mid = r => [r.left + r.width / 2, r.top + r.height / 2], [ax, ay] = mid(a), [bx, by] = mid(b), dx = bx - ax, dy = by - ay, qx = (ax + bx) / 2 - dy * .15, qy = (ay + by) / 2 + dx * .15;
+  const edge = (r, x, y) => { const vx = qx - x, vy = qy - y, k = Math.min(1, r.width / 2 / (Math.abs(vx) || 1e-6), r.height / 2 / (Math.abs(vy) || 1e-6)); return [x + vx * k, y + vy * k].map(n => +n.toFixed(1)); };
+  const [x1, y1] = edge(a, ax, ay), [x2, y2] = edge(b, bx, by);
+  return { d:`M${x1},${y1} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2},${y2}`, x2, y2, len:Math.hypot(x2 - x1, y2 - y1) || 1 };
+}
+// The light on it: a streak about as long on every arrow, on the page's clock, so a redraw doesn't start it over
+function comet(d, color, len, x, y){
+  const g = svgEl("g", { class:"comet" }), t = clamp(len / 330, 1.1, 2.4), l = px => Math.min(45, px / len * 100).toFixed(1);
+  g.style.setProperty("--t", `${t.toFixed(2)}s`); g.style.setProperty("--d", `-${(performance.now() / 1000 % t).toFixed(2)}s`);
+  for (const [cls, px] of [["trail", 90], ["", 56], ["core", 20]]) { const p = svgEl("path", { d, pathLength:100, class:cls || null, stroke:cls ? null : color }); p.style.setProperty("--l", l(px)); g.append(p); }
+  g.append(svgEl("circle", { cx:x, cy:y, r:3.5, stroke:color }), svgEl("circle", { cx:x, cy:y, r:13, class:"ring", stroke:color }));
+  return g;
+}
+// While you pick a target, the arrow follows your pointer
+function drawAim(e){
+  const from = targeting && cardAt(targeting.iid); let g = $("#aim");
+  if (!from || !e) { g?.remove(); return; }
+  const { d } = arrowPath(from.getBoundingClientRect(), { left:e.clientX, top:e.clientY, width:0, height:0 }), c = SEAT_HEX[mySeat - 1];
+  if (!g) { g = svgEl("g", { id:"aim" }); g.append(svgEl("path", { stroke:c }), svgEl("circle", { r:3.5, stroke:c })); $("#arrows").append(g); }
+  g.firstChild.setAttribute("d", d); g.lastChild.setAttribute("cx", e.clientX); g.lastChild.setAttribute("cy", e.clientY);
+}
 function drawArrows(){
   const svg = $("#arrows"); if (!svg) return;
-  const defs = svg.querySelector("defs");
-  if (!defs.childElementCount) SEAT_HEX.forEach((c, i) => defs.insertAdjacentHTML("beforeend",
-    `<marker id="ah${i + 1}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`));
-  svg.querySelectorAll("path:not(marker path)").forEach(p => p.remove());
+  const defs = svg.querySelector("defs"), ATK = "#ff5fa2";
+  if (!defs.childElementCount) [...SEAT_HEX, ATK].forEach((c, i) => defs.insertAdjacentHTML("beforeend",
+    `<marker id="ah${i + 1}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:${c}"/></marker>`));
+  [...svg.children].forEach(x => { if (x !== defs && x.id !== "aim") x.remove(); });
   const at = cardAt;
-  const center = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-  const line = (a, b, color, cls, head) => {
-    const [x1, y1] = center(a), [x2, y2] = center(b), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1;
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    p.setAttribute("d", `M${x1},${y1} Q${mx - dy * 0.15},${my + dx * 0.15} ${x2},${y2}`);
-    p.setAttribute("stroke", color); if (cls) p.setAttribute("class", cls); if (head) p.setAttribute("marker-end", `url(#${head})`);
+  const line = (a, b, color, cls) => {
+    const key = `${a.dataset.iid || a.id || a.closest("[data-seat]")?.dataset.seat}>${b.dataset.iid || b.id || b.closest("[data-seat]")?.dataset.seat}|${cls}`; if (drawn.has(key)) return; drawn.add(key);  // (a stack attacking: one arrow for all of it)
+    const { d, x2, y2, len } = arrowPath(a.getBoundingClientRect(), b.getBoundingClientRect()), link = cls === "link", moving = motionOK() && !link;
+    const p = svgEl("path", { d, stroke:color, class:cls || null }); if (!link && !moving) p.setAttribute("marker-end", `url(#ah${[...SEAT_HEX, ATK].indexOf(color) + 1})`);
     svg.append(p);
+    if (moving) svg.append(comet(d, color, len, x2, y2));
     // (a new arrow draws itself from the card to its target)
-    const key = `${a.dataset.iid || a.id || a.closest("[data-seat]")?.dataset.seat}>${b.dataset.iid || b.id || b.closest("[data-seat]")?.dataset.seat}|${cls}`; drawn.add(key);
     if (!seenArrows.has(key) && motionOK()) { const n = p.getTotalLength(); p.animate([{ strokeDasharray:`${n}`, strokeDashoffset:`${n}` }, { strokeDasharray:`${n}`, strokeDashoffset:"0" }], { duration:380, easing:"ease-out" }); }
   };
   const drawn = new Set();
@@ -3523,10 +3567,11 @@ function drawArrows(){
     const color = SEAT_HEX[s - 1];
     for (const a of p.arrows || []) {
       const from = at(a.from), to = a.card ? at(a.card) : a.player ? lifeEl(+a.player) : null;
-      if (from && to) line(from, to, color, "", "ah" + s);
+      const c = (p.bf || []).find(x => x.iid === a.from), hit = c?.atk && (a.player ? +a.player === c.atk : a.card === c.aw);
+      if (from && to) line(from, to, hit ? ATK : color, "");
     }
-    for (const c of p.bf || []) if (c.att && !(p.bf || []).some(x => x.iid === c.att)) { const a = at(c.iid), b = at(c.att); if (a && b) line(a, b, color, "link", ""); }
-    for (const c of p.bf || []) if (c.blk) { const a = at(c.iid), b = at(c.blk); if (a && b) line(a, b, color, "blockline", "ah" + s); }
+    for (const c of p.bf || []) if (c.att && !(p.bf || []).some(x => x.iid === c.att)) { const a = at(c.iid), b = at(c.att); if (a && b) line(a, b, color, "link"); }
+    for (const c of p.bf || []) if (c.blk) { const a = at(c.iid), b = at(c.blk); if (a && b) line(a, b, color, "blockline"); }
   }
   seenArrows = drawn;
 }
@@ -3914,7 +3959,7 @@ function startTargeting(kind, iid){
     : "Click a card or a player to point at (Esc to cancel).";
   t.classList.remove("hidden"); clearTimeout(toast.t);
 }
-function stopTargeting(){ targeting = null; document.body.classList.remove("targeting"); $("#toast").classList.add("hidden"); }
+function stopTargeting(){ targeting = null; drawAim(); document.body.classList.remove("targeting"); $("#toast").classList.add("hidden"); }
 function pickTarget(e){
   const t = targeting; stopTargeting();
   const ce = e.target.closest?.(".card"), oppEl = e.target.closest?.(".opp, .hubcell[data-seat]");
@@ -3936,14 +3981,36 @@ function pickTarget(e){
   }
   if (t.kind === "attach") {
     if (!cardIid || cardIid === t.iid) { toast("Pick a card on the battlefield."); return; }
-    src.c.att = cardIid;
-    say(`attached ${nameOf(src.c)} to ${seatOfCard === mySeat ? "their" : nm(seatOfCard) + "'s"} ${targetName}.`); changed(); return;
+    attachTo(src.c, cardIid, seatOfCard, targetName); return;
   }
   if (cardIid && cardIid !== t.iid) { me.arrows.push({ from:t.iid, card:cardIid }); say(`pointed ${nameOf(src.c)} at ${seatOfCard === mySeat ? "their" : nm(seatOfCard) + "'s"} ${targetName}.`); }
   else if (oppEl || e.target.closest?.(".lifebox")) { const s = oppEl ? +oppEl.dataset.seat : mySeat; me.arrows.push({ from:t.iid, player:s }); say(`pointed ${nameOf(src.c)} at ${s === mySeat ? "themselves" : nm(s)}.`); }
   else return;
   me.arrows = me.arrows.slice(-20); changed();
 }
+function attachTo(c, iid, seat, name){ c.att = iid; say(`attached ${nameOf(c)} to ${seat === mySeat ? "their" : nm(seat) + "'s"} ${name}.`); changed(); }
+/* Attaching by hand: an Aura or Equipment held over a card it can go on lights that card up, and letting go attaches
+   it. An Equipment goes on a creature, from the battlefield; an Aura on anything, from your hand too (that casts it).
+   Alt while dropping puts it down there instead. */
+function attachSpot(d, e){
+  if (atkPlan || e.altKey || !["bf", "hand"].includes(d.zone) || (picked.has(d.iid) && picked.size > 1)) return null;
+  const c = findCard(d.iid)?.c, type = c && !c.fd ? typeOf(cardOf(c), c.face || 0) : "", aura = /\bAura\b/.test(type) && !/^Enchant player/im.test(cardText(cardOf(c)));
+  if (!aura && !(d.zone === "bf" && /\b(Equipment|Fortification)\b/.test(type))) return null;
+  let x = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("#bf .card[data-iid], .obf .card[data-iid]"); if (!x) return null;
+  const seat = +x.closest(".opp")?.dataset.seat || mySeat, list = seat === mySeat ? me.zones.bf : players[seat]?.bf || [];
+  let h = list.find(y => y.iid === x.dataset.iid); for (let i = 0; i < 9 && h?.att && list.some(y => y.iid === h.att); i++) h = list.find(y => y.iid === h.att);  // (over a tucked card: the card it's on)
+  if (!h || h.iid === d.iid) return null;
+  const ht = typeOf(cardOf(h), h.face || 0); if (!aura && !(/\bFortification\b/.test(type) ? /\bLand\b/.test(ht) : isCreature(h) || !ht)) return null;
+  x = document.querySelector(`:is(#bf,.obf) .card[data-iid="${CSS.escape(h.iid)}"]`) || x;
+  return { c, h, seat, x, name:h.fd ? "face-down card" : h.name || nameOf(h) };
+}
+function showAttach(a){
+  document.querySelectorAll(".attachto").forEach(x => { if (x !== a?.x) x.classList.remove("attachto"); });
+  let t = $("#attachTag"); if (!a) { t?.remove(); return; }
+  a.x.classList.add("attachto"); if (!t) document.body.append(t = el("div", { id:"attachTag" }));
+  const r = a.x.getBoundingClientRect(); t.textContent = `Attach ${nameOf(a.c)}`; t.style.left = `${r.left + r.width / 2}px`; t.style.top = `${Math.min(r.bottom + 8, innerHeight - 30)}px`;
+}
+document.addEventListener("pointermove", e => { if (targeting || $("#aim")) drawAim(e); });
 document.addEventListener("pointerdown", e => {
   swallowClick = false;  // (only the click from the press that picked a target is swallowed)
   if (targeting && e.button === 0) { e.preventDefault(); e.stopPropagation(); swallowClick = true; pickTarget(e); return; }
@@ -3967,7 +4034,7 @@ document.addEventListener("pointermove", e => {
   }
   drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px)`;
   document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
-  dropTarget(e)?.classList.add("drop");
+  const on = attachSpot(drag, e); showAttach(on); if (!on) dropTarget(e)?.classList.add("drop");
 });
 // A drag that never ends (you switched away mid-drag, or the browser took the pointer): drop it, and the picture of the
 // card that followed the mouse with it, so no stuck copy is left on the table
@@ -3976,7 +4043,7 @@ function cancelDrag(){
   document.querySelectorAll(".card.ghost").forEach(g => g.remove());
   document.querySelectorAll(".dragging").forEach(x => x.classList.remove("dragging"));
   document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
-  drag = null;
+  showAttach(); drag = null;
 }
 addEventListener("blur", cancelDrag);
 document.addEventListener("visibilitychange", () => { if (document.hidden) cancelDrag(); });
@@ -3989,7 +4056,7 @@ function dropTarget(e){
 document.addEventListener("pointerup", e => {
   clearTimeout(longPress);
   if (!drag) return;
-  const d = drag; drag = null;
+  const d = drag, on = d.moved && attachSpot(d, e); drag = null; showAttach();
   if (d.moved) { ptrWas = ""; sendPointer(e.clientX, e.clientY, true); }  // (the card leaves everyone's pointer as it lands)
   document.querySelectorAll(".drop").forEach(x => x.classList.remove("drop"));
   if (d.ghost && d.moved) { const r = d.ghost.getBoundingClientRect(); if (r.width) dropFrom.set(d.iid, { x:r.left + r.width / 2, y:r.top + r.height / 2, w:r.width, h:r.height }); }
@@ -4003,6 +4070,11 @@ document.addEventListener("pointerup", e => {
   if (!d.moved && d.el.dataset.iids && d.zone === "bf" && picked.size > 1 && cardsIn(d.el).some(x => picked.has(x.iid))) { tapPicked(); return; }
   if (!d.moved && d.el.dataset.copies && d.zone === "bf") { if (picked.size) { picked.clear(); showPicked(); } copiesMenu(d.iid, e.clientX, e.clientY); return; }
   if (!d.moved) { if (d.el.dataset.stack && d.zone === "bf") { if (d.el.dataset.pile === "tapped") untapFromStack(d.el.dataset.stack, 1); else tapFromStack(d.el.dataset.stack, 1); } else clickCard(d.iid, d.zone, e); return; }
+  if (on) {
+    if (d.zone === "hand") castSpell(d.iid, { card:on.h.iid, text:`${on.seat === mySeat ? "their own" : nm(on.seat) + "'s"} ${on.name}` });
+    else if (on.c.att === on.h.iid) render(); else attachTo(on.c, on.h.iid, on.seat, on.name);
+    return;
+  }
   // (your card dropped on another player's mat: they take control of it, where you dropped it, once you say so)
   const onOpp = !atkPlan && (d.zone === "bf" || d.zone === "hand") && document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest?.(".opp[data-seat]")).find(Boolean);
   if (onOpp) {
@@ -6066,7 +6138,7 @@ $("#helpBtn").onclick = () => {
     el("p", { innerHTML:"<b>Other players:</b> a card that does something to them (\"each opponent draws a card\", \"each player discards a card\", like Cut a Deal) has it in its right-click menu, and offers it when it resolves; <b>Group effects</b> does the same for anything else. Discards and sacrifices let each player choose. <b>Terms</b> lists Magic's keywords and terms, and viewing a card shows the ones on it." }),
     el("p", { innerHTML:"<b>Out of the game:</b> at 0 life (or the poison or commander damage limit) you're asked whether you're out, and <b>Concede</b> is always there. Players who are out are skipped in turn order." }),
     el("p", { innerHTML:"<b>House rules</b> (friendly mulligans, starting life, table agreements) are picked before the first game. <b>Monarch...</b> tracks the monarch, the initiative, and day and night. In 60-card games, <b>Sideboard</b> swaps cards between games. The lobby checks your deck against the format." }),
-    el("p", { innerHTML:"<b>Combat</b>: everything is by hand, as at a real table. On your turn, <b>Go to combat</b> in the middle of the table outlines every other player's mat; drag each attacker onto the mat of the player it attacks (or onto a planeswalker or battle), then <b>Send the attack</b>: that marks them and draws their arrows for everyone, and nothing else. The player attacked sees who's coming; to block, right-click an attacker and pick <b>Block it with</b>. Tap your creatures, change life totals and move what died yourselves, then <b>End combat</b>. Nothing untaps or draws for you at the start of your turn. Right-click a card for <b>Buffs (not counters)</b>. Creatures fighting each other is up to you. Arrows clear when the turn passes, or with <b>Clear arrows</b>. <b>Roll dice</b> has every die. Right-click your library, graveyard or exile for everything cards do to them. Basic lands of one kind stack: click a stack to tap one, right-click for more. The clocks at the top count the game and the turn; <b>House rules</b> can set a turn time limit." }),
+    el("p", { innerHTML:"<b>Combat</b>: everything is by hand, as at a real table. On your turn, <b>Go to combat</b> in the middle of the table outlines every other player's mat; drag each attacker onto the mat of the player it attacks (or onto a planeswalker or battle), then <b>Send the attack</b>: that marks them and draws their arrows for everyone, and nothing else. The player attacked sees who's coming; to block, right-click an attacker and pick <b>Block it with</b>. Tap your creatures, change life totals and move what died yourselves, then <b>End combat</b>. Nothing untaps or draws for you at the start of your turn. Right-click a card for <b>Buffs (not counters)</b>. Drag an Equipment or Aura onto a card to <b>attach</b> it; drag it off to take it back. Creatures fighting each other is up to you. Arrows clear when the turn passes, or with <b>Clear arrows</b>. <b>Roll dice</b> has every die. Right-click your library, graveyard or exile for everything cards do to them. Basic lands of one kind stack: click a stack to tap one, right-click for more. The clocks at the top count the game and the turn; <b>House rules</b> can set a turn time limit." }),
     el("p", { innerHTML:"Right-click an empty spot on your mat for every tool, or use the <b>Table</b> and <b>Game</b> menus at the top (U untaps everything, Ctrl+Z takes back your last moves). <b>Log &amp; chat</b> opens at the top right, and while it's closed new lines pop up for a few seconds. Click an empty part of another player's battlefield (or <b>Zoom in</b>) to see it up close; click again or press Esc to go back. Anyone can watch a table by ticking <b>Just watch</b> in the lobby." }),
     el("h3", { textContent:"Settings" }),
     s("hoverPop", "Enlarge a card when I point at it"),

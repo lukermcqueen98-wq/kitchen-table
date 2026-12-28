@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { launchBrowser, newPlayer, settle } from "../support/players.mjs";
+import { launchBrowser, newPlayer, settle, dragTo } from "../support/players.mjs";
 import { BASE } from "../support/global-setup.mjs";
 
 const ktp = (page, fn, arg) => page.evaluate(fn, arg);
@@ -99,7 +99,7 @@ test("a stack attacks with as many as you pick, and a blocked one steps out of i
   await a.getByRole("button", { name:"Send the attack (3)" }).click();
   // The attackers are a stack of their own, apart from the five at home
   await expect(pile(a)).toHaveCount(2); await expect(a.locator("#bf .card.copies.attacking .stackn")).toHaveText("×3"); await expect(a.locator("#bf .card.copies:not(.attacking) .stackn")).toHaveText("×5");
-  await expect(theirs(b)).toHaveCount(2); await expect(b.locator("#arrows path[marker-end]")).toHaveCount(3);
+  await expect(theirs(b)).toHaveCount(2); await expect(b.locator("#arrows > path[stroke='#ff5fa2']")).toHaveCount(1);  // (one arrow for the whole stack)
   await a.locator("#bf .card.copies.attacking").click(); await pick(a, 3, "Tap 3");
   await shot(a, "attack"); await shot(b, "attacked");
   // Rick blocks one with one of his stack (listed once): both step out
@@ -149,6 +149,28 @@ test("Tidy sorts your board into rows: creatures along your edge, then lands, th
   const out = await a.evaluate(() => { const f = document.querySelector("#bf").getBoundingClientRect(), piles = ["#side", "#libPile", "#gyPile", "#exPile"].map(q => document.querySelector(q).getBoundingClientRect());
     return [...document.querySelectorAll("#bf .card:not(.attached)")].map(e => e.getBoundingClientRect()).filter(r => r.x < f.x - 2 || r.right > f.right + 2 || r.y < f.y - 2 || r.bottom > f.bottom + 2 || piles.some(p => r.x < p.right - 2 && r.right > p.x + 2 && r.y < p.bottom - 2 && r.bottom > p.y + 2)).length; });
   expect(out).toBe(0);
+  expect([...a.errors, ...b.errors]).toEqual([]);
+  await browser.close();
+});
+
+test("an Equipment dropped on a stack goes on one of them, and only that one steps out", async () => {
+  test.setTimeout(120000);
+  const browser = await launchBrowser(), [a, b] = await table(browser);
+  const ids = await myrs(a, 5);
+  const eq = await ktp(a, () => {
+    for (const c of ktPlay.cards.values()) if (c.name === "Alpha Card") c.type_line = "Artifact — Equipment";
+    const c = ktPlay.me.zones.lib.find(c => ktPlay.cards.get(c.id)?.name === "Alpha Card"); ktPlay.move(c.iid, "bf"); c.x = 1.1; c.y = 0.5; ktPlay.changed(); return c.iid;
+  });
+  await expect(pile(a).locator(".stackn")).toHaveText("×5"); await a.waitForTimeout(900);
+  await dragTo(a, a.locator(`#bf .card[data-iid="${eq}"]`), pile(a));
+  await expect(pile(a).locator(".stackn")).toHaveText("×4"); await expect(theirs(b).locator(".stackn")).toHaveText("×4");
+  const host = await ktp(a, i => ktPlay.me.zones.bf.find(c => c.iid === i).att, eq); expect(ids).toContain(host);
+  await a.waitForTimeout(600); await shot(a, "equipped");
+  const [p, q] = await a.evaluate(h => [document.querySelector("#bf .copies"), document.querySelector(`#bf .card[data-iid="${h}"]`)].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), host);
+  expect(Math.abs(p[0] - q[0]) >= p[2] - 2 || Math.abs(p[1] - q[1]) >= p[3] - 2).toBe(true);
+  // Off again: back to one stack
+  await ktp(a, i => { ktPlay.me.zones.bf.find(c => c.iid === i).att = null; ktPlay.changed(); }, eq);
+  await expect(pile(a).locator(".stackn")).toHaveText("×5");
   expect([...a.errors, ...b.errors]).toEqual([]);
   await browser.close();
 });
