@@ -28,11 +28,15 @@ test("counters, buffs and key terms on a card, and in words beside its picture",
     await expect(p.locator(`${box} .card[data-iid="${ids[1]}"] .kwtags svg`)).toHaveCount(3); await expect(p.locator(`${box} .card[data-iid="${ids[4]}"] .kwtags > span`)).toHaveCount(4);
     await p.waitForTimeout(700);
     if (process.env.KT_SHOTS) await p.screenshot({ path:`${process.env.KT_SHOTS}/mk-${box === "#bf" ? "mine" : "theirs"}.png` });
-    // Nothing on top of anything else, on the cards standing upright
+    // Nothing on top of anything else, on the cards standing upright, whichever font the player's computer has
+    for (const font of ["", "Sora", "Arial, 'Liberation Sans'", "Verdana, 'DejaVu Sans'"]) {
+    await p.evaluate(f => document.documentElement.style.setProperty("--sans", f || null), font);
     const hits = await p.evaluate(([box, ids]) => ids.flatMap(i => { const c = document.querySelector(`${box} .card[data-iid="${i}"]`), l = [...c.querySelectorAll(".cmarks span, .kwtags > span, .pt")].map(e => [e.textContent, e.getBoundingClientRect()]), out = [];
       for (let x = 0; x < l.length; x++) { if (l[x][1].top < c.getBoundingClientRect().top + c.offsetHeight * .11) out.push("name: " + l[x][0]); for (let y = x + 1; y < l.length; y++) { const [p, q] = [l[x][1], l[y][1]]; if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) out.push(`${l[x][0]} / ${l[y][0]}`); } }
       return out; }), [box, ids.filter((_, i) => i !== 5)]);
-    expect(hits).toEqual([]);
+    expect(hits, font).toEqual([]);
+    }
+    await p.evaluate(() => document.documentElement.style.removeProperty("--sans"));
     await p.locator(`${box} .card[data-iid="${ids[1]}"]`).hover({ position:{ x:30, y:70 } });
     const now = p.locator("#popTerms .now"); await expect(now).toContainText("Now 10/11 (printed 3/4)");
     for (const t of ["5 +1/+1 counters", "Shield1 counter", "+2/+2until end of turn", "Hasteuntil end of turn"]) await expect(now).toContainText(t);

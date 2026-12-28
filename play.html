@@ -348,8 +348,8 @@ main#play:not(.lt) #me.turn{--tl:var(--brass)}
 .card .kwtags{left:.2em;align-items:flex-start}
 .card .cmarks{right:-.3em;align-items:flex-end}
 .card .cmarks>div{display:flex;flex-direction:column;gap:2px;align-items:flex-end}
-.card :is(.kwtags,.cmarks) span{--c:#7fd4ff;pointer-events:auto;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.15em;height:1.5em;color:var(--c);background:rgba(7,6,13,.94);border:1px solid var(--c);white-space:nowrap}
-.card .cmarks span{border-width:1.5px;border-radius:1em;padding:0 .4em;box-shadow:0 0 .7em color-mix(in srgb,var(--c) 45%,transparent)}
+.card :is(.kwtags,.cmarks) span{--c:#7fd4ff;pointer-events:auto;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.15em;height:1.5em;letter-spacing:-.04em;color:var(--c);background:rgba(7,6,13,.94);border:1px solid var(--c);white-space:nowrap}
+.card .cmarks span{border-width:1.5px;border-radius:1em;padding:0 .35em;box-shadow:0 0 .7em color-mix(in srgb,var(--c) 45%,transparent)}
 .card .cmarks .plus{--c:var(--brass)} .card .cmarks .minus{--c:#ff7db3} .card .cmarks .loy{--c:#b3a3ff}
 .card .kwtags span{--c:#b3a3ff;min-width:1.5em;padding:0 .2em;cursor:help}
 .card .kwtags span::before{content:attr(data-ab)}
@@ -585,6 +585,8 @@ body.nomotion .sheen,body.nomotion .card.attachto{animation:none !important}
 .card .attname.bottom{bottom:0;border-radius:0}
 main#play:not(.lt) .obf .card .attname{font-size:9px;padding:0 3px}
 .card .pt{position:absolute;right:2px;bottom:2px;background:rgba(0,0,0,.85);border:1px solid var(--muted);color:var(--parchment);border-radius:0;padding:0 5px;font:700 12px/16px var(--sans);white-space:nowrap}
+.card .cmarks .long{font-size:.8em;height:1.875em}  /* (two digits: smaller, so it stays off the key terms) */
+.card .pt.long{font-size:10px;letter-spacing:-.05em;padding:0 3px}
 .card .pt.up{border-color:#7fd08a;color:#aef0b6}
 .card .pt.down{border-color:#ff5fa2;color:#ff9cc6}
 .obf .card .pt{font-size:10px;line-height:13px;padding:0 3px}
@@ -3103,7 +3105,7 @@ const ctrMarks = cs => cs.map(([k, v]) => PT_CTRS[k] && v > 0
 const buffParts = bu => bu.map(t => /^([+-]\d+)\/([+-]\d+)\s*(.*)$/.exec(t)).filter(Boolean).map(m => ({ p:+m[1], t:+m[2], from:m[3], eot:m[3] === "this turn" }));
 const buffMarks = bu => [false, true].flatMap(eot => { const l = buffParts(bu).filter(b => b.eot === eot); if (!l.length) return [];
   const p = l.reduce((n, b) => n + b.p, 0), t = l.reduce((n, b) => n + b.t, 0); return [{ box:"buffs", cls:eot ? "eot" : "", text:`${sgn(p)}/${sgn(t)}`, title:`Not counters:\n${l.map(b => `${sgn(b.p)}/${sgn(b.t)} ${b.from}`).join("\n")}` }]; });
-function markEl(m){ const e = el("span", { className:m.cls, title:m.title }); if (m.icon) e.innerHTML = markSvg(m.icon); e.append(m.text); return e; }
+function markEl(m){ const e = el("span", { className:m.cls + (m.text.length > 5 ? " long" : ""), title:m.title }); if (m.icon) e.innerHTML = markSvg(m.icon); e.append(m.text); return e; }
 // Every mark in words, for the top of the list beside the enlarged card
 function markRows(ce){
   const iid = ce.dataset?.iid, own = iid && findCard(iid), c = own?.z === "bf" ? own.c : ce.closest?.(".obf") ? findPub(iid) : null; if (!c) return null;
@@ -3146,7 +3148,7 @@ function cardEl(c, { mine = false, zone = "", small = false, cz = false } = {}){
     ...mt.map(k => { const t = el("img", { className:"mtag", src:`https://svgs.scryfall.io/card-symbols/${k}.svg`, alt:k }); t.dataset.mana = k; return t; })));
   // (another player's card carries its power/toughness as they see it; yours is worked out here)
   const pt = typeof c.pt === "string" ? (c.pt ? { str:c.pt, dir:c.ptDir || 0 } : null) : zone === "bf" ? showPt(c) : null;
-  if (pt) e.append(el("span", { className:"pt" + (pt.dir > 0 ? " up" : pt.dir < 0 ? " down" : ""), title:"Power/toughness now", textContent:pt.str }));
+  if (pt) e.append(el("span", { className:"pt" + (pt.str.length > 4 ? " long" : "") + (pt.dir > 0 ? " up" : pt.dir < 0 ? " down" : ""), title:"Power/toughness now", textContent:pt.str }));
   // Commander tax: what the next cast from the command zone costs extra (shown there only, not on the battlefield)
   if (c.cmdr && c.tax && (zone === "cz" || cz)) e.append(el("span", { className:"tax", title:`Commander tax: casting it again costs {${c.tax * 2}} more (cast ${c.tax} time${c.tax === 1 ? "" : "s"} so far)`, textContent:`Tax +${c.tax * 2}` }));
   if (c.atk) { e.classList.add("attacking"); e.append(el("span", { className:"atk", title:`Attacking ${nm(c.atk)}`, textContent:`⚔ ${nm(c.atk)}` })); }
