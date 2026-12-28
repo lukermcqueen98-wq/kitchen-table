@@ -634,6 +634,11 @@ body.nomotion #peekBtn{animation:none}
 #atkBar .atkdrop b{font-size:14px}
 #atkBar .atkdrop .chips{display:flex;flex-wrap:wrap;gap:4px}
 #atkBar .atkdrop .chips button{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--felt-edge);background:rgba(255,255,255,.06);color:var(--parchment)}
+#atkBar .atkpws{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:stretch;margin-top:4px}
+#atkBar .atkpws>.hint{flex-basis:100%}
+#atkBar .atkpw{flex:1;min-width:110px;border:2px dashed #ff9d6b;border-radius:9px;padding:4px 8px;display:flex;flex-direction:column;gap:3px;align-items:center;background:rgba(255,157,107,.08)}
+#atkBar .atkpw.drop{background:rgba(255,157,107,.25);border-style:solid}
+#atkBar .atkpw b{font-size:12px}
 #atkBar .atkside{display:flex;flex-direction:column;gap:6px;justify-content:center}
 #atkBar .hint{font-size:12px}
 .card.planatk{outline:3px solid var(--brass);outline-offset:2px}
@@ -3841,7 +3846,7 @@ document.addEventListener("pointerup", e => {
   }
   const t = dropTarget(e); if (!t) return;
   const to = t.dataset.drop;
-  if (to.startsWith("atk:")) { if (d.zone === "bf" && atkPlan) planAttack(d.iid, +to.slice(4)); return; }
+  if (to.startsWith("atk:")) { const [, seat, w] = to.split(":"); if (d.zone === "bf" && atkPlan) planAttack(d.iid, +seat, w || ""); return; }
   if (to === "bf") {
     const r = t.getBoundingClientRect(), cw = cardW(t);
     let x = (e.clientX - d.dx - r.left) / r.width, y = (e.clientY - d.dy - r.top) / r.height;
@@ -4940,7 +4945,7 @@ function placeAtkBar(){
   if (slot) {
     putAt(bar.querySelector(".atkside"), slot);
     for (const box of bar.querySelectorAll(".atkdrop")) {
-      const f = document.querySelector(`.opp[data-seat="${box.dataset.drop.slice(4)}"] .oframe`)?.getBoundingClientRect(); if (!f?.width) continue;
+      const f = document.querySelector(`.opp[data-seat="${box.dataset.drop.split(":")[1]}"] .oframe`)?.getBoundingClientRect(); if (!f?.width) continue;
       box.style.left = `${f.left + f.width / 2}px`; box.style.top = `${f.top + f.height / 2}px`; box.style.maxWidth = `${Math.max(150, f.width - 24)}px`;
     }
     return;
@@ -4967,12 +4972,24 @@ function renderAtkBar(){
     const cancel = el("button", { type:"button", className:"btn small", textContent:"Cancel" }); cancel.onclick = () => { atkPlan = null; renderAtkBar(); };
     const whom = foes.filter(s => [...atkPlan.values()].includes(s)).map(nm).join(" and ");
     bar.replaceChildren(...foes.map(s => {
-      const mine = me.zones.bf.filter(c => atkPlan.get(c.iid) === s), rest = able.filter(c => atkPlan.get(c.iid) !== s);
+      const mine = me.zones.bf.filter(c => atkPlan.get(c.iid) === s && !atkAt.has(c.iid)), rest = able.filter(c => atkPlan.get(c.iid) !== s || atkAt.has(c.iid));
+      const stay = c => { const x = el("button", { type:"button", textContent:`${nameOf(c)} ×`, ariaLabel:`${nameOf(c)} stays home` }); x.onclick = () => planAttack(c.iid, 0); return x; };
+      // (each planeswalker and battle of theirs: its own target, apart from the player)
+      const pws = (players[s]?.bf || []).filter(isWalker).map(w => {
+        const at = me.zones.bf.filter(c => atkAt.get(c.iid) === w.iid), loy = w.ctr?.loyalty ?? w.ctr?.defense;
+        const allW = el("button", { type:"button", className:"atkall", textContent:"Send everything here", title:`Every creature of yours that can attack goes at ${w.name}` });
+        allW.onclick = () => { for (const c of able) { atkPlan.set(c.iid, s); atkAt.set(c.iid, w.iid); } renderAtkBar(); };
+        const t = el("div", { className:"atkpw", title:`Drag creatures here to attack ${nm(s)}'s ${w.name}` },
+          el("b", { textContent:`${w.name}${loy != null ? ` (${loy})` : ""}` }),
+          at.length ? el("div", { className:"chips" }, ...at.map(stay)) : el("span", { className:"hint", textContent:"Drop creatures here" }), able.some(c => atkAt.get(c.iid) !== w.iid) ? allW : "");
+        t.dataset.drop = `atk:${s}:${w.iid}`; return t;
+      });
       const all = el("button", { type:"button", className:"atkall", textContent:"Send everything here", title:`Every creature of yours that can attack goes at ${nm(s)}` });
       all.onclick = () => { for (const c of able) { atkPlan.set(c.iid, s); atkAt.delete(c.iid); } renderAtkBar(); };
       const box = el("div", { className:"atkdrop", title:`Drag creatures here to attack ${nm(s)}` }, el("b", { textContent:`Attack ${nm(s)}` }),
-        mine.length ? el("div", { className:"chips" }, ...mine.map(c => { const at = atkAt.get(c.iid), x = el("button", { type:"button", textContent:`${nameOf(c)}${at ? ` at ${walkerName(s, at)}` : ""} ×`, ariaLabel:`${nameOf(c)} stays home` }); x.onclick = () => planAttack(c.iid, 0); return x; }))
-          : el("span", { className:"hint", textContent:mid ? "Drop creatures on this mat" : "Drag creatures here" }), mid && rest.length ? all : "");
+        mine.length ? el("div", { className:"chips" }, ...mine.map(stay))
+          : el("span", { className:"hint", textContent:mid ? "Drop creatures on this mat" : "Drag creatures here" }), mid && rest.length ? all : "",
+        pws.length ? el("div", { className:"atkpws" }, el("span", { className:"hint", textContent:"Or a planeswalker or battle:" }), ...pws) : "");
       box.dataset.drop = `atk:${s}`; box.style.borderColor = SEAT_HEX[s - 1]; return box;
     }), mid ? el("div", { className:"atkside" },
         el("div", { className:"atksteps" }, el("span", { className:"on" }, "Pick attackers"),
