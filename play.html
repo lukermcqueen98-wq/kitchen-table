@@ -198,8 +198,10 @@ main#play.lt #actsRow>*{animation:popIn .3s cubic-bezier(.2,.8,.3,1)}
 #turnOrbit::before{content:"";position:absolute;inset:0;border:2px solid color-mix(in srgb,var(--tc) 60%,transparent);box-shadow:inset 0 0 54px rgba(120,90,255,.5),inset 0 0 18px color-mix(in srgb,var(--tc) 30%,transparent);animation:orbitBreath 5s ease-in-out infinite alternate}
 @keyframes orbitBreath{from{opacity:.7}to{opacity:1}}
 #turnOrbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(143,123,255,.9))}
-#turnOrbit rect{fill:none;stroke-width:4;x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px);stroke-dasharray:var(--l) calc(100 - var(--l));animation:orbit 8s linear infinite}
-@keyframes orbit{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:calc(var(--l) - 100)}}
+#turnOrbit rect{fill:none;stroke-width:4;x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px);animation:orbit 8s linear infinite}
+/* (each streak is drawn ending at the same point, so all five share one plain number to move by: a calc() here doesn't
+   animate, it jumps halfway) */
+@keyframes orbit{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
 #hubGlow{position:absolute;z-index:1;pointer-events:none;box-shadow:0 0 0 2px var(--tc),0 0 18px color-mix(in srgb,var(--tc) 40%,transparent),inset 0 0 20px rgba(120,90,255,.4);transition:left .65s cubic-bezier(.6,0,.2,1),top .65s cubic-bezier(.6,0,.2,1),width .65s cubic-bezier(.6,0,.2,1),height .65s cubic-bezier(.6,0,.2,1),box-shadow .65s}
 #hubGlow.hidden,body.nomotion #hubGlow{display:none}
 body.nomotion #turnOrbit rect{display:none}
@@ -1194,7 +1196,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#8f7bff}
     <div id="opps"></div>
     <!-- (gold sparks coming off the border of the mat of the player whose turn it is; they stay
          close to the edge, so they never cover a card) -->
-    <div id="turnOrbit" aria-hidden="true"><svg><rect pathLength="100" style="--l:36;stroke:rgba(90,69,216,.55)"/><rect pathLength="100" style="--l:27;stroke:rgba(110,88,235,.7)"/><rect pathLength="100" style="--l:18;stroke:#a693ff"/><rect pathLength="100" style="--l:9;stroke:var(--tc)"/><rect pathLength="100" style="--l:2.5;stroke:#fff"/></svg></div>
+    <div id="turnOrbit" aria-hidden="true"><svg><rect pathLength="100" style="stroke-dasharray:0 64 36 0;stroke:rgba(90,69,216,.55)"/><rect pathLength="100" style="stroke-dasharray:0 73 27 0;stroke:rgba(110,88,235,.7)"/><rect pathLength="100" style="stroke-dasharray:0 82 18 0;stroke:#a693ff"/><rect pathLength="100" style="stroke-dasharray:0 91 9 0;stroke:var(--tc)"/><rect pathLength="100" style="stroke-dasharray:0 97.5 2.5 0;stroke:#fff"/></svg></div>
     <div id="hub" aria-label="Turn order"></div>
     <div id="combatBar" class="hidden"><span id="combatNote" class="chip"></span></div>
     <div id="netBar" class="hidden" role="alert"></div>
