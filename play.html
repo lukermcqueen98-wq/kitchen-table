@@ -555,7 +555,7 @@ body.nomotion .sheen,body.nomotion .card.attachto{animation:none !important}
 .card.dragging{visibility:hidden}  /* (a card you've picked up: it's in your hand, under the pointer, not left behind) */
 #bf,.obf{isolation:isolate}  /* (attachments sit behind their card but in front of the battlefield) */
 .pinged{animation:ping 2.5s ease-out}
-@keyframes ping{0%,40%{box-shadow:0 0 0 4px #ff6b4a,0 0 22px 6px rgba(255,107,74,.7)}100%{box-shadow:none}}
+@keyframes ping{0%,40%{box-shadow:0 0 0 4px #ff5fa2,0 0 26px 8px rgba(143,123,255,.75)}100%{box-shadow:none}}
 .card.attached{box-shadow:0 0 0 1px #6f62c4,0 1px 3px rgba(0,0,0,.6)}
 .card.hashost:not(.attacking,.blocking,.theirs){box-shadow:0 0 0 1px #8f7bff,0 0 18px rgba(120,90,255,.5)}
 /* (an Aura or Equipment held over a card it can go on: let go to attach it) */
@@ -939,8 +939,8 @@ body.attacked main#play.lt #myFrame::after{box-shadow:inset 0 0 0 4px var(--dang
 .bump{animation:bump .4s ease-out}
 #arrows path{transition:opacity .2s}
 .hitfly{position:fixed;z-index:80;border-radius:4.75%/3.5%;background:#1a1208 url(card-back.jpg) center/cover;box-shadow:0 10px 26px rgba(0,0,0,.65);pointer-events:none}
-.hitfly.trample{box-shadow:0 0 0 2px #ffb347,0 0 24px rgba(255,140,40,.8),0 10px 26px rgba(0,0,0,.65)}
-.burst{position:fixed;z-index:79;width:110px;height:110px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,220,140,.95),rgba(255,120,40,.6) 40%,transparent 70%)}
+.hitfly.trample{box-shadow:0 0 0 2px #ff5fa2,0 0 24px rgba(255,95,162,.8),0 10px 26px rgba(0,0,0,.65)}
+.burst{position:fixed;z-index:79;width:110px;height:110px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,235,250,.95),rgba(255,95,162,.6) 40%,transparent 70%)}
 .hitnum{position:fixed;z-index:81;font:800 30px/1 var(--serif);color:var(--danger);text-shadow:0 2px 8px #000;pointer-events:none}
 /* (the shuffle riffle, about a second and a half: the deck lifts with a glow, splits into two halves that swing well
    apart, riffles back together in three quick passes, and squares up) */
