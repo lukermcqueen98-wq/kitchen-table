@@ -118,7 +118,7 @@ test("a stack attacks with as many as you pick, and a blocked one steps out of i
   await browser.close();
 });
 
-test("Tidy sorts your board into rows: creatures, other permanents, then lands", async () => {
+test("Tidy sorts your board into rows: creatures along your edge, then lands, then other permanents", async () => {
   test.setTimeout(120000);
   const browser = await launchBrowser(), [a, b] = await table(browser);
   await myrs(a, 6);
@@ -136,7 +136,7 @@ test("Tidy sorts your board into rows: creatures, other permanents, then lands",
   const rows = await ktp(a, () => { const o = { creature:[], other:[], land:[] }; for (const e of document.querySelectorAll("#bf .card:not(.attached)")) { const c = ktPlay.me.zones.bf.find(c => c.iid === e.dataset.iid), t = ktPlay.cards.get(c.id).type_line, r = e.getBoundingClientRect(); o[/Creature/.test(t) ? "creature" : /Land/.test(t) ? "land" : "other"].push([r.x, r.y, r.width, r.height]); } return o; });
   expect(rows.creature.length).toBe(2); expect(rows.other.length).toBe(3); expect(rows.land.length).toBe(1);
   for (const r of Object.values(rows)) { expect(Math.max(...r.map(x => x[1])) - Math.min(...r.map(x => x[1]))).toBeLessThan(3); r.sort((p, q) => p[0] - q[0]).forEach((p, i) => { if (i) expect(p[0]).toBeGreaterThanOrEqual(r[i - 1][0] + r[i - 1][2]); }); }
-  expect(rows.creature[0][1]).toBeLessThan(rows.other[0][1]); expect(rows.other[0][1]).toBeLessThan(rows.land[0][1]);
+  expect(rows.creature[0][1]).toBeGreaterThan(rows.land[0][1]); expect(rows.land[0][1]).toBeGreaterThan(rows.other[0][1]);
   await expect(a.locator(`#bf .card.attached[data-iid="${att}"]`)).toHaveCount(1); await expect(a.locator("#bf .attname.top")).toHaveCount(1);
   expect(await ktp(a, ([h, t]) => ktPlay.me.zones.bf.find(c => c.iid === t).att === h, [host, att])).toBe(true);
   // One undo puts everything back, and S does the same as the button
@@ -146,8 +146,8 @@ test("Tidy sorts your board into rows: creatures, other permanents, then lands",
   // A crowded board stays on the mat, clear of the piles
   await ktp(a, () => { const z = ktPlay.me.zones; for (let i = 0; i < 26; i++) { const c = z.lib.find(c => ktPlay.cards.get(c.id)?.name === "Alpha Card"); if (!c) break; ktPlay.move(c.iid, "bf"); c.ctr = { charge:i + 9 }; } ktPlay.changed(); });
   await a.keyboard.press("s"); await a.waitForTimeout(900); await shot(a, "crowded");
-  const out = await a.evaluate(() => { const f = document.querySelector("#bf").getBoundingClientRect(), piles = ["#libPile", "#gyPile", "#exPile"].map(q => document.querySelector(q).getBoundingClientRect());
-    return [...document.querySelectorAll("#bf .card:not(.attached)")].map(e => e.getBoundingClientRect()).filter(r => r.x < f.x - 2 || r.right > f.right + 12 || r.y < f.y - 2 || r.bottom > f.bottom + 2 || piles.some(p => r.x < p.right - 2 && r.right > p.x + 2 && r.y < p.bottom - 2 && r.bottom > p.y + 2)).length; });
+  const out = await a.evaluate(() => { const f = document.querySelector("#bf").getBoundingClientRect(), piles = ["#side", "#libPile", "#gyPile", "#exPile"].map(q => document.querySelector(q).getBoundingClientRect());
+    return [...document.querySelectorAll("#bf .card:not(.attached)")].map(e => e.getBoundingClientRect()).filter(r => r.x < f.x - 2 || r.right > f.right + 2 || r.y < f.y - 2 || r.bottom > f.bottom + 2 || piles.some(p => r.x < p.right - 2 && r.right > p.x + 2 && r.y < p.bottom - 2 && r.bottom > p.y + 2)).length; });
   expect(out).toBe(0);
   expect([...a.errors, ...b.errors]).toEqual([]);
   await browser.close();

@@ -14,7 +14,7 @@ async function join(page, name, room, { watch = false, deckName = "" } = {}){
   return new URL(page.url()).searchParams.get("room");
 }
 
-test("digital table: chat, watching, a dropped connection, and game records", async () => {
+test("digital table: chat, watching, a dropped connection, and a new game", async () => {
   test.setTimeout(180000);
   const browser = await launchBrowser();
   const a = await newPlayer(browser), b = await newPlayer(browser), c = await newPlayer(browser);
@@ -58,38 +58,13 @@ test("digital table: chat, watching, a dropped connection, and game records", as
   await expect(opp(a, "Rick").locator(".obf .card")).toHaveCount(1, { timeout:10000 });
   await expect(opp(c, "Rick").locator(".obf .card")).toHaveCount(1, { timeout:30000 });
 
-  // Ending the game records who won, in every player's browser, and Stats sums it up
-  const lukeFirst = await a.evaluate(() => ktPlay.table.firstSeat === 1);
+  // A new game: just a check first, and nothing about who won is asked or kept
   await a.click("#startBtn");
-  await expect(a.locator(".modal-card h2")).toHaveText("Who won this game?");
-  await a.locator(".modal").getByRole("button", { name:"Luke", exact:true }).click();
+  await expect(a.locator(".modal-card h2")).toHaveText("Start a new game?");
+  await a.locator(".modal").getByRole("button", { name:"Start a new game", exact:true }).click();
   // (each player is asked: the same deck or a new one; both keep theirs)
   for (const p of [a, b]) { await p.locator(".modal").getByRole("button", { name:/^Same deck/ }).click(); await p.locator(".modal").getByRole("button", { name:"Keep", exact:true }).click(); }
-  for (const p of [a, b]) {
-    await tool(p, "#statsBtn");
-    await expect(p.locator(".modal")).toContainText("1 game recorded");
-    await expect(p.locator(".modal")).toContainText(`The first player won ${lukeFirst ? 1 : 0} of 1`);
-    await expect(p.locator(".modal table.stats").first().locator("tr", { hasText:"Luke" })).toContainText("100%");
-    await expect(p.locator(".modal table.stats tr", { hasText:"Gammas" })).toHaveCount(1);
-    await p.locator(".modal").getByRole("button", { name:"Close", exact:true }).click();
-  }
-  // Records on another device: a backup file restores them, and sitting down with the group shares them
-  const [dl] = await Promise.all([a.waitForEvent("download"), (async () => { await tool(a, "#statsBtn"); await a.locator(".modal").getByRole("button", { name:"Back up (file)" }).click(); })()]);
-  const backup = await dl.path();
-  const d = await newPlayer(browser);  // (a new device, at a table of its own: nothing recorded yet)
-  await join(d, "Luke", "");
-  await tool(d, "#statsBtn");
-  await expect(d.locator(".modal")).toContainText("No games recorded yet");
-  const [chooser] = await Promise.all([d.waitForEvent("filechooser"), d.locator(".modal").getByRole("button", { name:"Restore from a file" }).click()]);
-  await chooser.setFiles(backup);
-  await expect(d.locator("#toast")).toContainText("Restored 1 game.");
-  const e = await newPlayer(browser);  // (another new device, sitting down with Rick: his records of games with Luke come over)
-  await join(e, "Luke", room);
-  await expect(e.locator("#log")).toContainText("Added 1 of your past games", { timeout:15000 });
-  await e.locator(".modal").getByRole("button", { name:"Keep", exact:true }).click();  // (a game is on: this Luke gets a hand)
-  await tool(e, "#statsBtn");
-  await expect(e.locator(".modal")).toContainText("1 game recorded");
-  await e.locator(".modal").getByRole("button", { name:"Close", exact:true }).click();
+  await expect(a.locator("#statsBtn")).toHaveCount(0);
 
   // On a phone: nothing scrolls sideways, and the log and chat open from the Log button
   await a.setViewportSize({ width:390, height:844 });

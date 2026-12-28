@@ -7,11 +7,11 @@ test("digital table: your hand docks at the bottom like Arena, and rises when yo
   await a.goto(`${BASE}/play.html?kt-test&dock`);
   await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty"); await a.fill("#deckIn", "30 Gamma Card\n30 Forest"); await a.click("#joinBtn");
   await expect(a.locator("#table")).toBeVisible({ timeout:15000 }); await settle(a);
-  await expect(a.locator(".oppwait")).toHaveCount(1);  // (alone before the game: just the invite across the table, no mats for open seats...)
+  await expect(a.locator(".oppwait")).toHaveCount(3);  // (alone before the game: the other three seats are open...)
   await a.click("#startBtn"); await a.locator(".modal").getByRole("button", { name:"Start the game", exact:true }).click();
   await a.locator(".modal").getByRole("button", { name:"Keep", exact:true }).click();
   await expect(a.locator("#hand .card")).toHaveCount(7);
-  await expect(a.locator(".oppwait, .opp")).toHaveCount(0);  // (...and none during it: only seated players have a mat)
+  await expect(a.locator(".oppwait, .opp")).toHaveCount(1);  // (...and playing alone, the void has the far half)
   const top = async () => (await a.locator("#handWrap").boundingBox()).y, vh = a.viewportSize().height;
   await a.mouse.move(700, 30);
   await expect.poll(top).toBeGreaterThan(vh - 80);  // (docked: only the tops of the cards show, over the table's edge)
@@ -19,7 +19,7 @@ test("digital table: your hand docks at the bottom like Arena, and rises when yo
   await expect.poll(top).toBeLessThan(vh - 150);  // (pointing at it: the whole hand rises)
   await a.mouse.move(700, 30);
   await expect.poll(top).toBeGreaterThan(vh - 80);
-  await expect(a.locator("#myPlate")).toHaveCount(0);  // (no name plate on your own mat)
+  await expect(a.locator("#myPlate")).toContainText("You");  // (your name plate, in the corner of your mat)
   expect(a.errors).toEqual([]);
   await browser.close();
 });

@@ -1,4 +1,4 @@
-/* Magic terms, shared by the webcam table (captions, the Terms tab) and the digital table (Terms):
+/* Magic terms, for the Terms window and the key terms on a card:
    [name, what it means, forms flag ("v": a verb, so "scries"/"scried" match too; "p": a noun with a plural)] */
 window.KT_KEYWORDS = [
   ["Deathtouch", "Any amount of damage this deals to a creature is enough to destroy it."],
@@ -125,7 +125,7 @@ window.KT_KEYWORDS = [
   ["Day and night", "If it's day and the active player casts no spells during their turn, it becomes night next turn. If it's night and a player casts two or more spells in a turn, it becomes day next turn."]
 ];
 
-/* More Magic terms for the Terms list (not lit up in webcam captions): [name, what it means, group]. Each is a short
+/* More Magic terms for the Terms list: [name, what it means, group]. Each is a short
    summary of the official rules (the reminder text, or the Comprehensive Rules), in plain words. */
 window.KT_GLOSSARY = [
   // Keyword abilities
@@ -481,19 +481,19 @@ window.KT_allTerms = () => {
 
 /* The Terms list, shared by both tables: a search box (names first, then words in the meanings), filters by group,
    an A to Z bar to jump around, and every term with its meaning right there (no clicking to open). Returns
-   { el, setQuery(text) }; el goes in a modal (digital table) or the Terms tab (webcam table). */
+   { el, setQuery(text) }; el goes in a modal. */
 window.KT_termsUI = (opts = {}) => {
   if (!document.getElementById("ktt-style")) {
     const st = document.createElement("style"); st.id = "ktt-style";
     st.textContent = `
 .ktt{display:flex;flex-direction:column;gap:8px;min-height:0}
-.ktt-search{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--felt-edge,#244a42);background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:15px}
+.ktt-search{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:0;border:1px solid var(--felt-edge,#244a42);background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:15px}
 .ktt-cats{display:flex;flex-wrap:wrap;gap:6px}
-.ktt-cats button{border:1px solid var(--felt-edge,#244a42);background:rgba(0,0,0,.2);color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.ktt-cats button{border:1px solid var(--felt-edge,#244a42);background:rgba(0,0,0,.2);color:inherit;border-radius:0;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
 .ktt-cats button[aria-pressed="true"]{background:var(--brass,#c9a44c);border-color:var(--brass,#c9a44c);color:#1b1608;font-weight:700}
 .ktt-cats button span{opacity:.7;margin-left:4px}
 .ktt-az{display:flex;flex-wrap:wrap;gap:2px}
-.ktt-az button{border:0;background:none;color:var(--brass,#c9a44c);font:inherit;font-size:12.5px;font-weight:700;padding:2px 5px;border-radius:4px;cursor:pointer;min-width:22px}
+.ktt-az button{border:0;background:none;color:var(--brass,#c9a44c);font:inherit;font-size:12.5px;font-weight:700;padding:2px 5px;border-radius:0;cursor:pointer;min-width:22px}
 .ktt-az button:hover{background:rgba(255,255,255,.08)}
 .ktt-az button:disabled{color:var(--muted,#a9b8ae);opacity:.35;cursor:default}
 .ktt-count{margin:0;font-size:12.5px;color:var(--muted,#a9b8ae)}
@@ -502,9 +502,9 @@ window.KT_termsUI = (opts = {}) => {
 .ktt-item{padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
 .ktt-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .ktt-name b{font-size:15px}
-.ktt-tag{font-size:11px;color:var(--muted,#a9b8ae);border:1px solid var(--felt-edge,#244a42);border-radius:999px;padding:0 7px}
+.ktt-tag{font-size:11px;color:var(--muted,#a9b8ae);border:1px solid var(--felt-edge,#244a42);border-radius:0;padding:0 7px}
 .ktt-def{margin:3px 0 0;font-size:14px;line-height:1.45}
-.ktt mark{background:rgba(201,164,76,.35);color:inherit;border-radius:2px;padding:0 1px}
+.ktt mark{background:rgba(201,164,76,.35);color:inherit;border-radius:0;padding:0 1px}
 .ktt-none{margin:8px 0;color:var(--muted,#a9b8ae)}`;
     document.head.appendChild(st);
   }

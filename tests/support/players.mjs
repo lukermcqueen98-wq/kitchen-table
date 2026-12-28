@@ -100,46 +100,9 @@ export async function newPlayer(browser, { lisp = false, rejectPhrases = false, 
   return page;
 }
 
-// Open the lobby (optionally for a table code), fill in the name, and sit down
-export async function sitDown(page, name, { room = "", mode } = {}){
-  await page.goto(`${BASE}/index.html${room ? "?room=" + room : ""}`);
-  await expect(page.locator("#lobby")).toBeVisible({ timeout:10000 });
-  await page.fill("#nameIn", name);
-  if (mode) await page.selectOption("#modeSel", mode);
-  await page.click("#joinBtn");
-  // (on failure, say what the lobby showed: its error line and the button's text)
-  await expect(page.locator("#table")).toBeVisible({ timeout:15000 }).catch(async e => {
-      throw new Error(e.message + `\nAfter waiting: lobby said "${await page.textContent("#lobbyErr")}", button "${await page.textContent("#joinBtn")}"`);
-    });
-  await page.waitForTimeout(700);
-  await page.keyboard.press("Escape");  // skip the commander question
-  return new URL(page.url()).searchParams.get("room");
-}
 // The table code's first player needs a few seconds before the table is "theirs" to share with joiners
 export const settle = (page, ms = 3500) => page.waitForTimeout(ms);
 
-export const tile = (page, seat) => page.locator(`#grid .tile[data-seat="${seat}"]`);
-export const logLines = page => page.$$eval("#log li", l => l.map(x => x.textContent));
-export async function lifeOf(page, seat){ return +(await tile(page, seat).locator(".life output").textContent()); }
-
-// Click (or drag a box) on a point of a player's camera, given in the camera's own 1280x720 pixels
-export async function clickCamera(page, seat, x, y, dragTo){
-  const r = await tile(page, seat).locator("video").evaluate(v => { const b = v.getBoundingClientRect(); return { x:b.x, y:b.y, w:b.width, h:b.height, vw:v.videoWidth, vh:v.videoHeight }; });
-  const sc = Math.min(r.w / r.vw, r.h / r.vh), q = r.vw / 1280, ox = r.x + (r.w - r.vw * sc) / 2, oy = r.y + (r.h - r.vh * sc) / 2;
-  const at = (px, py) => [ox + px * q * sc, oy + py * q * sc];
-  await page.$eval("#cardView", e => { e.innerHTML = ""; });
-  if (dragTo) { await page.mouse.move(...at(x, y)); await page.mouse.down(); await page.mouse.move(...at(...dragTo), { steps:5 }); await page.mouse.up(); }
-  else await page.mouse.click(...at(x, y));
-  await expect(page.locator("#status")).not.toHaveText(/\.\.\.$|^$/, { timeout:20000 });
-  return { shown:await page.locator("#cardView h2").first().textContent().catch(() => ""), status:await page.textContent("#status") };
-}
-
-// Say something to a player's own speech recognition (turning captions off and on makes it listen again)
-export async function say(page, text){
-  await page.evaluate(t => { window.__say = t; }, text);
-  await page.click("#capBtn"); await page.click("#capBtn");
-  await page.waitForTimeout(1200);
-}
 export { BASE, fs };
 // A button in one of the digital table's top-bar menus (Turn, Table, Game): opens its menu first if needed
 export async function tool(page, sel){
@@ -152,10 +115,17 @@ export async function tool(page, sel){
 export async function dragTo(page, from, to){
   // (the table redraws often: measure again if an element was just replaced)
   const box = async l => { for (let i = 0; i < 40; i++) { const r = await l.boundingBox().catch(() => null); if (r) return r; await page.waitForTimeout(50); } throw new Error("dragTo: element not visible"); };
-  await from.evaluate(e => Promise.all(e.getAnimations().map(x => x.finished.catch(() => {})))).catch(() => {});  // (a card still gliding into place)
-  const a = await box(from);
+  await from.evaluate(e => Promise.all(e.getAnimations().filter(x => x.effect.getTiming().iterations !== Infinity).map(x => x.finished.catch(() => {})))).catch(() => {});  // (a card still gliding into place; an attacker's glow never ends)
+  // (press only once it's still and on top: a hand still sliding away, or a redraw's glide, would take the press instead)
+  let a = await box(from);
+  for (let i = 0, last = ""; i < 60; i++) {
+    const top = await from.evaluate(e => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (e.contains(h) || h.contains(e)); }).catch(() => false);
+    a = await box(from); const now = [a.x, a.y, a.width, a.height].map(Math.round).join();
+    if (top && now === last) break; last = now; await page.waitForTimeout(50);
+  }
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
   await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2 + 20, { steps:3 });
+  if (!await page.locator(".card.ghost").count()) throw new Error("dragTo: the press didn't pick the card up");
   // (where the target is now: the table can redraw mid-drag, and boxes placed by it, like the attack bar, can shift)
   const b2 = await box(to);
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2, { steps:6 });

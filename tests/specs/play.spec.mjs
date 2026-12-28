@@ -22,23 +22,16 @@ const DECK_B = `4 Sol Ring
 const opp = (page, name) => page.locator(".opp", { hasText:name });
 const ktp = (page, fn) => page.evaluate(fn);
 
-test("digital table: first-visit choice, decklists, dealing and mulligans, playing cards, turns, and coming back", async () => {
+test("digital table: opening the site, decklists, dealing and mulligans, playing cards, turns, and coming back", async () => {
   test.setTimeout(180000);
   const browser = await launchBrowser();
   const a = await newPlayer(browser, { choose:true }), b = await newPlayer(browser);
 
-  // First visit: the site asks how you want to play; the digital table is its own page
-  await a.goto(`${BASE}/index.html`);
-  await expect(a.locator("#choose")).toBeVisible();
-  await a.click("#chooseDigital");
-  await expect(a).toHaveURL(/play\.html/);
-  // (the main screen shows every time the site is opened, not just the first time)
-  await a.goto(`${BASE}/index.html`);
-  await expect(a.locator("#choose")).toBeVisible();
-  await a.click("#chooseDigital");
-  await expect(a).toHaveURL(/play\.html/);
-  await a.click("#homeLink");
-  await expect(a.locator("#choose")).toBeVisible();
+  // The site opens on the digital table; an old invite link keeps its table code
+  await a.goto(`${BASE}/index.html?room=abc123`);
+  await expect(a).toHaveURL(/play\.html\?room=abc123$/); await expect(a.locator("#roomIn")).toHaveValue("abc123");
+  await a.goto(`${BASE}/`);
+  await expect(a).toHaveURL(/play\.html$/);
   await a.goto(`${BASE}/play.html?kt-test`);
 
   // Luke pastes a Commander list: sections and a commander heading are read, the sideboard is left out, and names

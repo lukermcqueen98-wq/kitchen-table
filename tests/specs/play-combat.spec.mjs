@@ -71,10 +71,14 @@ test("digital table: undo, casting, and combat by hand (arrows)", async () => {
   await expect(b.locator("#log")).toContainText("Luke attacked Rick with Gamma Card.");
   // Rick sees who's coming, with how to block; the notice has no choices that do anything for him
   const box = b.locator("#defendBox");
-  await expect(box).toContainText("You're being attacked"); await expect(box).toContainText("Gamma Card"); await expect(box).toContainText("right-click an attacker");
-  await expect(box.getByRole("button")).toHaveText(["Got it"]);
-  // He blocks by hand: right-click the attacker, Block it with his creature (a dashed line on both screens)
-  await opp(b, "Luke").locator(`.obf .card[data-iid="${bear}"]`).click({ button:"right" });
+  await expect(box).toContainText("Luke attacks you"); await expect(box).toContainText("Gamma Card"); await expect(box).toContainText("right-click an attacker");
+  await expect(box.getByRole("button")).toHaveText(["Hide", "Got it"]);
+  // (shown big over Luke's mat; Hide makes it a small bar there, Show brings it back)
+  await expect(box.locator(".dcard")).toHaveCount(1);
+  await box.getByRole("button", { name:"Hide", exact:true }).click(); await expect(box).toContainText("Luke attacks you (1)");
+  await box.getByRole("button", { name:"Show", exact:true }).click(); await expect(box.locator(".dcard")).toHaveCount(1);
+  // He blocks by hand: right-click the attacker (in the notice, or on Luke's mat), Block it with his creature (a dashed line on both screens)
+  await box.locator(`.dcard[data-iid="${bear}"]`).click({ button:"right" });
   await b.getByRole("menuitem", { name:"Gamma Card", exact:true }).click();
   await expect(b.locator("#log")).toContainText("You blocked Luke's Gamma Card with Gamma Card.");
   await expect(b.locator(`#bf .card[data-iid="${wall}"].blocking`)).toHaveCount(1);
@@ -97,9 +101,9 @@ test("digital table: undo, casting, and combat by hand (arrows)", async () => {
   await attack();
   await expect(a.locator(`#bf .card[data-iid="${bear}"].attacking`)).toHaveCount(1);
   // Rick takes it: he changes his own life
-  // (the notice for the new attack sits beside his life and counters, never over them)
+  // (the notice for the new attack sits over Luke's mat, never over Rick's life and counters)
   await expect(b.locator("#defendBox")).toBeVisible();
-  await expect.poll(() => b.evaluate(() => document.querySelector("#defendBox").getBoundingClientRect().left > Math.max(document.querySelector("#side .lifebox").getBoundingClientRect().right, document.querySelector("#ctrlBox").getBoundingClientRect().right))).toBe(true);
+  await expect.poll(() => b.evaluate(() => { const r = document.querySelector("#defendBox").getBoundingClientRect(), l = document.querySelector("#side .lifebox").getBoundingClientRect(); return r.bottom <= l.top || r.top >= l.bottom || r.right <= l.left || r.left >= l.right; })).toBe(true);
   await b.locator("#lifeMinus").click(); await b.locator("#lifeMinus").click(); await b.locator("#lifeMinus").click();
   await expect(b.locator("#lifeOut")).toHaveText("17");
   // A */* creature is 0/0 plus its counters: with three +1/+1 counters it shows 3/3
