@@ -41,6 +41,9 @@ test("three players: open seats fill as people sit down, your wide mat reaches t
     await expect.poll(() => p.evaluate(f => { const [x, y] = ["#turnOrbit", f].map(q => document.querySelector(q).getBoundingClientRect()); return Math.max(...["left", "top", "width", "height"].map(k => Math.abs(x[k] - y[k]))); }, f)).toBeLessThan(2);
     const gold = await p.evaluate(() => getComputedStyle(document.querySelector("#turnOrbit rect:nth-child(4)")).stroke === "rgb(255, 207, 90)"); expect(gold).toBe(i + 1 === seat);
   }
+  // (and it does run: a little further along at each look, not still and then jumping)
+  const lap = await a.evaluate(() => { const r = document.querySelector("#turnOrbit rect"), m = r.getAnimations()[0]; m.pause(); const at = [0, .25, .5, .75].map(k => { m.currentTime = m.effect.getTiming().duration * k; return parseFloat(getComputedStyle(r).strokeDashoffset); }); m.play(); return at; });
+  expect(lap).toEqual([0, -25, -50, -75]);
   // On your turn, every attack box can be clicked: none is under the middle box
   const turn = await a.evaluate(() => ktPlay.table.turnSeat), me = ps[turn - 1];
   await me.locator("#attackBtn").click(); await expect(me.locator("#atkBar .atkdrop")).toHaveCount(2); await me.waitForTimeout(500);
