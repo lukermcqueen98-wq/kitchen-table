@@ -180,6 +180,8 @@ header .tlogo{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 6px rgba(1
    each mat is drawn), so a redraw carries them on instead of starting them over. */
 main#play.lt .oframe::before,main#play.lt #myFrame::before{content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;
   background:radial-gradient(38% 42% at 34% 40%,color-mix(in srgb,var(--pc) 24%,transparent),transparent 72%),radial-gradient(34% 40% at 68% 62%,color-mix(in srgb,var(--pc) 15%,transparent),transparent 72%);animation:matDrift 26s ease-in-out var(--sync,0s) infinite alternate}
+main#play.lt :is(.oframe,#myFrame).voidmat{background:none}  /* (no picture on it: the void shows through, drawn in their color or as their moving playmat; see #void) */
+main#play.lt :is(.oframe,#myFrame).voidmat::before{display:none}
 @keyframes matDrift{0%{transform:translate(-11%,-6%) rotate(0deg)}50%{transform:translate(10%,5%) rotate(9deg)}100%{transform:translate(-4%,9%) rotate(-7deg)}}
 main#play.lt #side{animation:hubGlow 7s ease-in-out infinite alternate}
 @keyframes hubGlow{from{box-shadow:0 0 36px rgba(120,90,255,.18)}to{box-shadow:0 0 64px rgba(120,90,255,.42)}}
@@ -207,26 +209,16 @@ main#play.lt #actsRow>*{animation:popIn .3s cubic-bezier(.2,.8,.3,1)}
 body.nomotion #turnOrbit rect{display:none}
 body.nomotion #turnOrbit::before{animation:none;opacity:1}
 body.nomotion #turnOrbit{transition:none}
-/* The pointer: a dark stone arrowhead carved with blue runes (the runes burn gold over anything you can click or drag); text boxes keep the usual
-   text cursor, and targeting keeps its crosshair */
-html{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='sl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235a5370'/%3E%3Cstop offset='1' stop-color='%231e1a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2L25 10.5L15.2 15.2L10.5 25Z' fill='url(%23sl)' stroke='%231a1030' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2Z' fill='%23fff' opacity='.12'/%3E%3Cg stroke='%237ef0ff' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6'/%3E%3Cpath d='M14 10.6L17.4 11.8L15.4 13.6'/%3E%3Cpath d='M10.6 14.2L11.8 17.6L13.4 15.6'/%3E%3C/g%3E%3Cg stroke='%237ef0ff' stroke-width='3' stroke-linecap='round' fill='none' opacity='.25'%3E%3Cpath d='M7.5 7.5L12.5 12.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, auto;--cur-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='gl'%3E%3Cstop offset='0' stop-color='%23fff6c8' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%23ffcf5a' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23ffcf5a' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='sl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235a5370'/%3E%3Cstop offset='1' stop-color='%231e1a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='11' cy='11' r='10' fill='url(%23gl)'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2L10.5 25Z' fill='url(%23sl)' stroke='%231a1030' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2Z' fill='%23fff' opacity='.12'/%3E%3Cg stroke='%23ffd66b' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6'/%3E%3Cpath d='M14 10.6L17.4 11.8L15.4 13.6'/%3E%3Cpath d='M10.6 14.2L11.8 17.6L13.4 15.6'/%3E%3C/g%3E%3Cg stroke='%23ffd66b' stroke-width='3' stroke-linecap='round' fill='none' opacity='.25'%3E%3Cpath d='M7.5 7.5L12.5 12.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, pointer}
+/* The pointer: a black blade with a violet edge and a small black hole at its tail (the edge turns gold over anything you
+   can click or drag); text boxes keep the usual text cursor, and targeting has a ring to aim with */
+html{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 3L21 10.5L10.5 21Z' fill='%2307060d' stroke='%238f7bff' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M3 3L9 5.5M3 3L5.5 9' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16.3 27.7A8 2.2 -45 0 1 27.7 16.3' fill='none' stroke='%238f7bff' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='4.3' fill='%23000' stroke='%23fff'/%3E%3Cpath d='M16.3 27.7A8 2.2 -45 0 0 27.7 16.3' fill='none' stroke='%238f7bff' stroke-width='1.5'/%3E%3C/svg%3E") 3 3, auto;--cur-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 3L21 10.5L10.5 21Z' fill='%2307060d' stroke='%23ffcf5a' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M3 3L9 5.5M3 3L5.5 9' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16.3 27.7A8 2.2 -45 0 1 27.7 16.3' fill='none' stroke='%23ffcf5a' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='4.3' fill='%23000' stroke='%23fff'/%3E%3Cpath d='M16.3 27.7A8 2.2 -45 0 0 27.7 16.3' fill='none' stroke='%23ffcf5a' stroke-width='1.5'/%3E%3C/svg%3E") 3 3, pointer;--cur-aim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='10' ry='10' fill='none' stroke='%2307060d' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23a693ff' stroke-width='1.8'/%3E%3Cpath d='M16 1V9M16 23V31M1 16H9M23 16H31' stroke='%2307060d' stroke-width='4'/%3E%3Cpath d='M16 1V9M16 23V31M1 16H9M23 16H31' stroke='%23fff' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23fff' stroke='%2307060d'/%3E%3C/svg%3E") 16 16, crosshair;}
 body:not(.targeting),body:not(.targeting) *{cursor:var(--cur) !important}
 body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],[role=button],.card,.pile,.opile,.chip,.dtile,.artpick,.mitem,.btn,input[type=checkbox],input[type=radio]),
 body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],.card,.pile,.opile,.btn) *{cursor:var(--cur-hand) !important}
 body:not(.targeting) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable]){cursor:text !important}
-/* The pointer's touches: a cyan burst with gold sparks where you click, a turning rune ring while you hold the button,
-   and a gold spark trail while you drag a card. Only on your screen, and not with Game › Animations off */
+/* The pointer's touches (drawn further down): only on your screen, and not with Game › Animations off */
 #cfx{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
-#cfx i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none}
-#cfx .ring{width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #7ef0ff;box-shadow:0 0 12px #7ef0ff;animation:cfxRing .5s ease-out forwards}
-#cfx .bit{width:6px;height:6px;margin:-3px 0 0 -3px;background:#ffd66b;box-shadow:0 0 8px #ffd66b;animation:cfxBit .55s ease-out forwards}
-#cfx .hold{width:38px;height:38px;margin:-19px 0 0 -19px;border:2px dashed #7ef0ff;box-shadow:0 0 14px #7ef0ff,inset 0 0 10px #7ef0ff;animation:cfxHold 1.2s linear infinite}
-#cfx .hold.dragging{border-color:#ffd66b;box-shadow:0 0 14px #ffd66b,inset 0 0 10px #ffd66b}
-#cfx .trail{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:#ffd66b;box-shadow:0 0 10px #7ef0ff;animation:cfxTrail .6s ease-out forwards}
-@keyframes cfxRing{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
-@keyframes cfxBit{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
-@keyframes cfxHold{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(1)}}
-@keyframes cfxTrail{from{transform:scale(1);opacity:.9}to{transform:translate(0,8px) scale(.2);opacity:0}}
+#cfx canvas{position:absolute;left:-60px;top:-60px;width:120px;height:120px}
 body.nomotion #cfx{display:none}
 /* A library being searched: a round gold magnifying-glass badge on the middle of the pile that sways as it looks, and the pile pulses */
 :is(.pile,.opile).searching{position:relative;animation:searchPulse 1.6s ease-in-out infinite}
@@ -243,8 +235,8 @@ body.nomotion :is(.pile,.opile).searching{animation:none}
 /* Everyone else's pointer, live: an arrow in their seat's color with their name; with the card they're dragging */
 .peerptr{position:fixed;left:0;top:0;z-index:85;pointer-events:none;transition:translate .08s linear,opacity .25s;opacity:1}
 .peerptr.gone{opacity:0}
-.peerptr svg{position:relative;z-index:2;display:block;width:26px;height:26px;margin:-2px 0 0 -2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
-.peerptr .who{position:absolute;z-index:3;left:17px;top:19px;padding:1px 7px;border-radius:0;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.peerptr svg{position:relative;z-index:2;display:block;width:32px;height:32px;margin:-3px 0 0 -3px;filter:drop-shadow(0 0 4px rgba(0,0,0,.9))}
+.peerptr .who{position:absolute;z-index:3;left:25px;top:24px;padding:1px 7px;border-radius:0;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .peerptr .pcard{position:absolute;z-index:1;left:-20px;top:-30px;width:var(--pw2,64px);aspect-ratio:63/88;border-radius:0;background:#1a1208 url(card-back.jpg) center/cover;box-shadow:0 12px 26px rgba(0,0,0,.6);rotate:-4deg;opacity:.92}
 body.nomotion :is(.oframe,#myFrame),body.nomotion :is(.oframe,#myFrame)::before,body.nomotion main#play.lt :is(#side,.waitmat>*,.card.attacking,#actsRow>*),body.nomotion :is(#menu,#turnInfo,header *){animation:none!important}
 header .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -327,10 +319,10 @@ main#play:not(.lt) #me.turn{--tl:var(--brass)}
 .atkname{flex:1;min-width:140px;font-weight:600}
 .atkopts{display:flex;flex-wrap:wrap;gap:4px}
 .nextpc{display:flex;flex-wrap:wrap;gap:5px;max-height:160px;overflow:auto;margin-top:6px}
-.matgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.matgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .matpick{display:flex;flex-direction:column;gap:4px;align-items:stretch;border:1px solid var(--felt-edge);border-radius:0;padding:6px;background:rgba(0,0,0,.2);cursor:pointer;font-size:12px}
 .matpick.on,.matpick:hover,.matpick:focus-visible{border-color:var(--brass)}
-.matsw{display:block;height:60px;border-radius:0}
+.matsw{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
 .obf .card{--w:56px}
 /* 4 or 5 opponents: their boards in two rows of three */
 #opps.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);flex-basis:50%}
@@ -616,7 +608,7 @@ main#play:not(.lt) .obf .card .attname{font-size:9px;padding:0 3px}
 @keyframes cometHit{0%,80%{transform:scale(.3);opacity:0}84%{opacity:1}100%{transform:scale(1.5);opacity:0}}
 #arrows path.link{stroke-width:1.5;stroke-dasharray:2 7;opacity:.8}
 body.nomotion #arrows path{stroke-width:3;opacity:.9}
-body.targeting,body.targeting .card{cursor:crosshair !important}
+body.targeting,body.targeting *{cursor:var(--cur-aim) !important}
 body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--brass)}
 /* Combat */
 .card.attacking{box-shadow:0 0 0 3px #ff5fa2,0 0 14px 3px rgba(255,95,162,.6)}
@@ -4261,27 +4253,58 @@ $("#libPile").onclick = e => { if (!e.target.closest(".card")) libHint(); };
 $("#libPile").ondblclick = () => { if (me.zones.lib.length) draw(1); };
 $("#gyPile").onclick = e => { if (!e.target.closest(".card")) viewZone("Your graveyard", me.zones.gy, "gy"); };
 $("#exPile").onclick = e => { if (!e.target.closest(".card")) viewZone("Your exile", me.zones.ex, "ex"); };
-// The pointer's touches (see #cfx): a burst on a click, a ring while held, a spark trail while dragging a card
+/* The pointer's touches (see #cfx): on a click, light falls into the point; held down, a black hole opens there with a
+   light running round its ring; while you drag a card, sparks spiral in toward it. Each is a small canvas at the pointer,
+   drawn only while it shows. */
 {
   const fx = el("div", { id:"cfx", ariaHidden:"true" }); document.body.append(fx);
-  let hold = null, last = 0, dragged = false;
-  const put = (cls, x, y, css = "") => { const d = el("i", { className:cls }); d.style.cssText = `left:${x}px;top:${y}px;${css}`; fx.append(d); return d; };
-  const gone = d => d.addEventListener("animationend", () => d.remove());
+  const TAU = Math.PI * 2, C = 60, VI = "#8f7bff", LI = "#c9bdff", GO = "#ffcf5a";
+  let hold = null, falls = [], on = false;
+  const put = (cls, x, y) => {
+    const c = el("canvas", { className:cls }), d = Math.min(2, devicePixelRatio || 1); c.width = c.height = 120 * d; const g = c.getContext("2d"); g.scale(d, d); g.lineCap = "round";
+    const o = { c, g, t:performance.now(), a:Math.random() * TAU, sparks:[] }; at(o, x, y); fx.append(c); return o;
+  };
+  const at = (o, x, y) => { o.c.style.translate = `${x}px ${y}px`; };
+  const stroke = (g, color, w, a, path) => { g.globalAlpha = clamp(a, 0, 1); g.strokeStyle = color; g.lineWidth = w; g.beginPath(); path(); g.stroke(); };
+  const drawFall = (o, u) => {
+    const { g } = o, k = (1 - u) ** 3;
+    g.clearRect(0, 0, 120, 120); g.shadowColor = VI; g.shadowBlur = 10;
+    for (let q = 0; q < 9; q++) { const a = o.a + q * TAU / 9 + u * 2.4, b = a - .35, r = 34 * k, r2 = r + 7 * (1 - u); stroke(g, q % 3 ? LI : GO, 1.8, 1 - u * .8, () => { g.moveTo(C + Math.cos(b) * r2, C + Math.sin(b) * r2); g.lineTo(C + Math.cos(a) * r, C + Math.sin(a) * r); }); }
+    if (u > .55) stroke(g, "#fff", 1.2, (1 - u) * 2, () => g.arc(C, C, 40 * (u - .55), 0, TAU));
+  };
+  const drawHold = (o, now) => {
+    const { g } = o, s = clamp((now - o.t - 180) / 200, 0, 1), T = now / 1000;  // (a quick click never opens it)
+    g.clearRect(0, 0, 120, 120); if (!s) return;
+    g.shadowColor = VI; g.shadowBlur = 10;
+    const half = (a, b) => { stroke(g, VI, 4, .45, () => g.ellipse(0, 0, 25 * s, 7 * s, 0, a, b)); stroke(g, LI, 1.3, 1, () => g.ellipse(0, 0, 25 * s, 7 * s, 0, a, b)); };
+    g.save(); g.translate(C, C); g.rotate(-.45); half(Math.PI, TAU);
+    g.shadowBlur = 0; g.globalAlpha = 1; g.fillStyle = "#000"; g.beginPath(); g.arc(0, 0, 11 * s, 0, TAU); g.fill(); g.shadowBlur = 10;
+    stroke(g, "#fff", 1.1, 1, () => g.arc(0, 0, 11 * s, 0, TAU)); half(0, Math.PI);
+    const p = T * 4; if (Math.sin(p) > -.2) { g.globalAlpha = 1; g.fillStyle = "#fff"; g.beginPath(); g.arc(Math.cos(p) * 25 * s, Math.sin(p) * 7 * s, 2, 0, TAU); g.fill(); }
+    g.restore();
+    o.sparks = o.sparks.filter(k => now - k.t < 700);
+    for (const k of o.sparks) { const u = (now - k.t) / 700, a = k.a + u * 5, r = 46 * (1 - u); g.globalAlpha = Math.max(0, Math.sin(u * Math.PI)); g.fillStyle = k.r > .6 ? GO : LI; g.beginPath(); g.arc(C + Math.cos(a) * r, C + Math.sin(a) * r, 1.2 + 1.4 * k.r, 0, TAU); g.fill(); }
+  };
+  const frame = () => {
+    const now = performance.now();
+    falls = falls.filter(o => { const u = (now - o.t) / 600; if (u >= 1) { o.c.remove(); return false; } drawFall(o, Math.max(0, u)); return true; });
+    if (hold) drawHold(hold, now);
+    if (falls.length || hold) requestAnimationFrame(frame); else on = false;
+  };
+  const go = () => { if (!on) { on = true; requestAnimationFrame(frame); } };
   const typing = t => t.closest?.("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select, [contenteditable]");
   document.addEventListener("pointerdown", e => {
     if (e.pointerType !== "mouse" || e.button !== 0 || !motionOK() || typing(e.target)) return;
-    gone(put("ring", e.clientX, e.clientY));
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .3; gone(put("bit", e.clientX, e.clientY, `--dx:${(Math.cos(a) * 30).toFixed(1)}px;--dy:${(Math.sin(a) * 30).toFixed(1)}px`)); }
-    hold?.remove(); hold = put("hold", e.clientX, e.clientY); dragged = false;
+    falls.push(put("fall", e.clientX, e.clientY)); hold?.c.remove(); hold = put("hold", e.clientX, e.clientY); go();
   }, true);
   document.addEventListener("pointermove", e => {
     if (!hold) return;
-    hold.style.left = `${e.clientX}px`; hold.style.top = `${e.clientY}px`;
-    if (!drag?.moved) return;
-    if (!dragged) { dragged = true; hold.classList.add("dragging"); }
-    const now = performance.now(); if (now - last > 28) { last = now; gone(put("trail", e.clientX, e.clientY)); }
+    at(hold, e.clientX, e.clientY); if (!drag?.moved) return;
+    hold.c.classList.add("dragging"); const now = performance.now();
+    if (now - (hold.last || 0) > 22) { hold.last = now; hold.sparks.push({ t:now, a:Math.random() * TAU, r:Math.random() }); }
   }, { passive:true });
-  const up = e => { if (!hold) return; hold.remove(); hold = null; if (dragged && e?.clientX !== undefined) gone(put("ring", e.clientX, e.clientY, "width:30px;height:30px;margin:-15px 0 0 -15px")); dragged = false; };
+  // (a card let go: one last fall of light where it lands)
+  const up = e => { if (!hold) return; const was = hold; hold = null; was.c.remove(); if (was.c.classList.contains("dragging") && e?.clientX !== undefined) { falls.push(put("fall", e.clientX, e.clientY)); go(); } };
   document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true); addEventListener("blur", () => up());
 }
 // A foil card you point at tilts to the light: its band and glare follow the pointer (and the large copy beside it)
@@ -5334,21 +5357,18 @@ function sendPointer(x, y, force){
   if (!me || me.watch || !table || !$("#table") || $("#table").classList.contains("hidden")) return;
   const at = matAt(x, y), d = drag?.moved ? { i:drag.iid, z:drag.zone } : null;
   const msg = at ? { type:"ptr", ...at, ...(d ? { d } : {}) } : { type:"ptr", f:0 }, key = JSON.stringify(msg);
+  clearTimeout(ptrTimer);  // (an older spot still waiting to go out must never land after this one)
   if (key === ptrWas) return;
   const now = Date.now();
-  if (!force && now - ptrSent < 50) { clearTimeout(ptrTimer); ptrTimer = setTimeout(() => sendPointer(x, y, true), 50 - (now - ptrSent)); return; }
+  if (!force && now - ptrSent < 50) { ptrTimer = setTimeout(() => sendPointer(x, y, true), 50 - (now - ptrSent)); return; }
   ptrSent = now; ptrWas = key; broadcast(msg);
 }
 document.addEventListener("pointermove", e => { if (e.pointerType !== "touch") sendPointer(e.clientX, e.clientY); });
 document.addEventListener("pointerleave", () => sendPointer(-1, -1, true));
 addEventListener("blur", () => sendPointer(-1, -1, true));
 const peerPtrs = {};
-// Another player's pointer: the same rune arrowhead as your own, in their seat color (the color of their name plate and mat), its runes cut in dark
-function peerRune(col){
-  return `<svg viewBox="0 0 32 32"><path d="M2 2L25 10.5L15.2 15.2L10.5 25Z" fill="${col}" stroke="#120b22" stroke-width="1.6" stroke-linejoin="round"/>`
-    + `<path d="M2 2L25 10.5L15.2 15.2Z" fill="#fff" opacity=".22"/><g stroke="#120b22" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".85">`
-    + `<path d="M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6"/><path d="M14 10.6L17.4 11.8L15.4 13.6"/><path d="M10.6 14.2L11.8 17.6L13.4 15.6"/></g></svg>`;
-}
+// Another player's pointer: the same blade and black hole as your own, edged in their seat color
+const peerRune = col => `<svg viewBox="0 0 32 32"><path d="M3 3L21 10.5L10.5 21Z" fill="#07060d" stroke="${col}" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 3L9 5.5M3 3L5.5 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M16.3 27.7A8 2.2 -45 0 1 27.7 16.3" fill="none" stroke="${col}" stroke-width="1.2"/><circle cx="22" cy="22" r="4.3" fill="#000" stroke="#fff"/><path d="M16.3 27.7A8 2.2 -45 0 0 27.7 16.3" fill="none" stroke="${col}" stroke-width="1.5"/></svg>`;
 function showPointer(s, msg){
   let p = peerPtrs[s];
   if (!p) {
@@ -5367,36 +5387,58 @@ function showPointer(s, msg){
   if (d) { p.card.style.backgroundImage = c?.img && !c.fd ? `url("${c.img}")` : ""; p.card.style.setProperty("--pw2", `${pt.w || 64}px`); }
   p.t = setTimeout(() => { p.el.classList.add("gone"); p.card.classList.add("hidden"); }, 4000);  // (gone quiet: hide it)
 }
-/* The void behind the mats: slow color drifting far away and stars falling toward the middle of the table. It runs only
-   while some of it shows (the lobby, a seat still open) and the page is in view; with Animations off, or on a phone, it's a still. */
+/* The void behind the mats: slow color drifting far away and stars falling toward the middle of the table. A player without
+   a playmat sits right on it, and their quadrant of it takes on their color; one with a moving playmat (see MATS) has it drawn there. It runs only while some of it shows (the lobby,
+   a seat still open, a mat without a picture) and the page is in view; with Animations off, or on a phone, it's a still. */
 {
-  const cv = $("#void"), g = cv.getContext("2d"), stars = []; let W = 0, H = 0, last = 0, still = "";
+  const cv = $("#void"), g = cv.getContext("2d"), stars = []; let W = 0, H = 0, last = 0, still = "", cost = 0;
+  const tints = new Map();
+  // Whose quadrants show the void, and where: a new one opens out from the middle, and one that changes size glides there
+  const quads = (t, dt, moves, sized) => {
+    const seen = new Set();
+    for (const f of document.querySelectorAll("#play.lt .voidmat")) {
+      const o = f.closest(".opp"), s = o ? +o.dataset.seat : mySeat, b = f.getBoundingClientRect(), to = [b.left, b.top, b.width, b.height]; if (!s || !b.width) continue;
+      let q = tints.get(s); seen.add(s);
+      if (!q) tints.set(s, q = { r:to, t:f.classList.contains("sit") ? t : -1e9 });
+      q.r = moves && !sized ? q.r.map((v, i) => Math.abs(to[i] - v) < .5 ? to[i] : v + (to[i] - v) * (1 - Math.exp(-dt * 7))) : to; q.away = !!o?.classList.contains("away"); const m = o ? mats[s] : myMat; q.mat = m?.kind === "preset" ? m.v : "felt";
+    }
+    for (const s of tints.keys()) if (!seen.has(s)) tints.delete(s);
+  };
+  const quad = (s, q, t, mx, my) => {
+    const [x, y, w, h] = q.r, u = clamp((t - q.t) / 1100, 0, 1), R = Math.hypot(w, h);
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    if (u < 1) { g.beginPath(); g.arc(clamp(mx, x, x + w), clamp(my, y, y + h), R * (1 - (1 - u) ** 3) + .1, 0, 6.284); g.clip(); }
+    g.translate(x, y); MATS[q.mat].draw(g, w, h, matTime(s), q.away ? [90, 90, 100] : seatRGB[s - 1], s);
+    g.restore();
+  };
   const spawn = any => ({ a:Math.random() * 6.283, r:any ? Math.random() : 1 + Math.random() * .1, s:.35 + Math.random() * 1.5, v:.012 + Math.random() * .03, h:Math.random() });
   for (let i = 0; i < 420; i++) stars.push(spawn(true));
   const CLOUDS = [["88,60,210", .23, .31, .13, .17], ["30,90,190", .19, -.23, .11, .5], ["150,40,140", .14, .17, -.19, .8]];
-  const paint = (T, dt) => {
+  const paint = (t, dt) => {
+    const T = t / 1000;
     const cx = W / 2, cy = H / 2, R = Math.hypot(cx, cy);
-    g.globalCompositeOperation = "source-over"; g.fillStyle = "#030308"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
-    CLOUDS.forEach(([c, o, a, b, p], i) => {
-      const x = cx + Math.cos(T * a * .5 + p * 6) * W * .34, y = cy + Math.sin(T * b * .8 + p * 9) * H * .36, q = g.createRadialGradient(x, y, 0, x, y, R * (.62 + .1 * Math.sin(T * .2 + i)));
-      q.addColorStop(0, `rgba(${c},${o})`); q.addColorStop(.5, `rgba(${c},${o * .35})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(0, 0, W, H);
-    });
+    softClouds(g, 0, 0, W, H, VOID, CLOUDS.map(([c, o, a, b, p], i) => [c, o, cx + Math.cos(T * a * .5 + p * 6) * W * .34, cy + Math.sin(T * b * .8 + p * 9) * H * .36, R * (.62 + .1 * Math.sin(T * .2 + i))]));
+    if (tints.size) { const m = $("#play").getBoundingClientRect(); for (const [s, q] of tints) quad(s, q, t, m.left + m.width / 2, m.top + m.height / 2); }
     g.lineCap = "round";
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i]; s.r -= s.v * dt * (1.6 - s.r * .6); s.a += dt * .035 / (s.r + .25); if (s.r < .03) { stars[i] = spawn(); continue; }
       const cos = Math.cos(s.a), sin = Math.sin(s.a), x = cx + cos * s.r * R, y = cy + sin * s.r * R, o = clamp(Math.min(1, s.r * 2.2, (1.1 - s.r) * 8), 0, 1) * (.35 + .65 * s.h), tl = s.v * 91 * s.s;
-      g.strokeStyle = s.h > .75 ? `rgba(170,150,255,${o})` : `rgba(225,232,255,${o})`; g.lineWidth = s.s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos * tl, y + sin * tl); g.stroke();
+      let seat = 0; for (const [k, q] of tints) if (x > q.r[0] && x < q.r[0] + q.r[2] && y > q.r[1] && y < q.r[1] + q.r[3]) seat = k;
+      const q = tints.get(seat); if (q && q.mat !== "felt") continue;  // (a moving playmat has its own)
+      const own = q && s.h > .5 && !q.away ? mixRGB(seatRGB[seat - 1], WHITE, .35) : null;
+      g.strokeStyle = own ? `rgba(${own},${o})` : s.h > .75 ? `rgba(170,150,255,${o})` : `rgba(225,232,255,${o})`; g.lineWidth = s.s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos * tl, y + sin * tl); g.stroke();
     }
   };
   const frame = t => {
     requestAnimationFrame(frame);
-    if (t - last < 24 || !cv.clientWidth) return;
+    if (t - last < Math.max(24, cost * 3) || !cv.clientWidth) return;  // (a slow computer gets fewer frames, not a table that lags)
     const dt = Math.min(.05, (t - last) / 1000); last = t;
-    const lt = $("#play").classList.contains("lt"), moves = motionOK() && (lt ? !!document.querySelector(".oppwait, .oframe.sit, #myFrame.sit") : innerWidth > 900 && !$("#lobby").classList.contains("hidden"));
+    const lt = $("#play").classList.contains("lt"), moves = motionOK() && (lt ? !!document.querySelector(".oppwait, .oframe.sit, #myFrame.sit, .voidmat") : innerWidth > 900 && !$("#lobby").classList.contains("hidden"));
     const d = Math.min(1.5, devicePixelRatio || 1), key = `${cv.clientWidth}x${cv.clientHeight}`, sized = key !== still.split("|")[0];
     if (sized) { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
-    if (!moves && still === `${key}|still`) return;
-    still = `${key}|${moves ? "" : "still"}`; paint(t / 1000, moves ? dt : 0);
+    quads(t, dt, moves, sized); const now = `${key}|${moves ? "" : [...tints].map(([s, q]) => [s, q.away, q.mat, ...q.r]).join(";") + "still"}`;
+    if (!moves && still === now) return;
+    still = now; const t0 = performance.now(); paint(t, moves ? dt : 0); cost += (Math.min(60, performance.now() - t0) - cost) * .1;
   };
   requestAnimationFrame(frame);
 }
@@ -6217,27 +6259,114 @@ function log(text, seat){
   feed(li);
 }
 /* Playmats: each player picks one for their side of the table, and everyone sees it (behind your battlefield, and
-   behind your area on the other players' screens). Built-in mats, a picture from an https link, or a picture from
-   your computer (made smaller first, so it's quick to send). Saved in this browser for next time. */
+   behind your area on the other players' screens). Six that never stop moving, in the player's seat color, drawn on the
+   void's own canvas (#void) by the functions here; or a picture from an https link or from your computer (made smaller
+   first, so it's quick to send). Saved in this browser for next time.
+   draw(g, w, h, T, C, s): paint a w by h mat at time T (seconds) in color C ([r, g, b]) for seat s. */
+const { cos, sin, PI, hypot } = Math, TAU = PI * 2, WHITE = [255, 255, 255], VOID = [3, 3, 8];
+const seatRGB = SEAT_HEX.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), mixRGB = (c, to, k) => c.map((v, i) => Math.round(v + (to[i] - v) * k));
+seatRGB[0] = [236, 200, 128];  // (cream turns gray in the dark: a warmer one reads as the same color)
+const ink = (c, a) => `rgba(${c},${a})`, speck = n => { const x = sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };  // (the same "random" number for n every time)
+// Big soft glows are drawn at a tenth of the size and stretched: far less work, and it looks the same. list: [color, strength, x, y, radius]
+const softCv = document.createElement("canvas"), softG = softCv.getContext("2d");
+function softClouds(g, x, y, w, h, base, list){
+  const sw = Math.max(2, Math.ceil(w / 10)), sh = Math.max(2, Math.ceil(h / 10)); if (softCv.width < sw || softCv.height < sh) { softCv.width = Math.max(softCv.width, sw); softCv.height = Math.max(softCv.height, sh); }
+  softG.setTransform(sw / w, 0, 0, sh / h, 0, 0); softG.globalCompositeOperation = "source-over"; softG.fillStyle = ink(base, 1); softG.fillRect(0, 0, w, h); softG.globalCompositeOperation = "lighter";
+  for (const [c, o, cx, cy, r] of list) glowAt(softG, cx, cy, r, c, o);
+  g.globalCompositeOperation = "source-over"; g.drawImage(softCv, .5, .5, sw - 1, sh - 1, x, y, w, h); g.globalCompositeOperation = "lighter";
+}
+function glowAt(g, x, y, r, c, a){ const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, ink(c, a)); q.addColorStop(.5, ink(c, a * .35)); q.addColorStop(1, ink(c, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+function twinkles(g, w, h, T, C, n){
+  for (let i = 0; i < n; i++) { const z = .6 + 1.2 * speck(i + 3); g.fillStyle = ink(mixRGB(C, WHITE, .8), .15 + .5 * speck(i + 9) * (.5 + .5 * sin(T * (.5 + speck(i)) + i))); g.fillRect((speck(i + 1) * w + T * z * 3) % w, speck(i + 2) * h, z, z); }
+}
+const ellipse = (g, c, a, lw, x, y, rx, ry, turn = 0, from = 0, to = TAU) => { g.strokeStyle = ink(c, a); g.lineWidth = lw; g.beginPath(); g.ellipse(x, y, rx, ry, turn, from, to); g.stroke(); };
+const auroraCv = document.createElement("canvas"), auroraG = auroraCv.getContext("2d");
 const MATS = {
-  felt:{ name:"Plain (your color)", css:"" },
-  arcane:{ name:"Arcane circle", css:"repeating-radial-gradient(circle at 50% 55%,rgba(255,207,90,.13) 0 1px,transparent 1px 44px),conic-gradient(from 30deg at 50% 55%,rgba(124,196,255,.16),rgba(255,125,156,.16),rgba(142,240,180,.14),rgba(255,207,90,.16),rgba(124,196,255,.16)),radial-gradient(circle at 50% 55%,rgba(176,140,255,.45),transparent 58%),linear-gradient(160deg,#24154a,#0c0720)" },
-  nebula:{ name:"Nebula", css:"radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 30%,#fff,transparent),radial-gradient(1px 1px at 84% 80%,#fff,transparent),radial-gradient(1px 1px at 46% 50%,#dff,transparent),radial-gradient(ellipse 45% 35% at 30% 40%,rgba(255,90,180,.45),transparent 70%),radial-gradient(ellipse 40% 45% at 70% 60%,rgba(80,140,255,.45),transparent 70%),radial-gradient(ellipse 30% 25% at 55% 30%,rgba(180,110,255,.5),transparent 70%),linear-gradient(#090418,#140a2e)" },
-  aurora:{ name:"Aurora", css:"linear-gradient(165deg,transparent 20%,rgba(80,255,190,.28) 32%,transparent 46%),linear-gradient(150deg,transparent 35%,rgba(110,140,255,.30) 48%,transparent 62%),linear-gradient(175deg,transparent 50%,rgba(200,100,255,.25) 62%,transparent 76%),radial-gradient(1px 1px at 20% 15%,#fff,transparent),radial-gradient(1px 1px at 75% 10%,#fff,transparent),linear-gradient(#050b1d,#0b1532 60%,#081025)" },
-  mana:{ name:"Mana weave", css:"radial-gradient(circle at 50% 14%,rgba(249,240,200,.55),transparent 22%),radial-gradient(circle at 86% 40%,rgba(80,150,255,.55),transparent 22%),radial-gradient(circle at 72% 86%,rgba(170,120,200,.55),transparent 22%),radial-gradient(circle at 28% 86%,rgba(255,110,70,.55),transparent 22%),radial-gradient(circle at 14% 40%,rgba(90,210,120,.55),transparent 22%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.05) 0 6deg,transparent 6deg 12deg),radial-gradient(circle at 50% 50%,#2b1b4f,#0d0820 75%)" },
-  gilded:{ name:"Gilded filigree", css:"repeating-linear-gradient(45deg,rgba(255,207,90,.16) 0 2px,transparent 2px 30px),repeating-linear-gradient(-45deg,rgba(255,207,90,.16) 0 2px,transparent 2px 30px),radial-gradient(circle at 50% 50%,rgba(255,207,90,.28),transparent 60%),linear-gradient(160deg,#2a1a08,#120a02)" },
-  neon:{ name:"Neon grid", css:"radial-gradient(ellipse 30% 22% at 50% 38%,rgba(255,170,60,.75),rgba(255,60,160,.35) 60%,transparent 75%),linear-gradient(transparent 48%,rgba(255,60,200,.22) 49%,transparent 52%),repeating-linear-gradient(0deg,rgba(255,80,220,.35) 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,rgba(90,200,255,.30) 0 1px,transparent 1px 34px),linear-gradient(#12052b,#2a0a3d 55%,#0d0420)" },
-  crystal:{ name:"Crystal", css:"conic-gradient(from 15deg at 30% 40%,rgba(160,220,255,.22),rgba(220,160,255,.18),rgba(160,255,230,.20),rgba(160,220,255,.22)),conic-gradient(from 200deg at 72% 62%,rgba(255,255,255,.10),transparent 25%,rgba(180,200,255,.16) 50%,transparent 75%,rgba(255,255,255,.10)),linear-gradient(135deg,#1b2b52,#0e1530 50%,#24123f)" },
-  dragon:{ name:"Dragonfire", css:"radial-gradient(ellipse 60% 40% at 50% 105%,rgba(255,140,40,.75),transparent 70%),radial-gradient(ellipse 35% 30% at 25% 85%,rgba(255,60,20,.5),transparent 70%),radial-gradient(ellipse 35% 30% at 78% 80%,rgba(255,90,30,.45),transparent 70%),repeating-linear-gradient(115deg,rgba(0,0,0,.18) 0 3px,transparent 3px 22px),linear-gradient(#1a0606,#3a0d08 60%,#5a1a08)" },
-  forest:{ name:"Forest", css:"repeating-linear-gradient(100deg,rgba(255,240,170,.07) 0 16px,transparent 16px 64px),radial-gradient(ellipse at 30% 0%,rgba(255,240,170,.30),transparent 55%),radial-gradient(ellipse at 80% 100%,rgba(20,70,30,.7),transparent 60%),linear-gradient(170deg,#1f4a28,#0c2412)" },
-  island:{ name:"Island", css:"repeating-radial-gradient(ellipse at 30% 30%,rgba(160,220,255,.10) 0 2px,transparent 2px 26px),radial-gradient(ellipse at 70% 10%,rgba(150,210,255,.4),transparent 55%),radial-gradient(ellipse at 20% 100%,rgba(10,50,110,.7),transparent 60%),linear-gradient(170deg,#18487a,#081d3a)" },
-  swamp:{ name:"Swamp", css:"radial-gradient(ellipse 70% 20% at 50% 75%,rgba(190,170,210,.18),transparent 70%),radial-gradient(ellipse 60% 18% at 30% 55%,rgba(190,170,210,.12),transparent 70%),radial-gradient(circle at 80% 15%,rgba(170,255,170,.12),transparent 25%),linear-gradient(170deg,#2a1f30,#0d0811)" },
-  mountain:{ name:"Mountain", css:"linear-gradient(115deg,transparent 46%,rgba(255,120,40,.55) 48%,transparent 50%),linear-gradient(70deg,transparent 60%,rgba(255,90,30,.45) 61.5%,transparent 63%),radial-gradient(ellipse at 80% 20%,rgba(255,140,80,.35),transparent 55%),radial-gradient(ellipse at 20% 100%,rgba(90,25,15,.7),transparent 60%),linear-gradient(165deg,#4a1d14,#1a0905)" },
-  plains:{ name:"Plains", css:"radial-gradient(circle at 50% 12%,rgba(255,250,220,.9),rgba(255,220,140,.45) 18%,transparent 45%),repeating-linear-gradient(180deg,rgba(255,230,160,.08) 0 2px,transparent 2px 18px),linear-gradient(180deg,#8a6a3a 0%,#5b4320 60%,#2f2310 100%)" },
-  stars:{ name:"Starfield", css:"radial-gradient(1px 1px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#fff,transparent),radial-gradient(1px 1px at 75% 80%,#fff,transparent),radial-gradient(1px 1px at 90% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 90%,#ddf,transparent),radial-gradient(1px 1px at 20% 45%,#fff,transparent),radial-gradient(1px 1px at 65% 60%,#fdf,transparent),linear-gradient(160deg,transparent 35%,rgba(160,140,255,.18) 50%,transparent 65%),linear-gradient(#070814,#0d1030)" },
-  wood:{ name:"Wood", css:"repeating-linear-gradient(92deg,rgba(0,0,0,.10) 0 2px,transparent 2px 9px,rgba(0,0,0,.06) 9px 10px,transparent 10px 37px),repeating-linear-gradient(90deg,rgba(255,220,170,.06) 0 1px,transparent 1px 13px),radial-gradient(ellipse at 50% 0%,rgba(255,200,140,.18),transparent 60%),linear-gradient(180deg,#6a4426,#3a2414)" },
-  parchment:{ name:"Parchment", css:"radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(80,50,20,.5)),repeating-radial-gradient(circle at 30% 40%,rgba(90,60,20,.05) 0 2px,transparent 2px 9px),linear-gradient(170deg,#9a8458,#5b4c30)" }
+  // (their color, a deeper shade of it leaning violet (or gold, for cream), and a small bright heart; the void's own stars fall over it)
+  felt:{ name:"The void", draw(g, w, h, T, C, s){
+    const R = hypot(w, h), warm = s === 1;
+    softClouds(g, 0, 0, w, h, mixRGB(C, VOID, .9), [[mixRGB(C, [0, 0, 0], .15), .3, .21, .17, .1, .62], [mixRGB(C, warm ? [170, 95, 10] : [70, 30, 190], warm ? .8 : .55), .3, -.17, .23, .55, .55], [mixRGB(C, WHITE, .2), .13, .27, -.19, .85, .3]]
+      .map(([k, o, a, b, p, z]) => [k, o, w / 2 + cos(T * a + p * 6 + s * 2) * w * .36, h / 2 + sin(T * b + p * 9 + s) * h * .36, R * z]));
+  } },
+  wormhole:{ name:"Wormhole", draw(g, w, h, T, C){
+    const lite = mixRGB(C, WHITE, .5), hot = mixRGB(C, WHITE, .82), at = z => [w / 2 + sin(T * .23 + z * 3) * w * .13 * z, h / 2 + cos(T * .19 + z * 3.4) * h * .15 * z], N = 22;
+    softClouds(g, 0, 0, w, h, mixRGB(C, VOID, .92), [[lite, .4, ...at(1), h * .3]]);
+    for (let i = 0; i < N; i++) {
+      const z = (i / N + T * .035) % 1, d = 1 - z, p = d ** 2.6, r = w * .78 * p + 6, [x, y] = at(z), a = Math.min(1, z * 5) * Math.min(1, d * 9), turn = T * .05 + z * 1.5, bright = i % 4 === 0;
+      ellipse(g, bright ? lite : C, a * (bright ? .6 : .4), .6 + 3 * p, x, y, r, r * .72, turn);
+      for (let k = 0; k < 4; k++) { const b = (k * TAU / 4 + T * .12 * (i % 2 ? 1 : -1) + i) % TAU; ellipse(g, hot, a * .75, .8 + 3 * p, x, y, r, r * .72, turn, b, b + .13); }
+    }
+  } },
+  hole:{ name:"Black hole", draw(g, w, h, T, C){
+    const lite = mixRGB(C, WHITE, .5), hot = mixRGB(C, WHITE, .82), x = w / 2, y = h * .48, r = h * .15, tilt = -.32 + sin(T * .11) * .06;
+    softClouds(g, 0, 0, w, h, mixRGB(C, VOID, .92), [[C, .34, x, y, h * .85]]); twinkles(g, w, h, T, C, 90);
+    const half = near => {
+      g.save(); g.translate(x, y); g.rotate(tilt);
+      for (let i = 0; i < 24; i++) {
+        const q = i / 24, rx = r * (1.55 + q * 3.1), ry = rx * .23, a = (1 - q) ** 1.2;
+        ellipse(g, i < 4 ? hot : i % 5 ? C : lite, .16 + .38 * a, 1 + 1.6 * a, 0, 0, rx, ry, 0, near ? 0 : PI, near ? PI : TAU);
+        for (let k = 0; k < 3; k++) { const b = (T * 1.1 / (1 + q * 2.4) + k * TAU / 3 + i * 1.7) % TAU; if ((b < PI) === near && (b + .3 < PI) === near) ellipse(g, hot, .8 * (1 - q * .7), 1.8, 0, 0, rx, ry, 0, b, b + .3); }
+      }
+      g.restore();
+    };
+    half(false); g.globalCompositeOperation = "source-over"; g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, r * 1.12, 0, TAU); g.fill(); g.globalCompositeOperation = "lighter";
+    ellipse(g, hot, .25, 7, x, y, r * 1.14, r * 1.14); ellipse(g, hot, .9, 1.6, x, y, r * 1.14, r * 1.14); half(true);
+  } },
+  aurora:{ name:"Aurora", draw(g, w, h, T, C){
+    softClouds(g, 0, 0, w, h, mixRGB(C, VOID, .92), []); twinkles(g, w, h, T, C, 80);
+    // (its curtains are drawn at a sixth of the size, one thin strip at a time)
+    const q = auroraG, sw = Math.ceil(w / 6), sh = Math.ceil(h / 6); auroraCv.width = sw; auroraCv.height = sh; q.setTransform(sw / w, 0, 0, sh / h, 0, 0); q.globalCompositeOperation = "lighter";
+    [C, mixRGB(C, [110, 60, 255], .6), mixRGB(C, WHITE, .5), mixRGB(C, [255, 95, 162], .4)].forEach((c, b) => {
+      const tip = mixRGB(c, WHITE, .4);
+      for (let x = 0; x < w; x += 6) {
+        const u = x / w, y = h * (.3 + .15 * b) + sin(u * 4.2 + T * (.3 + .06 * b) + b * 2) * h * .13 + sin(u * 9 - T * .23 + b) * h * .05, H = h * (.3 + .13 * sin(u * 6 + T * .36 + b * 3)), a = .2 * (.45 + .55 * sin(u * 11 + T * .5 * (b % 2 ? 1 : -1) + b) ** 2);
+        const f = q.createLinearGradient(0, y - H, 0, y + H * .16); f.addColorStop(0, ink(c, 0)); f.addColorStop(.8, ink(c, a)); f.addColorStop(.88, ink(tip, a * 1.5)); f.addColorStop(1, ink(c, 0)); q.fillStyle = f; q.fillRect(x, y - H, 6, H * 1.16);
+      }
+    });
+    g.drawImage(auroraCv, 0, 0, w, h);
+  } },
+  stars:{ name:"Constellations", draw(g, w, h, T, C){
+    const lite = mixRGB(C, WHITE, .5), hot = mixRGB(C, WHITE, .82), P = [], L = w * .15;
+    softClouds(g, 0, 0, w, h, mixRGB(C, VOID, .92), [[C, .3, w * (.5 + .3 * sin(T * .1)), h * (.5 + .3 * cos(T * .13)), h * .9]]);
+    for (let i = 0; i < 64; i++) P.push([((speck(i) * 1.2 + T * (speck(i + 50) - .5) * .016) % 1.2 + 1.2) % 1.2 * w - w * .1, h * (.5 + .56 * sin(speck(i + 20) * TAU + T * .045 * (.4 + speck(i + 70))))]);
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const [a, b] = [P[i], P[j]], d = hypot(a[0] - b[0], a[1] - b[1]); if (d >= L) continue;
+      g.strokeStyle = ink(lite, (1 - d / L) * .55); g.lineWidth = 1; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+      if ((i + j) % 6 === 0) { const u = (T * .35 + speck(i * j)) % 1; glowAt(g, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 5, WHITE, .9 * (1 - d / L)); }
+    }
+    P.forEach(([x, y], i) => { const z = 1.2 + 2 * speck(i + 4); glowAt(g, x, y, z * 6, C, .6); g.fillStyle = ink(hot, .95); g.beginPath(); g.arc(x, y, z * .8, 0, TAU); g.fill(); });
+  } },
+  gravity:{ name:"Gravity", draw(g, w, h, T, C){
+    const m = [[w * (.5 + .34 * sin(T * .21)), h * (.5 + .28 * cos(T * .17)), 1], [w * (.5 + .38 * sin(T * .13 + 2.4)), h * (.5 + .32 * cos(T * .19 + 1)), .75]], S = w / 26, rows = Math.ceil(h / S) + 2;
+    softClouds(g, 0, 0, w, h, mixRGB(C, VOID, .92), m.map(q => [C, .45, q[0], q[1], h * .5 * q[2]]));
+    const bend = (x, y) => { const K = m.map(q => { const s = h * .26 * q[2], d = hypot(q[0] - x, q[1] - y); return s * s / (d * d + s * s) * .97; }); let a = x, b = y, e = 0; m.forEach((q, i) => { const k = K[i] * (1 - K[1 - i]); a += (q[0] - x) * k; b += (q[1] - y) * k; e += k; }); return [a, b, e]; };
+    // (pieces of about the same brightness are drawn in one go)
+    const shades = Array.from({ length:8 }, () => new Path2D()), line = (pt, n) => { let p = bend(...pt(0)); for (let i = 1; i <= n; i++) { const q = bend(...pt(i)), d = shades[Math.min(7, Math.floor(q[2] * 7.5))]; d.moveTo(p[0], p[1]); d.lineTo(q[0], q[1]); p = q; } };
+    g.lineWidth = 1; for (let x = -2; x <= 28; x++) line(i => [x * S, i * S / 2 - S * 2], (rows + 4) * 2); for (let y = -2; y <= rows; y++) line(i => [i * S / 2 - S * 2, y * S], 60);
+    shades.forEach((d, i) => { const e = (i + .5) / 7.5; g.strokeStyle = ink(mixRGB(C, WHITE, Math.min(.8, e * .75)), .2 + .42 * Math.min(1, e)); g.stroke(d); });
+    g.globalCompositeOperation = "source-over"; for (const [x, y, z] of m) { g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, h * .045 * z, 0, TAU); g.fill(); ellipse(g, mixRGB(C, WHITE, .82), .9, 1.3, x, y, h * .045 * z, h * .045 * z); }
+  } },
+  orbits:{ name:"Orbits", draw(g, w, h, T, C){
+    const lite = mixRGB(C, WHITE, .5), hot = mixRGB(C, WHITE, .82), x = w / 2, y = h / 2;
+    softClouds(g, 0, 0, w, h, mixRGB(C, VOID, .92), [[C, .4, x, y, h * .6]]); twinkles(g, w, h, T, C, 80);
+    for (let i = 1; i <= 8; i++) {
+      const rx = w * .075 * i, ry = rx * .52, way = i % 2 ? 1 : -1, s = way * T * .34 / Math.sqrt(i), a = (s * 2 + i * 2.1) % TAU, c = i === 5 ? [255, 207, 90] : C, z = 3 + 4 * speck(i + 2), px = x + cos(a) * rx, py = y + sin(a) * ry;
+      g.setLineDash(i % 3 ? [] : [3, 9]); g.lineDashOffset = -s * 60 % 12; ellipse(g, i % 3 ? C : lite, .42, 1.1, x, y, rx, ry); g.setLineDash([]);
+      for (let k = 0; k < 26; k++) { const b = a - way * k * .026; ellipse(g, hot, .75 * (1 - k / 26), 2.2 * (1 - k / 26) + .3, x, y, rx, ry, 0, b - .02, b + .02); }
+      glowAt(g, px, py, z * 4, c, .8); g.globalCompositeOperation = "source-over"; g.fillStyle = ink(mixRGB(c, VOID, .35), 1); g.beginPath(); g.arc(px, py, z, 0, TAU); g.fill(); ellipse(g, hot, .9, 1, px, py, z, z); g.globalCompositeOperation = "lighter";
+    }
+    glowAt(g, x, y, h * .13, WHITE, .8);
+  } }
 };
+// (by the clock, so everyone at the table sees a mat in about the same place, and two seats with the same one don't match)
+const matTime = s => Date.now() / 1000 % 1e5 + s * 37;
+// One still of a mat, for a phone (where there's no canvas behind the board)
+const matStills = new Map();
+function matStill(k, s){
+  const key = `${k}|${s}`; if (matStills.has(key)) return matStills.get(key);
+  const c = document.createElement("canvas"); c.width = 640; c.height = 360; MATS[k].draw(c.getContext("2d"), 640, 360, 40 + s * 37, seatRGB[s - 1] || [143, 123, 255], s);
+  const css = `url(${c.toDataURL("image/jpeg", .85)}) center/cover`; matStills.set(key, css); return css;
+}
 const mats = {};  // seat -> { kind:"preset", v } or { kind:"img", v, x, y, zoom, dim } (https link or data: picture)
 let myMat = (() => { try { return cleanMat(JSON.parse(store.get("kt-dig-mat", "null"))); } catch { return null; } })();
 function cleanMat(m){
@@ -6249,7 +6378,6 @@ function cleanMat(m){
     return { kind:"img", v:m.v, x:n(m.x, 0, 100, 50), y:n(m.y, 0, 100, 50), zoom:n(m.zoom, 100, 400, 100), dim:n(m.dim, 0, 80, 25) };
   return null;
 }
-const matCss = m => !m ? "" : m.kind === "preset" ? MATS[m.v].css : "";
 /* A picture mat is its own layer behind the cards: it fills the area (cropped, never stretched) whatever the area's
    shape, centered where the player chose, zoomed and darkened as they set */
 function matLayer(m){
@@ -6261,7 +6389,8 @@ function matLayer(m){
 // (the board is redrawn often: each area keeps its picture layer and gets the same one back, so it never flickers)
 const matNodes = new Map();  // area ("me" or a seat) -> its picture layer
 function paintMat(box, m, slot){
-  box.style.background = matCss(m); box.classList.toggle("mat", !!m);
+  const live = m?.kind !== "img" && box.matches("#myFrame, .oframe");  // (it shows the void behind it, where their quadrant is drawn)
+  box.style.background = m?.kind === "preset" && !live ? matStill(m.v, slot === "me" ? mySeat : slot) : ""; box.classList.toggle("mat", !!m); box.classList.toggle("voidmat", live);
   const old = [...box.children].find(x => x.classList.contains("matlayer"));
   if (m?.kind !== "img") { old?.remove(); matNodes.delete(slot); return; }
   let node = matNodes.get(slot); const fresh = matLayer(m);
@@ -6281,7 +6410,7 @@ function setMat(m, quiet = false){
   myMat = cleanMat(m);
   try { store.set("kt-dig-mat", JSON.stringify(myMat)); } catch { toast("This picture is too big to remember for next time, but the table sees it."); }
   broadcast({ type:"mat", mat:myMat }); applyMats();
-  if (!quiet) say(myMat ? `put down a new playmat${myMat.kind === "preset" ? ` (${MATS[myMat.v].name})` : ""}.` : "went back to a plain mat.");
+  if (!quiet) say(myMat ? `put down a new playmat${myMat.kind === "preset" ? ` (${MATS[myMat.v].name})` : ""}.` : "went back to the void for a playmat.");
 }
 // A picture link is tried first: some sites don't let their pictures show on other pages
 function tryPicture(src){ return new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src; setTimeout(() => ok(false), 15000); }); }
@@ -6317,11 +6446,11 @@ function adjustMat(start, isNew){
 $("#motionBtn").onclick = () => { settings.motion = !settings.motion; store.set("kt-dig-motion", settings.motion ? "1" : "0"); document.body.classList.toggle("nomotion", !settings.motion); $("#motionBtn").textContent = `Animations: ${settings.motion ? "On" : "Off"}`; };
 document.body.classList.toggle("nomotion", !settings.motion); $("#motionBtn").textContent = `Animations: ${settings.motion ? "On" : "Off"}`;
 $("#matBtn").onclick = () => {
-  const grid = el("div", { className:"matgrid" });
+  const grid = el("div", { className:"matgrid" }), shows = [], C = seatRGB[mySeat - 1] || [143, 123, 255], s = mySeat || 0;
   for (const [k, x] of Object.entries(MATS)) {
-    const b = el("button", { type:"button", className:"matpick" + ((myMat?.kind === "preset" && myMat.v === k) || (!myMat && k === "felt") ? " on" : ""), title:x.name, ariaLabel:`Playmat: ${x.name}` },
-      el("span", { className:"matsw" }), el("span", { textContent:x.name }));
-    b.firstChild.style.background = x.css || "radial-gradient(ellipse at 50% 30%,var(--felt),var(--felt-deep))";
+    const cv = el("canvas", { className:"matsw", width:480, height:270 }), name = k === "felt" ? "The void (no playmat)" : x.name;
+    const b = el("button", { type:"button", className:"matpick" + ((myMat?.kind === "preset" ? myMat.v : myMat ? "" : "felt") === k ? " on" : ""), title:name, ariaLabel:`Playmat: ${name}` }, cv, el("span", { textContent:name }));
+    shows.push([x, cv.getContext("2d"), k]);
     b.onclick = () => { closeModal(); setMat(k === "felt" ? null : { kind:"preset", v:k }); };
     grid.append(b);
   }
@@ -6352,9 +6481,16 @@ $("#matBtn").onclick = () => {
   };
   const adjust = myMat?.kind === "img" ? el("button", { className:"btn small primary", textContent:"Adjust my picture (move, zoom, darken)..." }) : null;
   if (adjust) adjust.onclick = () => { closeModal(); adjustMat(myMat, false); };
+  // (each one moves while the window is open)
+  let last = 0, drawn = false; const play = t => {
+    if (drawn && !grid.isConnected) return;
+    if (motionOK()) requestAnimationFrame(play); if (drawn && t - last < 40) return; last = t; drawn = true;
+    for (const [x, g, k] of shows) { g.save(); x.draw(g, 480, 270, matTime(s), C, s); if (k === "felt") twinkles(g, 480, 270, matTime(s), C, 60); g.restore(); }
+  };
   openModal("Your playmat", el("div", {}, el("p", { className:"hint", textContent:"It goes behind your battlefield, and everyone at the table sees it behind your side." }), grid,
     el("h3", { textContent:"Or a picture" }), ...(adjust ? [el("div", { style:"margin-bottom:8px" }, adjust)] : []),
     el("div", { className:"row", style:"flex-wrap:wrap;gap:6px" }, url, useUrl, upload, file)), [{ label:"Close" }], { wide:true });
+  play(0);
 };
 
 /* Card names in the log and chat are links: point at one to see it (large, and in the card view above the log), click

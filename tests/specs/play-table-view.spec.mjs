@@ -339,15 +339,14 @@ test("digital table: playmats everyone sees, including players who sit down late
   await a.fill("#nameIn", "Luke"); await a.selectOption("#fmtSel", "sixty"); await a.fill("#deckIn", "30 Gamma Card\n30 Forest"); await a.click("#joinBtn");
   await expect(a.locator("#table")).toBeVisible({ timeout:15000 });
   const room = new URL(a.url()).searchParams.get("room"); await settle(a);
-  // Luke picks the Island mat before Rick arrives
-  await tool(a, "#matBtn"); await a.locator(".modal .matpick", { hasText:"Island" }).click();
+  // Luke picks the Wormhole mat before Rick arrives
+  await tool(a, "#matBtn"); await a.locator(".modal .matpick", { hasText:"Wormhole" }).click();
   // (at the long table a playmat is its own box, board and piles, the same size on every screen)
   await expect(a.locator("#myFrame")).toHaveClass(/mat/);
-  expect(await a.locator("#myFrame").evaluate(e => e.style.background)).toContain("gradient");
   await b.goto(`${BASE}/play.html?kt-test&room=${room}`);
   await b.fill("#nameIn", "Rick"); await b.selectOption("#fmtSel", "sixty"); await b.fill("#deckIn", "30 Gamma Card\n30 Forest"); await b.click("#joinBtn");
   await expect(opp(b, "Luke")).toBeVisible({ timeout:15000 });
-  await expect(opp(b, "Luke").locator(".oframe")).toHaveClass(/\bmat\b/);
+  await expect(opp(b, "Luke").locator(".oframe")).toHaveClass(/\bmat\b/); await expect(opp(b, "Luke").locator(".oframe")).toHaveClass(/voidmat/);  // (drawn on the void behind it)
   // A picture from a link
   // (the picture is checked, then adjusted: move it and zoom in, with previews of both views)
   await tool(a, "#matBtn"); await a.fill(".modal input[aria-label='Picture link']", "https://cards.scryfall.io/art_crop/0.png"); await button(a, "Use this picture");
@@ -373,9 +372,23 @@ test("digital table: playmats everyone sees, including players who sit down late
   await tool(a, "#matBtn"); await a.fill(".modal input[aria-label='Picture link']", "https://pictures.example.invalid/mat.png"); await button(a, "Use this picture");
   await expect(a.locator("#toast")).toContainText("That picture didn't load.");
   await button(a, "Close");
-  // ...and back to a plain mat
-  await tool(a, "#matBtn"); await a.locator(".modal .matpick", { hasText:"Plain (your color)" }).click();
+  // ...and back to the void, in their color
+  await tool(a, "#matBtn"); await a.locator(".modal .matpick", { hasText:"The void" }).click();
   await expect(opp(b, "Luke").locator(".oframe")).not.toHaveClass(/\bmat\b/);
+  // Without a playmat a quadrant is the void itself, in that player's color (seat 1 cream, seat 2 blue), and it keeps moving
+  const seen = () => b.evaluate(() => { const cv = document.querySelector("#void"), k = cv.width / cv.clientWidth, g = cv.getContext("2d");
+    return ["#myFrame", ".opp .oframe"].map(q => { const f = document.querySelector(q), r = f.getBoundingClientRect(), d = g.getImageData(r.left * k, r.top * k, r.width * k, r.height * k).data, c = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) c[j] += d[i + j]; return { see:getComputedStyle(f).backgroundColor + getComputedStyle(f).backgroundImage, c:c.map(v => v / (d.length / 4)) }; }); });
+  await expect(b.locator(".voidmat")).toHaveCount(2);
+  await expect.poll(async () => { const [me, luke] = await seen(); return me.c[2] > me.c[0] * 1.6 && luke.c[0] > me.c[0] * 1.4 && [me, luke].every(x => x.see === "rgba(0, 0, 0, 0)none"); }).toBe(true);
+  const was = JSON.stringify(await seen()); await expect.poll(async () => JSON.stringify(await seen()) !== was).toBe(true);
+  // The six moving playmats: everyone sees the one you pick, drawn in your color, moving; with Animations off it holds still
+  for (const name of ["Wormhole", "Black hole", "Aurora", "Constellations", "Gravity", "Orbits"]) {
+    await tool(a, "#matBtn"); await expect(a.locator(".modal .matpick")).toHaveCount(7); await a.locator(".modal .matpick", { hasText:name }).click();
+    await expect(b.locator("#log")).toContainText(`Luke put down a new playmat (${name}).`); await expect(opp(b, "Luke").locator(".oframe")).toHaveClass(/\bmat\b/); await expect(b.locator(".voidmat")).toHaveCount(2);
+    const then = (await seen())[1].c; await expect.poll(async () => { const c = (await seen())[1].c; return c[0] > 5 && c.some((v, i) => v !== then[i]); }).toBe(true);
+  }
+  await b.evaluate(() => document.querySelector("#motionBtn").onclick()); await b.waitForTimeout(300);
+  const held = JSON.stringify(await seen()); await b.waitForTimeout(500); expect(JSON.stringify(await seen())).toBe(held);
   expect([...a.errors, ...b.errors]).toEqual([]);
   await browser.close();
 });
