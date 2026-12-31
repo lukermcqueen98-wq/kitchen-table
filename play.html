@@ -207,26 +207,16 @@ main#play.lt #actsRow>*{animation:popIn .3s cubic-bezier(.2,.8,.3,1)}
 body.nomotion #turnOrbit rect{display:none}
 body.nomotion #turnOrbit::before{animation:none;opacity:1}
 body.nomotion #turnOrbit{transition:none}
-/* The pointer: a dark stone arrowhead carved with blue runes (the runes burn gold over anything you can click or drag); text boxes keep the usual
-   text cursor, and targeting keeps its crosshair */
-html{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='sl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235a5370'/%3E%3Cstop offset='1' stop-color='%231e1a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 2L25 10.5L15.2 15.2L10.5 25Z' fill='url(%23sl)' stroke='%231a1030' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2Z' fill='%23fff' opacity='.12'/%3E%3Cg stroke='%237ef0ff' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6'/%3E%3Cpath d='M14 10.6L17.4 11.8L15.4 13.6'/%3E%3Cpath d='M10.6 14.2L11.8 17.6L13.4 15.6'/%3E%3C/g%3E%3Cg stroke='%237ef0ff' stroke-width='3' stroke-linecap='round' fill='none' opacity='.25'%3E%3Cpath d='M7.5 7.5L12.5 12.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, auto;--cur-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='gl'%3E%3Cstop offset='0' stop-color='%23fff6c8' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%23ffcf5a' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23ffcf5a' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='sl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235a5370'/%3E%3Cstop offset='1' stop-color='%231e1a2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='11' cy='11' r='10' fill='url(%23gl)'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2L10.5 25Z' fill='url(%23sl)' stroke='%231a1030' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M2 2L25 10.5L15.2 15.2Z' fill='%23fff' opacity='.12'/%3E%3Cg stroke='%23ffd66b' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath d='M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6'/%3E%3Cpath d='M14 10.6L17.4 11.8L15.4 13.6'/%3E%3Cpath d='M10.6 14.2L11.8 17.6L13.4 15.6'/%3E%3C/g%3E%3Cg stroke='%23ffd66b' stroke-width='3' stroke-linecap='round' fill='none' opacity='.25'%3E%3Cpath d='M7.5 7.5L12.5 12.5'/%3E%3C/g%3E%3C/svg%3E") 2 2, pointer}
+/* The pointer: a black blade with a violet edge and a small black hole at its tail (the edge turns gold over anything you
+   can click or drag); text boxes keep the usual text cursor, and targeting has a ring to aim with */
+html{--cur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 3L21 10.5L10.5 21Z' fill='%2307060d' stroke='%238f7bff' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M3 3L9 5.5M3 3L5.5 9' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16.3 27.7A8 2.2 -45 0 1 27.7 16.3' fill='none' stroke='%238f7bff' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='4.3' fill='%23000' stroke='%23fff'/%3E%3Cpath d='M16.3 27.7A8 2.2 -45 0 0 27.7 16.3' fill='none' stroke='%238f7bff' stroke-width='1.5'/%3E%3C/svg%3E") 3 3, auto;--cur-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 3L21 10.5L10.5 21Z' fill='%2307060d' stroke='%23ffcf5a' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M3 3L9 5.5M3 3L5.5 9' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16.3 27.7A8 2.2 -45 0 1 27.7 16.3' fill='none' stroke='%23ffcf5a' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='22' r='4.3' fill='%23000' stroke='%23fff'/%3E%3Cpath d='M16.3 27.7A8 2.2 -45 0 0 27.7 16.3' fill='none' stroke='%23ffcf5a' stroke-width='1.5'/%3E%3C/svg%3E") 3 3, pointer;--cur-aim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='10' ry='10' fill='none' stroke='%2307060d' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23a693ff' stroke-width='1.8'/%3E%3Cpath d='M16 1V9M16 23V31M1 16H9M23 16H31' stroke='%2307060d' stroke-width='4'/%3E%3Cpath d='M16 1V9M16 23V31M1 16H9M23 16H31' stroke='%23fff' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23fff' stroke='%2307060d'/%3E%3C/svg%3E") 16 16, crosshair;}
 body:not(.targeting),body:not(.targeting) *{cursor:var(--cur) !important}
 body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],[role=button],.card,.pile,.opile,.chip,.dtile,.artpick,.mitem,.btn,input[type=checkbox],input[type=radio]),
 body:not(.targeting) :is(button,a,summary,select,label,[role=menuitem],.card,.pile,.opile,.btn) *{cursor:var(--cur-hand) !important}
 body:not(.targeting) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable]){cursor:text !important}
-/* The pointer's touches: a cyan burst with gold sparks where you click, a turning rune ring while you hold the button,
-   and a gold spark trail while you drag a card. Only on your screen, and not with Game › Animations off */
+/* The pointer's touches (drawn further down): only on your screen, and not with Game › Animations off */
 #cfx{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
-#cfx i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none}
-#cfx .ring{width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #7ef0ff;box-shadow:0 0 12px #7ef0ff;animation:cfxRing .5s ease-out forwards}
-#cfx .bit{width:6px;height:6px;margin:-3px 0 0 -3px;background:#ffd66b;box-shadow:0 0 8px #ffd66b;animation:cfxBit .55s ease-out forwards}
-#cfx .hold{width:38px;height:38px;margin:-19px 0 0 -19px;border:2px dashed #7ef0ff;box-shadow:0 0 14px #7ef0ff,inset 0 0 10px #7ef0ff;animation:cfxHold 1.2s linear infinite}
-#cfx .hold.dragging{border-color:#ffd66b;box-shadow:0 0 14px #ffd66b,inset 0 0 10px #ffd66b}
-#cfx .trail{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:#ffd66b;box-shadow:0 0 10px #7ef0ff;animation:cfxTrail .6s ease-out forwards}
-@keyframes cfxRing{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
-@keyframes cfxBit{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
-@keyframes cfxHold{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.15)}to{transform:rotate(360deg) scale(1)}}
-@keyframes cfxTrail{from{transform:scale(1);opacity:.9}to{transform:translate(0,8px) scale(.2);opacity:0}}
+#cfx canvas{position:absolute;left:-60px;top:-60px;width:120px;height:120px}
 body.nomotion #cfx{display:none}
 /* A library being searched: a round gold magnifying-glass badge on the middle of the pile that sways as it looks, and the pile pulses */
 :is(.pile,.opile).searching{position:relative;animation:searchPulse 1.6s ease-in-out infinite}
@@ -243,8 +233,8 @@ body.nomotion :is(.pile,.opile).searching{animation:none}
 /* Everyone else's pointer, live: an arrow in their seat's color with their name; with the card they're dragging */
 .peerptr{position:fixed;left:0;top:0;z-index:85;pointer-events:none;transition:translate .08s linear,opacity .25s;opacity:1}
 .peerptr.gone{opacity:0}
-.peerptr svg{position:relative;z-index:2;display:block;width:26px;height:26px;margin:-2px 0 0 -2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
-.peerptr .who{position:absolute;z-index:3;left:17px;top:19px;padding:1px 7px;border-radius:0;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.peerptr svg{position:relative;z-index:2;display:block;width:32px;height:32px;margin:-3px 0 0 -3px;filter:drop-shadow(0 0 4px rgba(0,0,0,.9))}
+.peerptr .who{position:absolute;z-index:3;left:25px;top:24px;padding:1px 7px;border-radius:0;font:700 11px/1.4 var(--sans);color:#120b22;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .peerptr .pcard{position:absolute;z-index:1;left:-20px;top:-30px;width:var(--pw2,64px);aspect-ratio:63/88;border-radius:0;background:#1a1208 url(card-back.jpg) center/cover;box-shadow:0 12px 26px rgba(0,0,0,.6);rotate:-4deg;opacity:.92}
 body.nomotion :is(.oframe,#myFrame),body.nomotion :is(.oframe,#myFrame)::before,body.nomotion main#play.lt :is(#side,.waitmat>*,.card.attacking,#actsRow>*),body.nomotion :is(#menu,#turnInfo,header *){animation:none!important}
 header .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -616,7 +606,7 @@ main#play:not(.lt) .obf .card .attname{font-size:9px;padding:0 3px}
 @keyframes cometHit{0%,80%{transform:scale(.3);opacity:0}84%{opacity:1}100%{transform:scale(1.5);opacity:0}}
 #arrows path.link{stroke-width:1.5;stroke-dasharray:2 7;opacity:.8}
 body.nomotion #arrows path{stroke-width:3;opacity:.9}
-body.targeting,body.targeting .card{cursor:crosshair !important}
+body.targeting,body.targeting *{cursor:var(--cur-aim) !important}
 body.targeting .card:hover,body.targeting .opp:hover{outline:2px solid var(--brass)}
 /* Combat */
 .card.attacking{box-shadow:0 0 0 3px #ff5fa2,0 0 14px 3px rgba(255,95,162,.6)}
@@ -4261,27 +4251,58 @@ $("#libPile").onclick = e => { if (!e.target.closest(".card")) libHint(); };
 $("#libPile").ondblclick = () => { if (me.zones.lib.length) draw(1); };
 $("#gyPile").onclick = e => { if (!e.target.closest(".card")) viewZone("Your graveyard", me.zones.gy, "gy"); };
 $("#exPile").onclick = e => { if (!e.target.closest(".card")) viewZone("Your exile", me.zones.ex, "ex"); };
-// The pointer's touches (see #cfx): a burst on a click, a ring while held, a spark trail while dragging a card
+/* The pointer's touches (see #cfx): on a click, light falls into the point; held down, a black hole opens there with a
+   light running round its ring; while you drag a card, sparks spiral in toward it. Each is a small canvas at the pointer,
+   drawn only while it shows. */
 {
   const fx = el("div", { id:"cfx", ariaHidden:"true" }); document.body.append(fx);
-  let hold = null, last = 0, dragged = false;
-  const put = (cls, x, y, css = "") => { const d = el("i", { className:cls }); d.style.cssText = `left:${x}px;top:${y}px;${css}`; fx.append(d); return d; };
-  const gone = d => d.addEventListener("animationend", () => d.remove());
+  const TAU = Math.PI * 2, C = 60, VI = "#8f7bff", LI = "#c9bdff", GO = "#ffcf5a";
+  let hold = null, falls = [], on = false;
+  const put = (cls, x, y) => {
+    const c = el("canvas", { className:cls }), d = Math.min(2, devicePixelRatio || 1); c.width = c.height = 120 * d; const g = c.getContext("2d"); g.scale(d, d); g.lineCap = "round";
+    const o = { c, g, t:performance.now(), a:Math.random() * TAU, sparks:[] }; at(o, x, y); fx.append(c); return o;
+  };
+  const at = (o, x, y) => { o.c.style.translate = `${x}px ${y}px`; };
+  const stroke = (g, color, w, a, path) => { g.globalAlpha = clamp(a, 0, 1); g.strokeStyle = color; g.lineWidth = w; g.beginPath(); path(); g.stroke(); };
+  const drawFall = (o, u) => {
+    const { g } = o, k = (1 - u) ** 3;
+    g.clearRect(0, 0, 120, 120); g.shadowColor = VI; g.shadowBlur = 10;
+    for (let q = 0; q < 9; q++) { const a = o.a + q * TAU / 9 + u * 2.4, b = a - .35, r = 34 * k, r2 = r + 7 * (1 - u); stroke(g, q % 3 ? LI : GO, 1.8, 1 - u * .8, () => { g.moveTo(C + Math.cos(b) * r2, C + Math.sin(b) * r2); g.lineTo(C + Math.cos(a) * r, C + Math.sin(a) * r); }); }
+    if (u > .55) stroke(g, "#fff", 1.2, (1 - u) * 2, () => g.arc(C, C, 40 * (u - .55), 0, TAU));
+  };
+  const drawHold = (o, now) => {
+    const { g } = o, s = clamp((now - o.t - 180) / 200, 0, 1), T = now / 1000;  // (a quick click never opens it)
+    g.clearRect(0, 0, 120, 120); if (!s) return;
+    g.shadowColor = VI; g.shadowBlur = 10;
+    const half = (a, b) => { stroke(g, VI, 4, .45, () => g.ellipse(0, 0, 25 * s, 7 * s, 0, a, b)); stroke(g, LI, 1.3, 1, () => g.ellipse(0, 0, 25 * s, 7 * s, 0, a, b)); };
+    g.save(); g.translate(C, C); g.rotate(-.45); half(Math.PI, TAU);
+    g.shadowBlur = 0; g.globalAlpha = 1; g.fillStyle = "#000"; g.beginPath(); g.arc(0, 0, 11 * s, 0, TAU); g.fill(); g.shadowBlur = 10;
+    stroke(g, "#fff", 1.1, 1, () => g.arc(0, 0, 11 * s, 0, TAU)); half(0, Math.PI);
+    const p = T * 4; if (Math.sin(p) > -.2) { g.globalAlpha = 1; g.fillStyle = "#fff"; g.beginPath(); g.arc(Math.cos(p) * 25 * s, Math.sin(p) * 7 * s, 2, 0, TAU); g.fill(); }
+    g.restore();
+    o.sparks = o.sparks.filter(k => now - k.t < 700);
+    for (const k of o.sparks) { const u = (now - k.t) / 700, a = k.a + u * 5, r = 46 * (1 - u); g.globalAlpha = Math.max(0, Math.sin(u * Math.PI)); g.fillStyle = k.r > .6 ? GO : LI; g.beginPath(); g.arc(C + Math.cos(a) * r, C + Math.sin(a) * r, 1.2 + 1.4 * k.r, 0, TAU); g.fill(); }
+  };
+  const frame = () => {
+    const now = performance.now();
+    falls = falls.filter(o => { const u = (now - o.t) / 600; if (u >= 1) { o.c.remove(); return false; } drawFall(o, Math.max(0, u)); return true; });
+    if (hold) drawHold(hold, now);
+    if (falls.length || hold) requestAnimationFrame(frame); else on = false;
+  };
+  const go = () => { if (!on) { on = true; requestAnimationFrame(frame); } };
   const typing = t => t.closest?.("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select, [contenteditable]");
   document.addEventListener("pointerdown", e => {
     if (e.pointerType !== "mouse" || e.button !== 0 || !motionOK() || typing(e.target)) return;
-    gone(put("ring", e.clientX, e.clientY));
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .3; gone(put("bit", e.clientX, e.clientY, `--dx:${(Math.cos(a) * 30).toFixed(1)}px;--dy:${(Math.sin(a) * 30).toFixed(1)}px`)); }
-    hold?.remove(); hold = put("hold", e.clientX, e.clientY); dragged = false;
+    falls.push(put("fall", e.clientX, e.clientY)); hold?.c.remove(); hold = put("hold", e.clientX, e.clientY); go();
   }, true);
   document.addEventListener("pointermove", e => {
     if (!hold) return;
-    hold.style.left = `${e.clientX}px`; hold.style.top = `${e.clientY}px`;
-    if (!drag?.moved) return;
-    if (!dragged) { dragged = true; hold.classList.add("dragging"); }
-    const now = performance.now(); if (now - last > 28) { last = now; gone(put("trail", e.clientX, e.clientY)); }
+    at(hold, e.clientX, e.clientY); if (!drag?.moved) return;
+    hold.c.classList.add("dragging"); const now = performance.now();
+    if (now - (hold.last || 0) > 22) { hold.last = now; hold.sparks.push({ t:now, a:Math.random() * TAU, r:Math.random() }); }
   }, { passive:true });
-  const up = e => { if (!hold) return; hold.remove(); hold = null; if (dragged && e?.clientX !== undefined) gone(put("ring", e.clientX, e.clientY, "width:30px;height:30px;margin:-15px 0 0 -15px")); dragged = false; };
+  // (a card let go: one last fall of light where it lands)
+  const up = e => { if (!hold) return; const was = hold; hold = null; was.c.remove(); if (was.c.classList.contains("dragging") && e?.clientX !== undefined) { falls.push(put("fall", e.clientX, e.clientY)); go(); } };
   document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true); addEventListener("blur", () => up());
 }
 // A foil card you point at tilts to the light: its band and glare follow the pointer (and the large copy beside it)
@@ -5343,12 +5364,8 @@ document.addEventListener("pointermove", e => { if (e.pointerType !== "touch") s
 document.addEventListener("pointerleave", () => sendPointer(-1, -1, true));
 addEventListener("blur", () => sendPointer(-1, -1, true));
 const peerPtrs = {};
-// Another player's pointer: the same rune arrowhead as your own, in their seat color (the color of their name plate and mat), its runes cut in dark
-function peerRune(col){
-  return `<svg viewBox="0 0 32 32"><path d="M2 2L25 10.5L15.2 15.2L10.5 25Z" fill="${col}" stroke="#120b22" stroke-width="1.6" stroke-linejoin="round"/>`
-    + `<path d="M2 2L25 10.5L15.2 15.2Z" fill="#fff" opacity=".22"/><g stroke="#120b22" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".85">`
-    + `<path d="M7.5 7.5L12.5 12.5M11.5 7.6L8.4 12.6"/><path d="M14 10.6L17.4 11.8L15.4 13.6"/><path d="M10.6 14.2L11.8 17.6L13.4 15.6"/></g></svg>`;
-}
+// Another player's pointer: the same blade and black hole as your own, edged in their seat color
+const peerRune = col => `<svg viewBox="0 0 32 32"><path d="M3 3L21 10.5L10.5 21Z" fill="#07060d" stroke="${col}" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 3L9 5.5M3 3L5.5 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M16.3 27.7A8 2.2 -45 0 1 27.7 16.3" fill="none" stroke="${col}" stroke-width="1.2"/><circle cx="22" cy="22" r="4.3" fill="#000" stroke="#fff"/><path d="M16.3 27.7A8 2.2 -45 0 0 27.7 16.3" fill="none" stroke="${col}" stroke-width="1.5"/></svg>`;
 function showPointer(s, msg){
   let p = peerPtrs[s];
   if (!p) {
