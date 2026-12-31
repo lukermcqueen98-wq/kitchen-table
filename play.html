@@ -180,6 +180,8 @@ header .tlogo{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 6px rgba(1
    each mat is drawn), so a redraw carries them on instead of starting them over. */
 main#play.lt .oframe::before,main#play.lt #myFrame::before{content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;
   background:radial-gradient(38% 42% at 34% 40%,color-mix(in srgb,var(--pc) 24%,transparent),transparent 72%),radial-gradient(34% 40% at 68% 62%,color-mix(in srgb,var(--pc) 15%,transparent),transparent 72%);animation:matDrift 26s ease-in-out var(--sync,0s) infinite alternate}
+main#play.lt :is(.oframe,#myFrame).voidmat{background:none}  /* (no playmat: they sit on the void itself, in their color; see #void) */
+main#play.lt :is(.oframe,#myFrame).voidmat::before{display:none}
 @keyframes matDrift{0%{transform:translate(-11%,-6%) rotate(0deg)}50%{transform:translate(10%,5%) rotate(9deg)}100%{transform:translate(-4%,9%) rotate(-7deg)}}
 main#play.lt #side{animation:hubGlow 7s ease-in-out infinite alternate}
 @keyframes hubGlow{from{box-shadow:0 0 36px rgba(120,90,255,.18)}to{box-shadow:0 0 64px rgba(120,90,255,.42)}}
@@ -5384,36 +5386,66 @@ function showPointer(s, msg){
   if (d) { p.card.style.backgroundImage = c?.img && !c.fd ? `url("${c.img}")` : ""; p.card.style.setProperty("--pw2", `${pt.w || 64}px`); }
   p.t = setTimeout(() => { p.el.classList.add("gone"); p.card.classList.add("hidden"); }, 4000);  // (gone quiet: hide it)
 }
-/* The void behind the mats: slow color drifting far away and stars falling toward the middle of the table. It runs only
-   while some of it shows (the lobby, a seat still open) and the page is in view; with Animations off, or on a phone, it's a still. */
+/* The void behind the mats: slow color drifting far away and stars falling toward the middle of the table. A player without
+   a playmat sits right on it, and their quadrant of it takes on their color. It runs only while some of it shows (the lobby,
+   a seat still open, a player without a playmat) and the page is in view; with Animations off, or on a phone, it's a still. */
 {
   const cv = $("#void"), g = cv.getContext("2d"), stars = []; let W = 0, H = 0, last = 0, still = "";
+  const tints = new Map(), RGB = SEAT_HEX.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), mix = (c, to, k) => c.map((v, i) => Math.round(v + (to[i] - v) * k)).join(",");
+  // Whose quadrants show the void, and where: a new one opens out from the middle, and one that changes size glides there
+  const quads = (t, dt, moves, sized) => {
+    const seen = new Set();
+    for (const f of document.querySelectorAll("#play.lt .voidmat")) {
+      const o = f.closest(".opp"), s = o ? +o.dataset.seat : mySeat, b = f.getBoundingClientRect(), to = [b.left, b.top, b.width, b.height]; if (!s || !b.width) continue;
+      let q = tints.get(s); seen.add(s);
+      if (!q) tints.set(s, q = { r:to, t:f.classList.contains("sit") ? t : -1e9 });
+      q.r = moves && !sized ? q.r.map((v, i) => Math.abs(to[i] - v) < .5 ? to[i] : v + (to[i] - v) * (1 - Math.exp(-dt * 7))) : to; q.away = !!o?.classList.contains("away");
+    }
+    for (const s of tints.keys()) if (!seen.has(s)) tints.delete(s);
+  };
+  // (clouds are all soft edges, so they're drawn at a tenth of the size and stretched: far less work, and it looks the same)
+  const small = document.createElement("canvas"), sg = small.getContext("2d");
+  const clouds = (x, y, w, h, base, list) => {
+    const sw = Math.max(2, Math.ceil(w / 10)), sh = Math.max(2, Math.ceil(h / 10)); if (small.width < sw || small.height < sh) { small.width = Math.max(small.width, sw); small.height = Math.max(small.height, sh); }
+    sg.setTransform(sw / w, 0, 0, sh / h, 0, 0); sg.globalCompositeOperation = "source-over"; sg.fillStyle = base; sg.fillRect(0, 0, w, h); sg.globalCompositeOperation = "lighter";
+    for (const [c, o, cx, cy, r] of list) { const q = sg.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, `rgba(${c},${o})`); q.addColorStop(.5, `rgba(${c},${o * .35})`); q.addColorStop(1, `rgba(${c},0)`); sg.fillStyle = q; sg.fillRect(0, 0, w, h); }
+    g.globalCompositeOperation = "source-over"; g.drawImage(small, .5, .5, sw - 1, sh - 1, x, y, w, h);
+  };
+  const quad = (s, q, t, T, mx, my) => {
+    const [x, y, w, h] = q.r, c = q.away ? [90, 90, 100] : RGB[s - 1], u = clamp((t - q.t) / 1100, 0, 1), R = Math.hypot(w, h);
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    if (u < 1) { g.beginPath(); g.arc(clamp(mx, x, x + w), clamp(my, y, y + h), R * (1 - (1 - u) ** 3) + .1, 0, 6.284); g.clip(); }
+    // (their color, a deeper shade of it leaning violet (or gold, for cream), and a small bright heart)
+    clouds(x, y, w, h, `rgb(${mix(c, [3, 3, 8], .9)})`, [[mix(c, [0, 0, 0], .15), .3, .21, .17, .1, .62], [mix(c, s === 1 ? [170, 95, 10] : [70, 30, 190], s === 1 ? .8 : .55), .3, -.17, .23, .55, .55], [mix(c, [255, 255, 255], .2), .13, .27, -.19, .85, .3]]
+      .map(([k, o, a, b, p, z]) => [k, o, w / 2 + Math.cos(T * a + p * 6 + s * 2) * w * .36, h / 2 + Math.sin(T * b + p * 9 + s) * h * .36, R * z]));
+    g.restore();
+  };
   const spawn = any => ({ a:Math.random() * 6.283, r:any ? Math.random() : 1 + Math.random() * .1, s:.35 + Math.random() * 1.5, v:.012 + Math.random() * .03, h:Math.random() });
   for (let i = 0; i < 420; i++) stars.push(spawn(true));
   const CLOUDS = [["88,60,210", .23, .31, .13, .17], ["30,90,190", .19, -.23, .11, .5], ["150,40,140", .14, .17, -.19, .8]];
-  const paint = (T, dt) => {
+  const paint = (t, dt) => {
+    const T = t / 1000;
     const cx = W / 2, cy = H / 2, R = Math.hypot(cx, cy);
-    g.globalCompositeOperation = "source-over"; g.fillStyle = "#030308"; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "lighter";
-    CLOUDS.forEach(([c, o, a, b, p], i) => {
-      const x = cx + Math.cos(T * a * .5 + p * 6) * W * .34, y = cy + Math.sin(T * b * .8 + p * 9) * H * .36, q = g.createRadialGradient(x, y, 0, x, y, R * (.62 + .1 * Math.sin(T * .2 + i)));
-      q.addColorStop(0, `rgba(${c},${o})`); q.addColorStop(.5, `rgba(${c},${o * .35})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(0, 0, W, H);
-    });
+    clouds(0, 0, W, H, "#030308", CLOUDS.map(([c, o, a, b, p], i) => [c, o, cx + Math.cos(T * a * .5 + p * 6) * W * .34, cy + Math.sin(T * b * .8 + p * 9) * H * .36, R * (.62 + .1 * Math.sin(T * .2 + i))]));
+    if (tints.size) { const m = $("#play").getBoundingClientRect(); for (const [s, q] of tints) quad(s, q, t, T, m.left + m.width / 2, m.top + m.height / 2); }
     g.lineCap = "round";
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i]; s.r -= s.v * dt * (1.6 - s.r * .6); s.a += dt * .035 / (s.r + .25); if (s.r < .03) { stars[i] = spawn(); continue; }
       const cos = Math.cos(s.a), sin = Math.sin(s.a), x = cx + cos * s.r * R, y = cy + sin * s.r * R, o = clamp(Math.min(1, s.r * 2.2, (1.1 - s.r) * 8), 0, 1) * (.35 + .65 * s.h), tl = s.v * 91 * s.s;
-      g.strokeStyle = s.h > .75 ? `rgba(170,150,255,${o})` : `rgba(225,232,255,${o})`; g.lineWidth = s.s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos * tl, y + sin * tl); g.stroke();
+      let own = null; if (s.h > .5) for (const [k, q] of tints) if (x > q.r[0] && x < q.r[0] + q.r[2] && y > q.r[1] && y < q.r[1] + q.r[3] && !q.away) own = mix(RGB[k - 1], [255, 255, 255], .35);
+      g.strokeStyle = own ? `rgba(${own},${o})` : s.h > .75 ? `rgba(170,150,255,${o})` : `rgba(225,232,255,${o})`; g.lineWidth = s.s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos * tl, y + sin * tl); g.stroke();
     }
   };
   const frame = t => {
     requestAnimationFrame(frame);
     if (t - last < 24 || !cv.clientWidth) return;
     const dt = Math.min(.05, (t - last) / 1000); last = t;
-    const lt = $("#play").classList.contains("lt"), moves = motionOK() && (lt ? !!document.querySelector(".oppwait, .oframe.sit, #myFrame.sit") : innerWidth > 900 && !$("#lobby").classList.contains("hidden"));
+    const lt = $("#play").classList.contains("lt"), moves = motionOK() && (lt ? !!document.querySelector(".oppwait, .oframe.sit, #myFrame.sit, .voidmat") : innerWidth > 900 && !$("#lobby").classList.contains("hidden"));
     const d = Math.min(1.5, devicePixelRatio || 1), key = `${cv.clientWidth}x${cv.clientHeight}`, sized = key !== still.split("|")[0];
     if (sized) { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
-    if (!moves && still === `${key}|still`) return;
-    still = `${key}|${moves ? "" : "still"}`; paint(t / 1000, moves ? dt : 0);
+    quads(t, dt, moves, sized); const now = `${key}|${moves ? "" : [...tints].map(([s, q]) => [s, q.away, ...q.r]).join(";") + "still"}`;
+    if (!moves && still === now) return;
+    still = now; paint(t, moves ? dt : 0);
   };
   requestAnimationFrame(frame);
 }
@@ -6237,7 +6269,7 @@ function log(text, seat){
    behind your area on the other players' screens). Built-in mats, a picture from an https link, or a picture from
    your computer (made smaller first, so it's quick to send). Saved in this browser for next time. */
 const MATS = {
-  felt:{ name:"Plain (your color)", css:"" },
+  felt:{ name:"The void (your color)", css:"" },
   arcane:{ name:"Arcane circle", css:"repeating-radial-gradient(circle at 50% 55%,rgba(255,207,90,.13) 0 1px,transparent 1px 44px),conic-gradient(from 30deg at 50% 55%,rgba(124,196,255,.16),rgba(255,125,156,.16),rgba(142,240,180,.14),rgba(255,207,90,.16),rgba(124,196,255,.16)),radial-gradient(circle at 50% 55%,rgba(176,140,255,.45),transparent 58%),linear-gradient(160deg,#24154a,#0c0720)" },
   nebula:{ name:"Nebula", css:"radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 30%,#fff,transparent),radial-gradient(1px 1px at 84% 80%,#fff,transparent),radial-gradient(1px 1px at 46% 50%,#dff,transparent),radial-gradient(ellipse 45% 35% at 30% 40%,rgba(255,90,180,.45),transparent 70%),radial-gradient(ellipse 40% 45% at 70% 60%,rgba(80,140,255,.45),transparent 70%),radial-gradient(ellipse 30% 25% at 55% 30%,rgba(180,110,255,.5),transparent 70%),linear-gradient(#090418,#140a2e)" },
   aurora:{ name:"Aurora", css:"linear-gradient(165deg,transparent 20%,rgba(80,255,190,.28) 32%,transparent 46%),linear-gradient(150deg,transparent 35%,rgba(110,140,255,.30) 48%,transparent 62%),linear-gradient(175deg,transparent 50%,rgba(200,100,255,.25) 62%,transparent 76%),radial-gradient(1px 1px at 20% 15%,#fff,transparent),radial-gradient(1px 1px at 75% 10%,#fff,transparent),linear-gradient(#050b1d,#0b1532 60%,#081025)" },
@@ -6278,7 +6310,7 @@ function matLayer(m){
 // (the board is redrawn often: each area keeps its picture layer and gets the same one back, so it never flickers)
 const matNodes = new Map();  // area ("me" or a seat) -> its picture layer
 function paintMat(box, m, slot){
-  box.style.background = matCss(m); box.classList.toggle("mat", !!m);
+  box.style.background = matCss(m); box.classList.toggle("mat", !!m); box.classList.toggle("voidmat", !m && box.matches("#myFrame, .oframe"));
   const old = [...box.children].find(x => x.classList.contains("matlayer"));
   if (m?.kind !== "img") { old?.remove(); matNodes.delete(slot); return; }
   let node = matNodes.get(slot); const fresh = matLayer(m);
@@ -6298,7 +6330,7 @@ function setMat(m, quiet = false){
   myMat = cleanMat(m);
   try { store.set("kt-dig-mat", JSON.stringify(myMat)); } catch { toast("This picture is too big to remember for next time, but the table sees it."); }
   broadcast({ type:"mat", mat:myMat }); applyMats();
-  if (!quiet) say(myMat ? `put down a new playmat${myMat.kind === "preset" ? ` (${MATS[myMat.v].name})` : ""}.` : "went back to a plain mat.");
+  if (!quiet) say(myMat ? `put down a new playmat${myMat.kind === "preset" ? ` (${MATS[myMat.v].name})` : ""}.` : "went back to the void for a playmat.");
 }
 // A picture link is tried first: some sites don't let their pictures show on other pages
 function tryPicture(src){ return new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = src; setTimeout(() => ok(false), 15000); }); }
@@ -6338,7 +6370,7 @@ $("#matBtn").onclick = () => {
   for (const [k, x] of Object.entries(MATS)) {
     const b = el("button", { type:"button", className:"matpick" + ((myMat?.kind === "preset" && myMat.v === k) || (!myMat && k === "felt") ? " on" : ""), title:x.name, ariaLabel:`Playmat: ${x.name}` },
       el("span", { className:"matsw" }), el("span", { textContent:x.name }));
-    b.firstChild.style.background = x.css || "radial-gradient(ellipse at 50% 30%,var(--felt),var(--felt-deep))";
+    b.firstChild.style.background = x.css || `radial-gradient(1px 1px at 22% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 22%,#fff,transparent),radial-gradient(1px 1px at 58% 74%,#fff,transparent),radial-gradient(ellipse at 38% 45%,color-mix(in srgb,${SEAT_HEX[mySeat - 1] || "#8f7bff"} 50%,transparent),transparent 70%),#07060d`;
     b.onclick = () => { closeModal(); setMat(k === "felt" ? null : { kind:"preset", v:k }); };
     grid.append(b);
   }

@@ -373,9 +373,15 @@ test("digital table: playmats everyone sees, including players who sit down late
   await tool(a, "#matBtn"); await a.fill(".modal input[aria-label='Picture link']", "https://pictures.example.invalid/mat.png"); await button(a, "Use this picture");
   await expect(a.locator("#toast")).toContainText("That picture didn't load.");
   await button(a, "Close");
-  // ...and back to a plain mat
-  await tool(a, "#matBtn"); await a.locator(".modal .matpick", { hasText:"Plain (your color)" }).click();
+  // ...and back to the void, in their color
+  await tool(a, "#matBtn"); await a.locator(".modal .matpick", { hasText:"The void (your color)" }).click();
   await expect(opp(b, "Luke").locator(".oframe")).not.toHaveClass(/\bmat\b/);
+  // Without a playmat a quadrant is the void itself, in that player's color (seat 1 cream, seat 2 blue), and it keeps moving
+  const seen = () => b.evaluate(() => { const cv = document.querySelector("#void"), k = cv.width / cv.clientWidth, g = cv.getContext("2d");
+    return ["#myFrame", ".opp .oframe"].map(q => { const f = document.querySelector(q), r = f.getBoundingClientRect(), d = g.getImageData(r.left * k, r.top * k, r.width * k, r.height * k).data, c = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) c[j] += d[i + j]; return { see:getComputedStyle(f).backgroundColor + getComputedStyle(f).backgroundImage, c:c.map(v => v / (d.length / 4)) }; }); });
+  await expect(b.locator(".voidmat")).toHaveCount(2);
+  await expect.poll(async () => { const [me, luke] = await seen(); return me.c[2] > me.c[0] * 1.6 && luke.c[0] > me.c[0] * 1.4 && [me, luke].every(x => x.see === "rgba(0, 0, 0, 0)none"); }).toBe(true);
+  const was = JSON.stringify(await seen()); await expect.poll(async () => JSON.stringify(await seen()) !== was).toBe(true);
   expect([...a.errors, ...b.errors]).toEqual([]);
   await browser.close();
 });
